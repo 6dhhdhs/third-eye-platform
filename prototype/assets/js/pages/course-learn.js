@@ -1,77 +1,334 @@
 /* =========================================================
- * 课程学习页 · 播放、章节目录与完成学习
- * 原型阶段使用静态封面模拟播放器，不产生真实学习记录。
+ * 课程学习页 · 章节切换、模拟播放与进度上报
+ * 数据：GET /api/courses/:id、POST /api/lessons/:id/progress、
+ *       POST /api/lessons/:id/complete
+ *
+ * 播放器仍是静态封面：点击播放后按 10 秒一拍模拟观看，
+ * 每拍向服务器上报 60 秒有效观看，用于演示打卡资格链路。
  * ========================================================= */
 (function initCourseLearn() {
   "use strict";
 
   var playBtn = document.getElementById("playBtn");
+  var playIcon = playBtn
+    ? playBtn.querySelector(".material-symbols-outlined")
+    : null;
   var videoProgress = document.getElementById("videoProgress");
+  var videoTime = document.getElementById("videoTime");
   var lessonProgress = document.getElementById("lessonProgress");
   var lessonProgressText = document.getElementById("lessonProgressText");
-  var chapters = Array.prototype.slice.call(
-    document.querySelectorAll(".chapter-btn"),
-  );
+  var progressHint = document.getElementById("progressHint");
+  var chapterList = document.getElementById("chapterList");
   var completeBtn = document.getElementById("completeLesson");
+
+  var course = null;
+  var lessons = [];
+  var current = null;
   var playing = false;
-  var progress = 34;
+  var timer = null;
+  var position = 0;
+  var watched = 0;
+  var saving = false;
+
+  function pad(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function clock(seconds) {
+    var total = Math.max(0, Math.round(Number(seconds) || 0));
+    return Math.floor(total / 60) + ":" + pad(total % 60);
+  }
+
+  function clientEventId() {
+    if (window.crypto && window.crypto.randomUUID) {
+      return window.crypto.randomUUID();
+    }
+    return (
+      "evt-" +
+      Date.now().toString(36) +
+      "-" +
+      Math.random().toString(36).slice(2, 12)
+    );
+  }
+
+  function percentOf(lesson) {
+    if (!lesson) return 0;
+    if (lesson.progress.status === "completed") return 100;
+    if (!lesson.durationSeconds) return 0;
+    return Math.min(
+      100,
+      Math.round((lesson.progress.watchedSeconds / lesson.durationSeconds) * 100),
+    );
+  }
+
+  /* ---------------- 渲染 ---------------- */
+
+  function renderHeader() {
+    if (!course || !current) return;
+    document.getElementById("lessonCrumb").textContent = current.title;
+    document.getElementById("courseSubject").textContent = course.subject;
+    document.getElementById("courseCategory").textContent =
+      course.category || "课程";
+    document.getElementById("lessonTag").textContent =
+      "第 " + current.sortOrder + " 节";
+    document.getElementById("lessonTitle").textContent = current.title;
+    document.getElementById("courseMeta").textContent =
+      course.title +
+      " · 共 " +
+      lessons.length +
+      " 节 · 学习进度自动同步到账号";
+    document.getElementById("videoDurationPill").textContent =
+      "微课 · " + clock(current.durationSeconds);
+    document.getElementById("guideDuration").textContent =
+      "约 " + Math.max(1, Math.round(current.durationSeconds / 60)) + " 分钟";
+    if (playBtn) playBtn.setAttribute("aria-label", "播放 " + current.title);
+    if (playLabel) playLabel.textContent = "播放本节微课 · " + clock(current.durationSeconds);
+  }
+
+  var playLabel = document.getElementById("playLabel");
+
+  function renderChapters() {
+    if (!chapterList) return;
+    chapterList.innerHTML = "";
+    var completed = 0;
+
+    lessons.forEach(function (lesson) {
+      if (lesson.progress.status === "completed") completed += 1;
+      var li = document.createElement("li");
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "chapter-btn" + (lesson.id === current.id ? " is-on" : "");
+      button.dataset.chapter = lesson.title;
+      if (lesson.id === current.id) button.setAttribute("aria-current", "true");
+
+      var icon = document.createElement("span");
+      icon.className = "material-symbols-outlined";
+      icon.setAttribute("data-icon", "");
+      icon.textContent =
+        lesson.progress.status === "completed"
+          ? "check_circle"
+          : lesson.id === current.id
+            ? "play_circle"
+            : "radio_button_unchecked";
+
+      var label = document.createElement("span");
+      label.className = "chapter-label";
+      label.textContent = lesson.title;
+
+      button.appendChild(icon);
+      button.appendChild(label);
+      button.addEventListener("click", function () {
+        if (lesson.id === current.id) return;
+        switchLesson(lesson.id);
+      });
+      li.appendChild(button);
+      chapterList.appendChild(li);
+    });
+
+    document.getElementById("chapters-title").textContent =
+      course.title.length > 14 ? course.title.slice(0, 14) + "…" : course.title;
+    document.getElementById("chaptersMeta").textContent =
+      completed + " / " + lessons.length + " 节完成";
+  }
+
+  function renderProgress() {
+    if (!current) return;
+    var percent = percentOf(current);
+    if (lessonProgress) lessonProgress.style.width = percent + "%";
+    if (lessonProgressText) lessonProgressText.textContent = percent + "%";
+    if (videoProgress) {
+      var videoPercent = current.durationSeconds
+        ? Math.min(100, Math.round((position / current.durationSeconds) * 100))
+        : 0;
+      videoProgress.style.width = videoPercent + "%";
+    }
+    if (videoTime) {
+      videoTime.textContent =
+        clock(position) + " / " + clock(current.durationSeconds);
+    }
+    if (completeBtn) {
+      var done = current.progress.status === "completed";
+      completeBtn.disabled = done;
+      completeBtn.textContent = done ? "本节已完成 ✓" : "完成本节学习";
+    }
+    if (progressHint) {
+      progressHint.textContent =
+        "服务器累计有效观看 " +
+        clock(current.progress.watchedSeconds) +
+        " · 今日满 5 分钟可获得打卡资格";
+    }
+    // 本地累计值跟随服务器返回值
+    watched = current.progress.watchedSeconds;
+  }
+
+  function setPlaying(next) {
+    playing = next;
+    if (playIcon) playIcon.textContent = playing ? "pause" : "play_arrow";
+    if (playLabel) {
+      playLabel.textContent = playing ? "正在播放 · 点击暂停" : "继续播放本节微课";
+    }
+    if (!playing && timer) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  /* ---------------- 切换章节 ---------------- */
+
+  function switchLesson(lessonId) {
+    setPlaying(false);
+    var lesson = lessons.filter(function (item) {
+      return item.id === Number(lessonId);
+    })[0];
+    if (!lesson) return;
+    current = lesson;
+    position = lesson.progress.lastPositionSeconds || 0;
+    renderHeader();
+    renderChapters();
+    renderProgress();
+  }
+
+  /* ---------------- 进度上报 ---------------- */
+
+  function reportTick() {
+    if (!current || saving) return;
+    var remaining = current.durationSeconds - current.progress.watchedSeconds;
+    if (remaining <= 0) {
+      setPlaying(false);
+      return;
+    }
+    var chunk = Math.min(60, remaining);
+    var nextPosition = Math.min(current.durationSeconds, position + chunk);
+    saving = true;
+
+    window.TE_API.post("/api/lessons/" + current.id + "/progress", {
+      position: nextPosition,
+      watchedSeconds: chunk,
+      clientEventId: clientEventId(),
+    })
+      .then(function (data) {
+        current.progress = {
+          watchedSeconds: data.progress.watchedSeconds,
+          lastPositionSeconds: data.progress.lastPositionSeconds,
+          status: data.progress.status,
+        };
+        position = data.progress.lastPositionSeconds;
+        renderProgress();
+      })
+      .catch(function (error) {
+        setPlaying(false);
+        window.TE_API.toastError(error, "学习进度上报失败");
+      })
+      .then(function () {
+        saving = false;
+      });
+  }
 
   if (playBtn) {
     playBtn.addEventListener("click", function () {
-      playing = !playing;
-      playBtn.querySelector(".material-symbols-outlined").textContent = playing
-        ? "pause"
-        : "play_arrow";
-      window.TE.toast(
-        playing ? "开始播放（演示）" : "已暂停",
-        "原型阶段使用静态封面模拟播放器。",
-        "info",
-      );
-    });
-  }
-
-  chapters.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      chapters.forEach(function (other) {
-        other.classList.remove("is-on");
-        other.removeAttribute("aria-current");
-        other.querySelector("[data-icon]").textContent =
-          "radio_button_unchecked";
-      });
-      btn.classList.add("is-on");
-      btn.setAttribute("aria-current", "true");
-      btn.querySelector("[data-icon]").textContent = "play_circle";
-      window.TE.toast(
-        "已切换到 " + btn.dataset.chapter,
-        "学习进度将按新章节重新计算。",
-        "info",
-      );
-    });
-  });
-
-  if (completeBtn) {
-    completeBtn.addEventListener("click", function () {
-      progress = Math.min(100, progress + 18);
-      if (lessonProgress) lessonProgress.style.width = progress + "%";
-      if (videoProgress)
-        videoProgress.style.width = Math.min(100, progress + 10) + "%";
-      if (lessonProgressText) lessonProgressText.textContent = progress + "%";
-
-      if (progress >= 100) {
-        completeBtn.disabled = true;
-        completeBtn.textContent = "本节已完成 ✓";
+      if (!current) return;
+      var completed = current.progress.status === "completed";
+      if (!playing && completed && position >= current.durationSeconds) {
+        position = 0;
+      }
+      setPlaying(!playing);
+      if (playing) {
         window.TE.toast(
-          "本节学习完成",
-          "已计入今日打卡资格，可回到首页完成打卡。",
-          "success",
+          "开始播放",
+          "静态封面模拟播放，每 10 秒上报一次有效观看时长。",
+          "info",
         );
-      } else {
-        window.TE.toast(
-          "进度已保存",
-          "本节进度 " + progress + "%，可继续观看或前往观察工作台练习。",
-          "success",
-        );
+        reportTick();
+        timer = window.setInterval(reportTick, 10000);
       }
     });
   }
+
+  /* ---------------- 完成本节 ---------------- */
+
+  if (completeBtn) {
+    completeBtn.addEventListener("click", function () {
+      if (!current) return;
+      completeBtn.disabled = true;
+      completeBtn.textContent = "正在保存…";
+      window.TE_API.post("/api/lessons/" + current.id + "/complete", {
+        position: current.durationSeconds,
+        clientEventId: clientEventId(),
+      })
+        .then(function () {
+          current.progress.status = "completed";
+          position = current.durationSeconds;
+          setPlaying(false);
+          renderProgress();
+          renderChapters();
+          window.TE.toast(
+            "本节学习完成",
+            "完成记录已写入服务器；今日观看满 5 分钟即可在首页打卡。",
+            "success",
+          );
+        })
+        .catch(function (error) {
+          window.TE_API.toastError(error, "完成学习失败");
+          renderProgress();
+        });
+    });
+  }
+
+  /* ---------------- 加载 ---------------- */
+
+  function pickLesson() {
+    var wanted = Number(window.TE.param("lesson"));
+    if (wanted) {
+      var hit = lessons.filter(function (item) {
+        return item.id === wanted;
+      })[0];
+      if (hit) return hit;
+    }
+    var inProgress = lessons.filter(function (item) {
+      return item.progress.status === "in_progress";
+    })[0];
+    return inProgress || lessons[0];
+  }
+
+  function loadCourse(courseId) {
+    return window.TE_API.get("/api/courses/" + courseId).then(function (data) {
+      course = data.course;
+      lessons = course.lessons || [];
+      if (!lessons.length) throw new Error("该课程还没有发布章节。");
+      current = pickLesson();
+      position = current.progress.lastPositionSeconds || 0;
+      renderHeader();
+      renderChapters();
+      renderProgress();
+    });
+  }
+
+  function boot() {
+    var courseId = Number(window.TE.param("course"));
+    if (courseId) {
+      loadCourse(courseId).catch(function (error) {
+        window.TE_API.toastError(error, "课程加载失败");
+      });
+      return;
+    }
+    // 没带课程参数时：优先首页「继续学习」，否则取列表第一门课
+    window.TE_API.get("/api/home")
+      .then(function (home) {
+        if (home.continueLearning) {
+          return loadCourse(home.continueLearning.courseId).then(function () {
+            switchLesson(home.continueLearning.lessonId);
+          });
+        }
+        return window.TE_API.get("/api/courses", { limit: 1 }).then(function (data) {
+          var first = (data.items || [])[0];
+          if (!first) throw new Error("暂无已发布课程。");
+          return loadCourse(first.id);
+        });
+      })
+      .catch(function (error) {
+        window.TE_API.toastError(error, "课程加载失败");
+      });
+  }
+
+  boot();
 })();

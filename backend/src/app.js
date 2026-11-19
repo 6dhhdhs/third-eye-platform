@@ -4,6 +4,16 @@ import helmet from 'helmet'
 import { config } from './config.js'
 import { pingDatabase } from './db.js'
 import authRouter from './routes/auth.routes.js'
+import homeRouter from './routes/home.routes.js'
+import courseRouter from './routes/course.routes.js'
+import lessonRouter from './routes/lesson.routes.js'
+import checkinRouter from './routes/checkin.routes.js'
+import observationRouter from './routes/observation.routes.js'
+import annotationRouter from './routes/annotation.routes.js'
+import lessonPlanRouter from './routes/lesson-plan.routes.js'
+import lessonPlanSubmissionRouter from './routes/lesson-plan-submission.routes.js'
+import userRouter from './routes/user.routes.js'
+import profileRouter from './routes/profile.routes.js'
 import {
   errorHandler,
   notFoundHandler,
@@ -34,7 +44,7 @@ export function createApp() {
   app.use(
     cors({
       origin: corsOrigin,
-      methods: ['GET', 'POST', 'OPTIONS'],
+      methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
       maxAge: 86400,
     }),
@@ -70,6 +80,29 @@ export function createApp() {
   })
 
   app.use('/api/auth', authRouter)
+  app.use('/api/home', homeRouter)
+  app.use('/api/courses', courseRouter)
+  app.use('/api/lessons', lessonRouter)
+  app.use('/api/checkins', checkinRouter)
+  app.use('/api/observation-tasks', observationRouter)
+  app.use('/api/annotations', annotationRouter)
+  app.use('/api/lesson-plans', lessonPlanRouter)
+  app.use('/api/lesson-plan-submissions', lessonPlanSubmissionRouter)
+  app.use('/api/users', userRouter)
+  app.use('/api/profile', profileRouter)
+
+  // 头像等上传文件。去掉 helmet 默认的 same-origin 资源策略，
+  // 否则前端在别的端口/域名下取图会被浏览器拦掉。
+  app.use(
+    '/uploads',
+    express.static(config.uploadsDir, {
+      index: false,
+      maxAge: '7d',
+      setHeaders(res) {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+      },
+    }),
+  )
 
   app.use(notFoundHandler)
   app.use(errorHandler)

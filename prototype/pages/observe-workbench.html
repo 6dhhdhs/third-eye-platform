@@ -23,12 +23,12 @@
             <span>观察工作台</span>
           </nav>
           <div class="tags" style="margin-top: 4px">
-            <span class="tag tag-blue">初中 · 语文</span>
-            <span class="tag tag-grey">45 分钟</span>
-            <span class="tag tag-sand">示例课例</span>
+            <span class="tag tag-blue" id="taskSubject">观察任务</span>
+            <span class="tag tag-grey" id="taskDuration">时长加载中</span>
+            <span class="tag tag-sand" id="taskSource">服务器数据</span>
           </div>
-          <h1 style="margin-top: 8px">《岳阳楼记》观察工作台</h1>
-          <p>
+          <h1 id="taskTitle" style="margin-top: 8px">正在加载观察任务…</h1>
+          <p id="taskInstructions">
             边看课边打点：先记录可观察到的事实，再写解释与建议。每条标注都会成为评课稿里可回跳的证据。
           </p>
         </div>
@@ -50,13 +50,14 @@
         <div class="stack">
           <section class="stage" aria-label="课堂录像播放器">
             <img
+              id="stageImage"
               src="../assets/img/poster-classroom.svg"
-              alt="《岳阳楼记》课堂录像画面（示例封面）"
+              alt="课堂录像画面封面"
             />
             <div class="stage-shade"></div>
             <div class="stage-top">
               <span class="stage-pill"><span class="dot"></span>正在观察</span>
-              <span class="stage-pill">示例录像 · 静态画面</span>
+              <span class="stage-pill" id="stageSourcePill">静态画面</span>
             </div>
             <div
               style="
@@ -91,9 +92,11 @@
             <div class="stage-bottom">
               <span class="material-symbols-outlined">replay_10</span>
               <span class="material-symbols-outlined">play_circle</span>
-              <div class="stage-track"><span style="width: 35%"></span></div>
-              <span class="tabular">15:42 / 45:00</span>
-              <span class="stage-note">当前播放时间将用于新标注</span>
+              <div class="stage-track">
+                <span id="videoTrack" style="width: 0%"></span>
+              </div>
+              <span class="tabular" id="videoClock">00:00 / 00:00</span>
+              <span class="stage-note">当前模拟播放时间将用于新标注</span>
             </div>
           </section>
 
@@ -102,12 +105,11 @@
               <div>
                 <span class="eyebrow">01 / 打点</span>
                 <h2 id="annotate-title">添加一条观察标注</h2>
-                <p class="muted">
-                  时间戳自动取当前播放位置
-                  15:42；请写可观察到的行为，不写主观评价。
+                <p class="muted" id="annotateHint">
+                  时间戳自动取当前模拟播放位置；请写可观察到的行为，不写主观评价。
                 </p>
               </div>
-              <span class="tag tag-grey" id="event-time-tag">15:42</span>
+              <span class="tag tag-grey" id="event-time-tag">00:00</span>
             </div>
 
             <div
@@ -234,7 +236,7 @@
                   role="tab"
                   aria-selected="true"
                 >
-                  我的标注（<span id="my-count">3</span>）
+                  我的标注（<span id="my-count">—</span>）
                 </button>
                 <button
                   type="button"
@@ -249,97 +251,7 @@
             </div>
 
             <div id="evidence-container" class="stack-sm">
-              <article class="evidence">
-                <div class="evidence-head">
-                  <div class="tags">
-                    <button
-                      type="button"
-                      class="stamp timestamp-chip"
-                      data-time="15:42"
-                    >
-                      <span class="material-symbols-outlined">play_circle</span
-                      >15:42
-                    </button>
-                    <span class="tag tag-blue">师生互动</span>
-                  </div>
-                  <span class="tag tag-grey">已保存</span>
-                </div>
-                <p>
-                  教师指向核心名句反问「先与后是时间顺序还是价值抉择」，停顿约
-                  12 秒，3 名学生翻书批注并低声交流。
-                </p>
-                <div class="evidence-foot">
-                  <span>维度建议：注意 + 推理</span>
-                  <button
-                    type="button"
-                    class="insert-cite-btn cite"
-                    data-cite="[#15:42 师生互动]"
-                  >
-                    引用到评课稿
-                  </button>
-                </div>
-              </article>
-
-              <article class="evidence">
-                <div class="evidence-head">
-                  <div class="tags">
-                    <button
-                      type="button"
-                      class="stamp ghost timestamp-chip"
-                      data-time="08:14"
-                    >
-                      <span class="material-symbols-outlined">play_circle</span
-                      >08:14
-                    </button>
-                    <span class="tag tag-blue">教师提问</span>
-                  </div>
-                  <span class="tag tag-grey">已保存</span>
-                </div>
-                <p>
-                  教师请一名学生朗读第三段，在其把「淫雨霏霏」读错后，请另一名学生示范并追问「为什么这里要读得低沉」。
-                </p>
-                <div class="evidence-foot">
-                  <span>维度建议：注意</span>
-                  <button
-                    type="button"
-                    class="insert-cite-btn cite"
-                    data-cite="[#08:14 教师提问]"
-                  >
-                    引用到评课稿
-                  </button>
-                </div>
-              </article>
-
-              <article class="evidence">
-                <div class="evidence-head">
-                  <div class="tags">
-                    <button
-                      type="button"
-                      class="stamp ghost timestamp-chip"
-                      data-time="28:10"
-                    >
-                      <span class="material-symbols-outlined">play_circle</span
-                      >28:10
-                    </button>
-                    <span class="tag tag-blue">小组合作</span>
-                  </div>
-                  <span class="tag tag-red">待补充解释</span>
-                </div>
-                <p>
-                  小组讨论开始时，教师巡视两组并停留约 20 秒，第三组持续沉默约
-                  40 秒，教师未介入。
-                </p>
-                <div class="evidence-foot">
-                  <span>维度建议：推理</span>
-                  <button
-                    type="button"
-                    class="insert-cite-btn cite"
-                    data-cite="[#28:10 小组合作]"
-                  >
-                    引用到评课稿
-                  </button>
-                </div>
-              </article>
+              <p class="muted" style="padding: 8px 4px">正在加载标注…</p>
             </div>
 
             <div id="expert-list" class="stack-sm" hidden>
@@ -398,43 +310,42 @@
                   改进建议；至少引用一条标注。
                 </p>
               </div>
-              <span class="tag tag-grey">演示草稿</span>
+              <span class="tag tag-grey" id="reviewStatusTag">未保存</span>
             </div>
 
-            <div class="tags" style="margin-bottom: 10px">
-              <button
-                type="button"
-                class="insert-cite-btn cite tag tag-blue"
-                data-cite="[#15:42 师生互动]"
-              >
-                + 引用 15:42
-              </button>
-              <button
-                type="button"
-                class="insert-cite-btn cite tag tag-blue"
-                data-cite="[#08:14 教师提问]"
-              >
-                + 引用 08:14
-              </button>
-              <button
-                type="button"
-                class="insert-cite-btn cite tag tag-blue"
-                data-cite="[#28:10 小组合作]"
-              >
-                + 引用 28:10
-              </button>
+            <div class="tags" id="citeChips" style="margin-bottom: 10px">
+              <span class="muted">添加标注后可点击引用</span>
             </div>
 
             <div class="field">
-              <label class="field-label" for="critique-section-1"
-                >评课正文（第一节）</label
+              <label class="field-label" for="critique-fact"
+                >01 观察事实（至少 20 字）</label
               >
               <textarea
-                id="critique-section-1"
-                rows="9"
-                placeholder="先写事实，再解释，最后给建议。可以点击上方时间戳插入引用。"
+                id="critique-fact"
+                rows="4"
+                placeholder="只写看见的行为与语言，例如：教师在 01:05 提问后停顿约 3 秒。"
+              ></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="critique-analysis"
+                >02 教育学解释（至少 20 字）</label
               >
-本节课以主客问答的情感变化为主线，提问设计有明显层次。教师在 15:42 指向核心名句反问，并留有思考时间，学生随后能主动翻书批注。我的判断是，这个停顿把“教师提问”转化成了“学生自己发现问题”的机会。</textarea>
+              <textarea
+                id="critique-analysis"
+                rows="4"
+                placeholder="解释这个行为为什么有效或需要改进，引用教育学概念。"
+              ></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="critique-suggestion"
+                >03 改进建议（至少 20 字）</label
+              >
+              <textarea
+                id="critique-suggestion"
+                rows="4"
+                placeholder="给出可执行、可观察的下一步改进建议。"
+              ></textarea>
             </div>
 
             <div class="notice" style="margin-top: 12px">
@@ -447,7 +358,7 @@
 
             <div class="panel-actions">
               <div class="actions-left">
-                <span class="hint">草稿仅保存在本页，刷新会丢失。</span>
+                <span class="hint">草稿保存到服务器，刷新后仍可继续。</span>
               </div>
               <div class="actions-right">
                 <button
@@ -512,7 +423,7 @@
               <div class="notice">
                 <span class="material-symbols-outlined">info</span>
                 <span
-                  >专家锚点共 12 个，当前覆盖 8 个；报告页会给出遗漏提示。</span
+                  >专家标注用于对照讨论；提交后报告页会给出锚点覆盖与遗漏提示。</span
                 >
               </div>
             </div>
@@ -529,19 +440,19 @@
               <div class="row">
                 <div class="row-main">
                   <p>已保存标注</p>
-                  <h3>3 项</h3>
+                  <h3><span id="submitCount">—</span> 项</h3>
                 </div>
               </div>
               <div class="row">
                 <div class="row-main">
                   <p>评课正文</p>
-                  <h3>已填写 1 节</h3>
+                  <h3 id="submitSections">待填写</h3>
                 </div>
               </div>
               <div class="row">
                 <div class="row-main">
                   <p>报告类型</p>
-                  <h3>三维观察能力（示例）</h3>
+                  <h3>三维观察能力（服务器生成）</h3>
                 </div>
               </div>
             </div>
@@ -561,22 +472,22 @@
           <div class="notice warn">
             <span class="material-symbols-outlined">info</span>
             <span>
-              原型演示：录像为静态封面，时间戳固定为
-              15:42；标注、评课与专家对照均为示例内容。
+              原型说明：课堂录像用静态封面模拟播放，时间戳取当前模拟位置；标注、评课稿与报告均保存到服务器。
             </span>
           </div>
         </aside>
       </div>
 
       <p class="ws-note">
-        提示：切换任务或离开页面前，请先保存草稿；正式版会自动暂存并提示未保存内容。
+        提示：标注与草稿保存后立即写入服务器，刷新不会丢失；提交评课后会自动跳转报告页。
       </p>
     </main>
 
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/pages/observe-workbench.js"></script>
+    <script src="../assets/js/auth.js?v=20261110"></script>
+    <script src="../assets/js/api.js?v=20261110"></script>
+    <script src="../assets/js/pages/observe-workbench.js?v=20261110c"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

@@ -58,7 +58,7 @@ npm run serve        # 打开 http://localhost:4173
 
 改了样式源文件后：`npm run build:css`
 
-> 登录 / 注册已接真实后端：需先按下一节启动 MySQL 与 `backend` API，再用 `http://localhost:4173` 打开页面。只起静态服务而不起后端时，登录会提示「无法连接后端 API」。
+> 登录注册与全部业务页（课程学习、打卡、首页、课堂观察、教案评价、个人中心）都已接真实后端：需先按下一节启动 MySQL 与 `backend` API，再用 `http://localhost:4173` 打开页面。只起静态服务而不起后端时，页面会提示「无法连接后端 API」。
 
 ### 2. 数据库
 
@@ -96,7 +96,7 @@ docker exec -it third-eye-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "USE th
 
 ### 3. 后端 API
 
-已实现登录 / 注册（PRD F-01）。详细接口、错误码与前端接入示例见 [backend/README.md](backend/README.md)。
+已实现登录注册、课程与学习进度、打卡、首页聚合、课堂观察（标注 / 评课 / 三维报告）、教案评价（草稿 / 分析 / 六维报告 / 反思）与个人中心。接口清单、错误码与前端接入示例见 [backend/README.md](backend/README.md)。
 
 ```bash
 cd backend

@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS users (
   timezone      VARCHAR(50)     NOT NULL DEFAULT 'Asia/Shanghai'
                                                         COMMENT '时区，打卡按此时区计算自然日',
   avatar_url    VARCHAR(255)    DEFAULT NULL            COMMENT '头像地址',
+  status        ENUM('active','disabled') NOT NULL DEFAULT 'active'
+                                                        COMMENT '账号状态，禁用后不可登录',
   created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -104,8 +106,10 @@ CREATE TABLE IF NOT EXISTS learning_events (
   ref_type    VARCHAR(30)     DEFAULT NULL COMMENT '关联对象类型：lesson/observation_task/plan_submission',
   ref_id      BIGINT UNSIGNED DEFAULT NULL COMMENT '关联对象主键',
   detail      JSON            DEFAULT NULL COMMENT '补充信息，如观看秒数',
+  client_event_id CHAR(36)    DEFAULT NULL COMMENT '前端上报的幂等键，重复上报不重复计数',
   occurred_at DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  UNIQUE KEY uk_events_user_client (user_id, client_event_id),
   KEY idx_events_user_time (user_id, occurred_at),
   KEY idx_events_kind (kind),
   CONSTRAINT fk_events_user FOREIGN KEY (user_id)
@@ -185,6 +189,7 @@ CREATE TABLE IF NOT EXISTS observation_reviews (
   fact_text     TEXT            DEFAULT NULL COMMENT '观察到的事实',
   analysis_text TEXT            DEFAULT NULL COMMENT '教育学解释',
   suggestion_text TEXT          DEFAULT NULL COMMENT '改进建议',
+  annotation_ids JSON           DEFAULT NULL COMMENT '评课引用的标注 ID 数组',
   status        ENUM('draft','submitted') NOT NULL DEFAULT 'draft',
   submitted_at  DATETIME        DEFAULT NULL,
   created_at    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -211,6 +216,9 @@ CREATE TABLE IF NOT EXISTS observation_reports (
   strengths        TEXT            DEFAULT NULL         COMMENT '优势',
   improvements     TEXT            DEFAULT NULL         COMMENT '待提升项',
   evidence         JSON            DEFAULT NULL         COMMENT '支撑结论的证据（标注 ID、时间戳等）',
+  generated_from   ENUM('rule','ai') NOT NULL DEFAULT 'rule'
+                                                        COMMENT '生成方式：规则引擎/AI',
+  rubric_version   VARCHAR(20)     DEFAULT NULL         COMMENT '评价规则版本',
   generated_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_report_review (review_id),
@@ -234,6 +242,8 @@ CREATE TABLE IF NOT EXISTS lesson_plan_submissions (
   file_name          VARCHAR(255)    DEFAULT NULL       COMMENT '原始文件名',
   file_path          VARCHAR(500)    DEFAULT NULL       COMMENT '文件存储路径（不存二进制）',
   char_count         INT UNSIGNED    NOT NULL DEFAULT 0 COMMENT '正文字数',
+  self_reflection    TEXT            DEFAULT NULL       COMMENT '提交后的自我反思，≥10 字可计入打卡',
+  error_message      VARCHAR(500)    DEFAULT NULL       COMMENT '分析失败原因',
   version            INT UNSIGNED    NOT NULL DEFAULT 1 COMMENT '版本号',
   prev_submission_id BIGINT UNSIGNED DEFAULT NULL       COMMENT '上一版本，首版为 NULL',
   status             ENUM('draft','pending','analyzing','completed','failed') NOT NULL DEFAULT 'pending',
@@ -264,6 +274,7 @@ CREATE TABLE IF NOT EXISTS lesson_plan_reports (
   text_evidence    JSON            DEFAULT NULL         COMMENT '原文依据（标题/段落/原句）',
   missing_items    JSON            DEFAULT NULL         COMMENT '关键缺项',
   suggestions      JSON            DEFAULT NULL         COMMENT '按优先级排序的修改建议',
+  disclaimer       VARCHAR(255)    DEFAULT NULL         COMMENT 'AI 辅助评价免责说明',
   generated_at     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_plan_report_submission (submission_id),
@@ -329,7 +340,8 @@ INSERT IGNORE INTO courses (id, title, subject, category, summary) VALUES
 INSERT IGNORE INTO lessons (id, course_id, title, video_url, duration_seconds, sort_order) VALUES
   (1, 1, '第一章 课堂观察的基本立场', NULL, 1800, 1),
   (2, 1, '第二章 从观察到证据', NULL, 2100, 2),
-  (3, 2, '第一章 FIAS 编码体系入门', NULL, 2400, 1);
+  (3, 2, '第一章 FIAS 编码体系入门', NULL, 2400, 1),
+  (4, 3, '第一章 时间戳标注与证据链', NULL, 2400, 1);
 
 INSERT IGNORE INTO observation_tasks (id, lesson_id, title, instructions, duration_seconds) VALUES
   (1, 1, '小学语文《背影》课堂观察训练',

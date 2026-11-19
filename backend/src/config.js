@@ -55,6 +55,9 @@ export const config = {
   isProduction: process.env.NODE_ENV === 'production',
   port: readInt('PORT', 3000),
   trustProxy: readBool('TRUST_PROXY', false),
+  uploadsDir: process.env.UPLOADS_DIR
+    ? path.resolve(rootDir, process.env.UPLOADS_DIR)
+    : path.join(rootDir, 'uploads'),
 
   db: {
     host: process.env.DB_HOST || '127.0.0.1',

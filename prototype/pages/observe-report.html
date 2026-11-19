@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="课堂观察能力报告：注意、推理、表述三维反馈，专家参考标注对照与改进建议。"
+      content="课堂观察能力报告：注意、推理、表述三维反馈、证据链与改进建议。"
     />
     <title>观察能力报告 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
@@ -23,16 +23,13 @@
             <span>观察能力报告</span>
           </nav>
           <div class="tags" style="margin-top: 4px">
-            <span class="tag tag-green">
-              <span class="material-symbols-outlined">verified</span>示例结果
-            </span>
-            <span class="tag tag-blue">高中信息技术《算法与生活》</span>
-            <span class="tag tag-grey">提交于 2026-10-08 15:42</span>
+            <span class="tag tag-sand" id="reportSourceTag">规则生成 · 演示结果</span>
+            <span class="tag tag-blue" id="reportTaskSubject">正在加载…</span>
+            <span class="tag tag-grey" id="reportSubmittedAt">—</span>
           </div>
-          <h1 style="margin-top: 8px">课堂观察能力报告</h1>
-          <p>
-            基于 14 项时间戳标注与 3 段评课文本生成 · 理论框架：Professional
-            Vision （注意 / 推理 / 表述）
+          <h1 id="reportTitle" style="margin-top: 8px">课堂观察能力报告</h1>
+          <p id="reportSummary">
+            正在从服务器加载本次评课报告……
           </p>
         </div>
         <div class="head-aside">
@@ -40,7 +37,7 @@
             <span class="material-symbols-outlined">arrow_back</span
             >返回任务列表
           </a>
-          <a class="btn-primary" href="observe-workbench.html">
+          <a class="btn-primary" id="retryLink" href="observe-workbench.html">
             <span class="material-symbols-outlined" style="font-size: 18px"
               >replay</span
             >再练一次
@@ -48,312 +45,200 @@
         </div>
       </div>
 
-      <div class="stat-row">
-        <div class="stat">
-          <span>综合表现 / 示例</span>
-          <b>65<small>/ 100</small></b>
-          <em>良好进阶档</em>
-        </div>
-        <div class="stat">
-          <span>标注事件</span>
-          <b>14<small>项</small></b>
-          <em>其中 8 项与专家锚点一致</em>
-        </div>
-        <div class="stat">
-          <span>多观察者一致性</span>
-          <b>0.68<small>κ</small></b>
-          <em>Cohen's κ · 示例值</em>
-        </div>
-        <div class="stat">
-          <span>专家锚点覆盖</span>
-          <b>8<small>/ 12</small></b>
-          <em>67% · 遗漏 4 个关键事件</em>
-        </div>
-      </div>
-
-      <div class="grid-main-side" style="margin-top: 18px">
-        <div class="stack">
-          <section class="panel" aria-labelledby="dimension-title">
-            <div class="panel-head">
-              <div>
-                <span class="eyebrow">01 / 三维结果</span>
-                <h2 id="dimension-title">注意 · 推理 · 表述</h2>
-                <p class="muted">
-                  三维反馈只用于观察训练，不与教案评价的六维结果合并计算。
-                </p>
-              </div>
-              <span class="tag tag-grey">观察训练反馈</span>
-            </div>
-
-            <div class="dim">
-              <div class="dim-row">
-                <span><b>Noticing · 注意</b></span>
-                <b>72<small>/ 100</small></b>
-              </div>
-              <div class="meter"><span style="width: 72%"></span></div>
-              <p class="hint" style="margin-top: 6px">
-                捕捉到专家 12 个关键事件中的 8
-                个，遗漏集中在「小组合作启动」与「学生非言语反应」。
-              </p>
-            </div>
-
-            <div class="dim">
-              <div class="dim-row">
-                <span><b>Reasoning · 推理</b></span>
-                <b>65<small>/ 100</small></b>
-              </div>
-              <div class="meter"><span style="width: 65%"></span></div>
-              <p class="hint" style="margin-top: 6px">
-                评课中 5 处引用证据，3
-                处停留在描述，尚未解释「教师行为—学生反应」之间的因果。
-              </p>
-            </div>
-
-            <div class="dim">
-              <div class="dim-row">
-                <span><b>Articulating · 表述</b></span>
-                <b>58<small>/ 100</small></b>
-              </div>
-              <div class="meter"><span style="width: 58%"></span></div>
-              <p class="hint" style="margin-top: 6px">
-                结构完整，但多处使用「较好」「比较积极」等模糊评价，缺少可复核的行为描述。
-              </p>
-            </div>
-
-            <div class="notice warn" style="margin-top: 16px">
-              <span class="material-symbols-outlined">info</span>
-              <span>
-                演示阶段的三维分值、κ 系数与专家对照均为示例数据；正式版由 xAPI
-                行为日志与多名观察者标注计算得出。
-              </span>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="evidence-title">
-            <div class="panel-head">
-              <div>
-                <span class="eyebrow">02 / 证据链</span>
-                <h2 id="evidence-title">我的证据链</h2>
-                <p class="muted">点击时间戳可回到课堂录像对应片段。</p>
-              </div>
-              <span class="tag tag-grey">共 14 项</span>
-            </div>
-
-            <div class="stack-sm">
-              <article class="evidence">
-                <div class="evidence-head">
-                  <div class="tags">
-                    <button
-                      type="button"
-                      class="stamp timestamp-link"
-                      data-time="00:03:25"
-                    >
-                      <span class="material-symbols-outlined">play_circle</span
-                      >03:25
-                    </button>
-                    <span class="tag tag-blue">教师提问</span>
-                  </div>
-                  <span class="tag tag-green">与专家标注一致</span>
-                </div>
-                <p>教师用递进追问激活背景认知，并预留约 12 秒静默思考时间。</p>
-                <div class="evidence-foot">
-                  <span>维度：注意 + 推理</span>
-                </div>
-              </article>
-
-              <article class="evidence">
-                <div class="evidence-head">
-                  <div class="tags">
-                    <button
-                      type="button"
-                      class="stamp ghost timestamp-link"
-                      data-time="00:15:42"
-                    >
-                      <span class="material-symbols-outlined">play_circle</span
-                      >15:42
-                    </button>
-                    <span class="tag tag-blue">师生互动</span>
-                  </div>
-                  <span class="tag tag-green">与专家标注一致</span>
-                </div>
-                <p>
-                  教师指向核心名句反问「先与后是时间顺序还是价值抉择」，学生翻书批注并低声交流。
-                </p>
-                <div class="evidence-foot"><span>维度：注意</span></div>
-              </article>
-
-              <article class="evidence">
-                <div class="evidence-head">
-                  <div class="tags">
-                    <button
-                      type="button"
-                      class="stamp ghost timestamp-link"
-                      data-time="00:28:10"
-                    >
-                      <span class="material-symbols-outlined">play_circle</span
-                      >28:10
-                    </button>
-                    <span class="tag tag-blue">小组合作</span>
-                  </div>
-                  <span class="tag tag-red">观察盲区</span>
-                </div>
-                <p>
-                  小组讨论开始后，教师巡视两组但未介入，第三组持续沉默约 40 秒。
-                </p>
-                <div class="evidence-foot">
-                  <span>维度：推理</span>
-                  <span style="color: #a84646"
-                    >专家标注指出此处存在观察盲区</span
-                  >
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <section class="grid-2" aria-label="专家参考标注对照">
-            <div class="panel tint-green">
-              <span class="eyebrow">你捕捉到的</span>
-              <h2 style="margin-top: 6px; font-size: 17px">
-                已经看见的关键事件
-              </h2>
-              <div class="rows" style="margin-top: 8px">
-                <div class="row">
-                  <div class="row-main" style="flex-direction: row; gap: 8px">
-                    <span class="stamp ghost">03:25</span>
-                    <p style="font-size: 12px; color: #2c4352">
-                      递进追问与等待时间
-                    </p>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="row-main" style="flex-direction: row; gap: 8px">
-                    <span class="stamp ghost">08:14</span>
-                    <p style="font-size: 12px; color: #2c4352">
-                      朗读指导中的重音纠正
-                    </p>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="row-main" style="flex-direction: row; gap: 8px">
-                    <span class="stamp ghost">15:42</span>
-                    <p style="font-size: 12px; color: #2c4352">
-                      核心名句的反问设计
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="panel tint-sand">
-              <span class="eyebrow">专家有、你漏掉的</span>
-              <h2 style="margin-top: 6px; font-size: 17px">下一次可以补看</h2>
-              <div class="rows" style="margin-top: 8px">
-                <div class="row">
-                  <div class="row-main" style="flex-direction: row; gap: 8px">
-                    <span class="stamp red">22:10</span>
-                    <p style="font-size: 12px; color: #2c4352">
-                      小组合作启动时的任务分工说明
-                    </p>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="row-main" style="flex-direction: row; gap: 8px">
-                    <span class="stamp red">28:10</span>
-                    <p style="font-size: 12px; color: #2c4352">
-                      第三组沉默 40 秒未被介入
-                    </p>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="row-main" style="flex-direction: row; gap: 8px">
-                    <span class="stamp red">35:06</span>
-                    <p style="font-size: 12px; color: #2c4352">
-                      学生回答错误后的二次追问
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <aside class="stack">
-          <section class="panel" aria-labelledby="advice-title">
-            <span class="eyebrow">改进建议</span>
-            <h2 id="advice-title" style="margin-top: 6px">三个可执行的动作</h2>
-            <div class="stack-sm" style="margin-top: 12px">
-              <article class="advice priority-3">
-                <h3>① 从「描述」走到「解释」</h3>
-                <p class="muted">
-                  每条证据后补一句「这带来了什么学习效果」，把观察推进到推理层。
-                </p>
-              </article>
-              <article class="advice priority-3">
-                <h3>② 补看非言语信号</h3>
-                <p class="muted">
-                  下次观察先扫一遍学生表情、坐姿与小组互动，再回到教师行为。
-                </p>
-              </article>
-              <article class="advice priority-3">
-                <h3>③ 用可复核的动词</h3>
-                <p class="muted">
-                  把「较好」替换为「教师重复了 2 次指令，3 名学生开始动笔」。
-                </p>
-              </article>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="next-title">
-            <span class="eyebrow">推荐下一步</span>
-            <h2 id="next-title" style="margin-top: 6px">再练一次</h2>
-            <div class="rows" style="margin-top: 8px">
-              <a class="row" href="observe-workbench.html">
-                <div class="row-main">
-                  <h3>重做本次观察</h3>
-                  <p>目标：覆盖 10/12 专家锚点</p>
-                </div>
-                <div class="row-side">
-                  <span class="material-symbols-outlined">chevron_right</span>
-                </div>
-              </a>
-              <a class="row" href="course-learn.html">
-                <div class="row-main">
-                  <h3>补学「追问链分析」</h3>
-                  <p>第 3 章第 3 节 · 16 分钟</p>
-                </div>
-                <div class="row-side">
-                  <span class="material-symbols-outlined">chevron_right</span>
-                </div>
-              </a>
-              <a class="row" href="profile.html#calendar">
-                <div class="row-main">
-                  <h3>查看成长档案</h3>
-                  <p>连续打卡与能力变化</p>
-                </div>
-                <div class="row-side">
-                  <span class="material-symbols-outlined">chevron_right</span>
-                </div>
-              </a>
-            </div>
-          </section>
-
-          <div class="notice warn">
-            <span class="material-symbols-outlined">info</span>
-            <span>
-              专家标注是参考答案与讨论材料，不是唯一正确答案；有不同解读时，请回到事实证据说明。
-            </span>
+      <section id="reportBody" aria-busy="true">
+        <div id="reportError" class="panel empty" hidden>
+          <span class="material-symbols-outlined">assignment_late</span>
+          <p style="font-size: 14px; font-weight: 700; color: #1e3444">
+            还没有可查看的报告
+          </p>
+          <p id="reportErrorText">
+            完成课堂观察并提交评课后，系统会在这里生成三维报告。
+          </p>
+          <div style="margin-top: 12px">
+            <a id="reportErrorAction" class="btn-primary btn-sm" href="observe.html"
+              >去选一个观察任务</a
+            >
           </div>
-        </aside>
-      </div>
+        </div>
+
+        <div id="reportContent">
+          <div class="stat-row">
+            <div class="stat">
+              <span>综合表现 / 规则估算</span>
+              <b><span id="overallScore">—</span><small>/ 100</small></b>
+              <em id="overallLevel">—</em>
+            </div>
+            <div class="stat">
+              <span>标注事件</span>
+              <b><span id="annotationCount">—</span><small>项</small></b>
+              <em id="annotationTypeNote">—</em>
+            </div>
+            <div class="stat">
+              <span>评课引用</span>
+              <b><span id="referencedCount">—</span><small>条</small></b>
+              <em>引用标注作为证据</em>
+            </div>
+            <div class="stat">
+              <span>规则建议</span>
+              <b><span id="adviceCount">—</span><small>条</small></b>
+              <em id="adviceNote">来自当前提交内容</em>
+            </div>
+          </div>
+
+          <div class="grid-main-side" style="margin-top: 18px">
+            <div class="stack">
+              <section class="panel" aria-labelledby="dimension-title">
+                <div class="panel-head">
+                  <div>
+                    <span class="eyebrow">01 / 三维结果</span>
+                    <h2 id="dimension-title">注意 · 推理 · 表述</h2>
+                    <p class="muted">
+                      三维反馈只用于观察训练，不与教案评价的六维结果合并计算。
+                    </p>
+                  </div>
+                  <span class="tag tag-grey" id="rubricTag">规则引擎</span>
+                </div>
+
+                <div class="dim">
+                  <div class="dim-row">
+                    <span><b>Noticing · 注意</b></span>
+                    <b><span id="noticingValue">—</span><small>/ 100</small></b>
+                  </div>
+                  <div class="meter"><span id="noticingBar" style="width: 0%"></span></div>
+                  <p class="hint" id="noticingHint" style="margin-top: 6px">
+                    正在计算标注数量与事件类型覆盖度……
+                  </p>
+                </div>
+
+                <div class="dim">
+                  <div class="dim-row">
+                    <span><b>Reasoning · 推理</b></span>
+                    <b><span id="reasoningValue">—</span><small>/ 100</small></b>
+                  </div>
+                  <div class="meter"><span id="reasoningBar" style="width: 0%"></span></div>
+                  <p class="hint" id="reasoningHint" style="margin-top: 6px">
+                    正在检查评课是否引用标注与时间戳……
+                  </p>
+                </div>
+
+                <div class="dim">
+                  <div class="dim-row">
+                    <span><b>Articulating · 表述</b></span>
+                    <b><span id="expressingValue">—</span><small>/ 100</small></b>
+                  </div>
+                  <div class="meter"><span id="expressingBar" style="width: 0%"></span></div>
+                  <p class="hint" id="expressingHint" style="margin-top: 6px">
+                    正在检查事实、解释、建议三段的结构与篇幅……
+                  </p>
+                </div>
+
+                <div class="notice warn" style="margin-top: 16px">
+                  <span class="material-symbols-outlined">info</span>
+                  <span>
+                    本报告由规则引擎根据标注数量、类型覆盖、引用情况与正文篇幅计算，属于演示性反馈，不是智能诊断，也不代表真实评价结论。
+                  </span>
+                </div>
+              </section>
+
+              <section class="panel" aria-labelledby="evidence-title">
+                <div class="panel-head">
+                  <div>
+                    <span class="eyebrow">02 / 证据链</span>
+                    <h2 id="evidence-title">我的证据链</h2>
+                    <p class="muted">
+                      点击时间戳可回到观察工作台对应位置。
+                    </p>
+                  </div>
+                  <span class="tag tag-grey" id="evidenceCount">共 — 项</span>
+                </div>
+
+                <div id="evidenceList" class="stack-sm">
+                  <p class="muted" style="padding: 8px 4px">正在加载标注…</p>
+                </div>
+              </section>
+
+              <section class="grid-2" aria-label="优势与改进">
+                <div class="panel tint-green">
+                  <span class="eyebrow">规则识别到的优势</span>
+                  <h2 style="margin-top: 6px; font-size: 17px">做得好的地方</h2>
+                  <div id="strengthList" class="rows" style="margin-top: 8px">
+                    <p class="muted" style="padding: 6px 0">正在加载…</p>
+                  </div>
+                </div>
+                <div class="panel tint-sand">
+                  <span class="eyebrow">规则识别到的改进点</span>
+                  <h2 style="margin-top: 6px; font-size: 17px">下一次可以补足</h2>
+                  <div id="improvementList" class="rows" style="margin-top: 8px">
+                    <p class="muted" style="padding: 6px 0">正在加载…</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside class="stack">
+              <section class="panel" aria-labelledby="advice-title">
+                <span class="eyebrow">改进建议</span>
+                <h2 id="advice-title" style="margin-top: 6px">可执行的动作</h2>
+                <div id="adviceList" class="stack-sm" style="margin-top: 12px">
+                  <p class="muted">正在加载…</p>
+                </div>
+              </section>
+
+              <section class="panel" aria-labelledby="next-title">
+                <span class="eyebrow">推荐下一步</span>
+                <h2 id="next-title" style="margin-top: 6px">再练一次</h2>
+                <div class="rows" style="margin-top: 8px">
+                  <a class="row" id="nextRetryLink" href="observe-workbench.html">
+                    <div class="row-main">
+                      <h3>重做本次观察</h3>
+                      <p>补足标注类型与引用，再次生成报告</p>
+                    </div>
+                    <div class="row-side">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </div>
+                  </a>
+                  <a class="row" href="courses.html">
+                    <div class="row-main">
+                      <h3>补学观察方法课程</h3>
+                      <p>从选课页挑一门专项训练</p>
+                    </div>
+                    <div class="row-side">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </div>
+                  </a>
+                  <a class="row" href="profile.html#calendar">
+                    <div class="row-main">
+                      <h3>查看成长档案</h3>
+                      <p>连续打卡与能力变化</p>
+                    </div>
+                    <div class="row-side">
+                      <span class="material-symbols-outlined">chevron_right</span>
+                    </div>
+                  </a>
+                </div>
+              </section>
+
+              <div class="notice warn">
+                <span class="material-symbols-outlined">info</span>
+                <span>
+                  专家标注是参考答案与讨论材料，不是唯一正确答案；有不同解读时，请回到事实证据说明。
+                </span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
 
       <p class="ws-note">
-        演示说明：本报告基于示例课例与示例标注生成，不代表真实评价结论。
+        报告由后端规则引擎生成（rubric: rule-v0），原始标注与评课稿仍保存在服务器，可随时回到工作台修改并重新提交。
       </p>
     </main>
 
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/pages/observe-report.js"></script>
+    <script src="../assets/js/auth.js?v=20261110"></script>
+    <script src="../assets/js/api.js?v=20261110"></script>
+    <script src="../assets/js/pages/observe-report.js?v=20261110b"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

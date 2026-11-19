@@ -1,27 +1,18 @@
 /* =========================================================
- * 个人中心 · 学习日历与资料交互
- * 打卡数据来自 checkin.js（与首页共用 localStorage），
- * 不再写死日期；今天按系统真实日期高亮（PRD 5.3 / 5.9）。
+ * 个人中心 · 服务器学习档案
+ * 数据：GET /api/profile、GET /api/checkins/calendar、
+ *       PATCH /api/users/me
  * ========================================================= */
 (function initProfile() {
   "use strict";
 
   var grid = document.getElementById("calendarGrid");
   var monthLabel = document.getElementById("calendarMonth");
-  var streakStat = document.getElementById("streakStat");
-  var profileStreak = document.getElementById("profileStreak");
-  var monthTotal = document.getElementById("monthTotal");
-
-  var checkin = window.TE_CHECKIN;
   var now = new Date();
-  var todayKey =
-    now.getFullYear() +
-    "-" +
-    pad(now.getMonth() + 1) +
-    "-" +
-    pad(now.getDate());
+  var todayKey = "";
   var view = { year: now.getFullYear(), month: now.getMonth() + 1 };
   var WEEK = ["一", "二", "三", "四", "五", "六", "日"];
+  var profile = null;
 
   function pad(n) {
     return String(n).padStart(2, "0");
@@ -31,30 +22,80 @@
     return year + "-" + pad(month) + "-" + pad(day);
   }
 
-  function renderStats() {
-    if (!checkin) return;
-    var streak = checkin.streak();
-    if (streakStat) {
-      streakStat.innerHTML = streak + "<small>天</small>";
-    }
-    if (profileStreak) profileStreak.textContent = String(streak);
-    if (monthTotal) {
-      monthTotal.textContent = String(
-        checkin.daysInMonth(now.getFullYear(), now.getMonth() + 1).length,
-      );
-    }
+  function shortTime(value) {
+    if (!value) return "—";
+    return String(value).slice(5, 16).replace("T", " ");
   }
 
-  function render() {
+  /* ---------------- 统计与三维 ---------------- */
+
+  function renderStats() {
+    if (!profile) return;
+    var growth = profile.growth;
+    var checkins = profile.checkins;
+    var observations = profile.observations;
+
+    document.getElementById("statCourses").innerHTML =
+      growth.coursesStarted + "<small>门</small>";
+    document.getElementById("statCoursesNote").textContent =
+      "完成 " + growth.coursesCompleted + " 门";
+
+    document.getElementById("statObservations").innerHTML =
+      observations.attemptedTasks + "<small>节</small>";
+    document.getElementById("statObservationsNote").textContent =
+      "已提交 " +
+      observations.submittedReviews +
+      " 份评课 · " +
+      observations.annotationCount +
+      " 条标注";
+
+    document.getElementById("statPlans").innerHTML =
+      profile.plans.total + "<small>次</small>";
+    document.getElementById("statPlansNote").textContent =
+      "已完成 " +
+      profile.plans.completed +
+      " · 分析中 " +
+      profile.plans.analyzing;
+
+    document.getElementById("streakStat").innerHTML =
+      checkins.streak + "<small>天</small>";
+    document.getElementById("profileStreak").textContent = checkins.streak;
+
+    var latest = observations.latestReport;
+    var tag = document.getElementById("abilityTag");
+    var dims = [
+      ["Noticing", latest ? latest.noticing : null],
+      ["Reasoning", latest ? latest.reasoning : null],
+      ["Expressing", latest ? latest.expressing : null],
+    ];
+    dims.forEach(function (dim) {
+      var valueNode = document.getElementById("dim" + dim[0] + "Value");
+      var barNode = document.getElementById("dim" + dim[0] + "Bar");
+      if (!valueNode || !barNode) return;
+      if (dim[1] == null) {
+        valueNode.textContent = "—";
+        barNode.style.width = "0%";
+      } else {
+        valueNode.textContent = dim[1];
+        barNode.style.width = dim[1] + "%";
+      }
+    });
+    if (tag) tag.textContent = latest ? "最近一次评课" : "暂无报告";
+  }
+
+  /* ---------------- 打卡日历 ---------------- */
+
+  function renderCalendar(monthData) {
     if (!grid) return;
+    var map = {};
+    (monthData.days || []).forEach(function (day) {
+      map[day.date] = day;
+    });
+    if (monthData.today) todayKey = monthData.today;
 
     var first = new Date(view.year, view.month - 1, 1);
     var daysInMonth = new Date(view.year, view.month, 0).getDate();
-    // 周一为一周开始：JS getDay() 周日 = 0
     var offset = (first.getDay() + 6) % 7;
-    var checked = checkin ? checkin.daysInMonth(view.year, view.month) : [];
-    var isCurrentMonth =
-      view.year === now.getFullYear() && view.month === now.getMonth() + 1;
 
     monthLabel.textContent = view.year + " 年 " + view.month + " 月";
     grid.innerHTML = "";
@@ -75,16 +116,16 @@
 
     for (var day = 1; day <= daysInMonth; day += 1) {
       var key = dateKey(view.year, view.month, day);
-      var done = checked.indexOf(day) !== -1;
-      var isToday = key === todayKey;
-      var isFuture = key > todayKey;
+      var info = map[key] || {};
+      var done = Boolean(info.checked);
+      var isToday = Boolean(info.isToday) || key === todayKey;
+      var isFuture = Boolean(info.isFuture) || key > todayKey;
 
       var cell = document.createElement("button");
       cell.type = "button";
       cell.className =
         "cal-day" + (done ? " checked" : "") + (isToday ? " today" : "");
       cell.textContent = String(day);
-      /* 日历逐日落位：按日号递延，整月不超过 0.4s，切月时重播 */
       cell.style.animationDelay = (day * 0.012).toFixed(3) + "s";
       cell.setAttribute(
         "aria-label",
@@ -99,7 +140,7 @@
 
       cell.addEventListener(
         "click",
-        (function (d, wasDone, future) {
+        (function (d, wasDone, future, isTodayCell) {
           return function () {
             var label = view.year + " 年 " + view.month + " 月 " + d + " 日";
             if (future) {
@@ -110,21 +151,46 @@
                 "当日已完成有效学习并打卡（自然日去重，一天只计一次）。",
                 "success",
               );
-            } else if (key === todayKey) {
+            } else if (isTodayCell) {
               window.TE.toast(
                 label,
-                "今天还没有打卡，可在首页点击「今日打卡」。",
+                "今天还没有打卡；完成课程观看、评课或教案反思后可在首页打卡。",
                 "info",
               );
             } else {
               window.TE.toast(label, "当日没有打卡记录。", "info");
             }
           };
-        })(day, done, isFuture),
+        })(day, done, isFuture, isToday),
       );
 
       grid.appendChild(cell);
     }
+  }
+
+  function loadMonth() {
+    if (!grid) return;
+    if (monthLabel) {
+      monthLabel.textContent = view.year + " 年 " + view.month + " 月";
+    }
+    grid.innerHTML = '<span class="muted">正在加载…</span>';
+    window.TE_CHECKIN
+      .calendar(view.year, view.month)
+      .then(function (data) {
+        renderCalendar(data);
+        var total = document.getElementById("monthTotal");
+        if (
+          total &&
+          view.year === now.getFullYear() &&
+          view.month === now.getMonth() + 1
+        ) {
+          total.textContent = String(data.monthTotal);
+        }
+      })
+      .catch(function (error) {
+        grid.innerHTML = '<span class="muted">日历加载失败</span>';
+        window.TE_API.toastError(error, "打卡日历加载失败");
+      });
   }
 
   function shift(delta) {
@@ -138,7 +204,7 @@
       year += 1;
     }
     view = { year: year, month: month };
-    render();
+    loadMonth();
   }
 
   var prev = document.getElementById("prevMonth");
@@ -152,14 +218,208 @@
       shift(1);
     });
 
+  /* ---------------- 教案与最近记录 ---------------- */
+
+  function planStatus(plan) {
+    if (plan.status === "completed") {
+      return {
+        className: "tag-green",
+        text:
+          plan.totalScore == null
+            ? "已完成"
+            : "已评价 " + plan.totalScore,
+        href: "lesson-review-report.html?id=" + plan.id,
+        action: "查看报告 →",
+      };
+    }
+    if (plan.status === "analyzing") {
+      return {
+        className: "tag-sand",
+        text: "分析中",
+        href: "lesson-review-status.html?id=" + plan.id,
+        action: "查看进度 →",
+      };
+    }
+    if (plan.status === "failed") {
+      return {
+        className: "tag-red",
+        text: "分析失败",
+        href: "lesson-review-status.html?id=" + plan.id,
+        action: "重试 →",
+      };
+    }
+    return {
+      className: "tag-grey",
+      text: "未提交",
+      href: "lesson-review.html?id=" + plan.id,
+      action: "继续编辑 →",
+    };
+  }
+
+  function renderPlans() {
+    var body = document.getElementById("plansBody");
+    if (!body) return;
+    var plans = (profile && profile.plans.recent) || [];
+    if (plans.length === 0) {
+      body.innerHTML =
+        '<tr><td colspan="6" class="muted">还没有提交过教案。' +
+        '<a class="cite" href="lesson-review.html">去提交第一份 →</a></td></tr>';
+      return;
+    }
+    body.innerHTML = plans
+      .map(function (plan) {
+        var status = planStatus(plan);
+        return (
+          "<tr><td><b>" +
+          escapeHtml(plan.planTitle) +
+          "</b></td><td>" +
+          escapeHtml(plan.grade) +
+          " · " +
+          escapeHtml(plan.subject) +
+          '</td><td class="tabular">' +
+          shortTime(plan.createdAt) +
+          "</td><td>v" +
+          plan.version +
+          '</td><td><span class="tag ' +
+          status.className +
+          '">' +
+          status.text +
+          '</span></td><td style="text-align:right"><a class="cite" href="' +
+          status.href +
+          '">' +
+          status.action +
+          "</a></td></tr>"
+        );
+      })
+      .join("");
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderRecent() {
+    var body = document.getElementById("recentBody");
+    if (!body || !profile) return;
+    var records = [];
+
+    (profile.courses || []).forEach(function (course) {
+      records.push({
+        at: course.lastStudiedAt,
+        type: "课程",
+        tag: "tag-blue",
+        name: course.title,
+        result: "进度 " + course.progressPercent + "%",
+        href: "course-learn.html?course=" + course.id,
+        action: "继续学习 →",
+      });
+    });
+
+    if (profile.observations.latestReport) {
+      var report = profile.observations.latestReport;
+      records.push({
+        at: report.generatedAt,
+        type: "观察",
+        tag: "tag-blue",
+        name: "课堂观察任务 #" + report.taskId,
+        result:
+          '<span class="tag tag-green">注意 ' +
+          report.noticing +
+          " / 推理 " +
+          report.reasoning +
+          " / 表述 " +
+          report.expressing +
+          "</span>",
+        href: "observe-report.html?id=" + report.taskId,
+        action: "查看报告 →",
+      });
+    }
+
+    (profile.plans.recent || []).forEach(function (plan) {
+      records.push({
+        at: plan.createdAt,
+        type: "教案",
+        tag: "tag-violet",
+        name: plan.planTitle,
+        result:
+          plan.totalScore == null
+            ? planStatus(plan).text
+            : '<span class="tag tag-green">综合 ' +
+              plan.totalScore +
+              " 分</span>",
+        href: planStatus(plan).href,
+        action: planStatus(plan).action,
+      });
+    });
+
+    records = records
+      .filter(function (record) {
+        return Boolean(record.at);
+      })
+      .sort(function (a, b) {
+        return String(b.at).localeCompare(String(a.at));
+      })
+      .slice(0, 5);
+
+    if (records.length === 0) {
+      body.innerHTML =
+        '<tr><td colspan="5" class="muted">还没有学习记录，先从一门课程开始。</td></tr>';
+      return;
+    }
+
+    body.innerHTML = records
+      .map(function (record) {
+        return (
+          '<tr><td><span class="tag ' +
+          record.tag +
+          '">' +
+          record.type +
+          '</span></td><td><b>' +
+          escapeHtml(record.name) +
+          '</b></td><td class="tabular">' +
+          shortTime(record.at) +
+          "</td><td>" +
+          record.result +
+          '</td><td style="text-align:right"><a class="cite" href="' +
+          record.href +
+          '">' +
+          record.action +
+          "</a></td></tr>"
+        );
+      })
+      .join("");
+  }
+
+  /* ---------------- 资料编辑 ---------------- */
+
   var editBtn = document.getElementById("editProfile");
   if (editBtn) {
     editBtn.addEventListener("click", function () {
-      window.TE.toast(
-        "资料编辑",
-        "演示阶段不提交真实修改；正式版将支持昵称、专业与头像维护。",
-        "info",
-      );
+      var user = window.TE_AUTH.getUser() || {};
+      var next = window.prompt("修改昵称", user.nickname || "");
+      if (next == null) return;
+      next = next.trim();
+      if (!next) {
+        window.TE.toast("昵称不能为空", "请输入 2—20 个字符。", "error");
+        return;
+      }
+      editBtn.disabled = true;
+      window.TE_API.patch("/api/users/me", { nickname: next })
+        .then(function (data) {
+          window.TE_AUTH.applyUser(data.user);
+          if (profile) profile.user = data.user;
+          window.TE.toast("昵称已更新", "新昵称已保存到服务器。", "success");
+        })
+        .catch(function (error) {
+          window.TE_API.toastError(error, "修改昵称失败");
+        })
+        .then(function () {
+          editBtn.disabled = false;
+        });
     });
   }
 
@@ -168,20 +428,40 @@
     privacyBtn.addEventListener("click", function () {
       window.TE.toast(
         "隐私设置",
-        "可管理教案与观察记录的可见范围、报告留存与个人档案导出。",
+        "可管理教案与观察记录的可见范围、报告留存与个人档案导出（P1 开放）。",
         "info",
       );
     });
   }
 
-  // 另一个标签页打卡后，回来时同步天数
-  window.addEventListener("storage", function (event) {
-    if (event.key === "te.checkins.v1") {
-      renderStats();
-      render();
-    }
-  });
+  /* ---------------- 加载 ---------------- */
 
-  renderStats();
-  render();
+  function boot() {
+    window.TE_API.get("/api/profile")
+      .then(function (data) {
+        profile = data;
+        renderStats();
+        renderPlans();
+        renderRecent();
+      })
+      .catch(function (error) {
+        window.TE_API.toastError(error, "个人中心加载失败");
+      });
+
+    window.TE_CHECKIN
+      .todayState()
+      .then(function (data) {
+        todayKey = data.today;
+        var streak = document.getElementById("profileStreak");
+        if (streak) streak.textContent = String(data.streak);
+        document.getElementById("streakStat").innerHTML =
+          data.streak + "<small>天</small>";
+        loadMonth();
+      })
+      .catch(function () {
+        loadMonth();
+      });
+  }
+
+  boot();
 })();

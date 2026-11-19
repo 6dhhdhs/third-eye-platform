@@ -97,18 +97,18 @@
       <section class="stat-row" aria-label="学习概览" style="margin-top: 18px">
         <div class="stat">
           <span>已学课程</span>
-          <b>4<small>门</small></b>
-          <em>共 6 门可选</em>
+          <b id="statCourses">—<small>门</small></b>
+          <em id="statCoursesNote">服务器统计</em>
         </div>
         <div class="stat">
           <span>课堂观察</span>
-          <b>12<small>节</small></b>
-          <em>已提交 9 份评课</em>
+          <b id="statObservations">—<small>节</small></b>
+          <em id="statObservationsNote">服务器统计</em>
         </div>
         <div class="stat">
           <span>教案评价</span>
-          <b>6<small>次</small></b>
-          <em>2 个版本在修改中</em>
+          <b id="statPlans">—<small>次</small></b>
+          <em id="statPlansNote">服务器统计</em>
         </div>
         <div class="stat">
           <span>连续打卡</span>
@@ -169,7 +169,7 @@
               ><i style="border: 1px solid #eef2f5; background: #fff"></i
               >未打卡</span
             >
-            <span style="margin-left: auto">示例历史记录，可继续打卡</span>
+            <span style="margin-left: auto">数据来自服务器，按月加载</span>
           </div>
         </section>
 
@@ -180,19 +180,31 @@
                 <span class="eyebrow">课堂观察 / 能力结构</span>
                 <h2 id="ability-title">三维概览</h2>
               </div>
-              <span class="tag tag-grey">示例</span>
+              <span class="tag tag-grey" id="abilityTag">加载中</span>
             </div>
             <div class="dim">
-              <div class="dim-row"><span>课堂注意</span><b>72</b></div>
-              <div class="meter"><span style="width: 72%"></span></div>
+              <div class="dim-row">
+                <span>课堂注意</span><b id="dimNoticingValue">—</b>
+              </div>
+              <div class="meter">
+                <span id="dimNoticingBar" style="width: 0%"></span>
+              </div>
             </div>
             <div class="dim">
-              <div class="dim-row"><span>教学推理</span><b>65</b></div>
-              <div class="meter"><span style="width: 65%"></span></div>
+              <div class="dim-row">
+                <span>教学推理</span><b id="dimReasoningValue">—</b>
+              </div>
+              <div class="meter">
+                <span id="dimReasoningBar" style="width: 0%"></span>
+              </div>
             </div>
             <div class="dim">
-              <div class="dim-row"><span>专业表述</span><b>58</b></div>
-              <div class="meter"><span style="width: 58%"></span></div>
+              <div class="dim-row">
+                <span>专业表述</span><b id="dimExpressingValue">—</b>
+              </div>
+              <div class="meter">
+                <span id="dimExpressingBar" style="width: 0%"></span>
+              </div>
             </div>
             <a
               class="text-link"
@@ -279,40 +291,9 @@
                   <th style="text-align: right">操作</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="plansBody">
                 <tr>
-                  <td><b>《赤壁赋》教学设计</b></td>
-                  <td>初中 · 语文</td>
-                  <td class="tabular">10-26 10:12</td>
-                  <td>v1</td>
-                  <td><span class="tag tag-green">已评价 86.7</span></td>
-                  <td style="text-align: right">
-                    <a class="cite" href="lesson-review-report.html"
-                      >查看报告 →</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td><b>《荷塘月色》教学设计</b></td>
-                  <td>初中 · 语文</td>
-                  <td class="tabular">10-25 20:41</td>
-                  <td>v2</td>
-                  <td><span class="tag tag-sand">分析中</span></td>
-                  <td style="text-align: right">
-                    <a class="cite" href="lesson-review-status.html"
-                      >查看进度 →</a
-                    >
-                  </td>
-                </tr>
-                <tr>
-                  <td><b>《故都的秋》教学设计</b></td>
-                  <td>高中 · 语文</td>
-                  <td class="tabular">10-23 16:05</td>
-                  <td>草稿</td>
-                  <td><span class="tag tag-grey">未提交</span></td>
-                  <td style="text-align: right">
-                    <a class="cite" href="lesson-review.html">继续编辑 →</a>
-                  </td>
+                  <td colspan="6" class="muted">正在加载…</td>
                 </tr>
               </tbody>
             </table>
@@ -326,7 +307,7 @@
             <span class="eyebrow">RECENT ACTIVITY</span>
             <h2 id="recent-title">最近学习记录</h2>
           </div>
-          <span class="sample">示例记录</span>
+          <span class="sample">服务器数据</span>
         </div>
         <div class="panel" style="padding: 0; overflow: hidden">
           <div class="table-wrap">
@@ -340,35 +321,9 @@
                   <th style="text-align: right">去向</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="recentBody">
                 <tr>
-                  <td><span class="tag tag-blue">课程</span></td>
-                  <td><b>启发式提问行为的识别与证据链</b></td>
-                  <td class="tabular">10-26 09:20</td>
-                  <td>进度 68%</td>
-                  <td style="text-align: right">
-                    <a class="cite" href="course-learn.html">继续学习 →</a>
-                  </td>
-                </tr>
-                <tr>
-                  <td><span class="tag tag-blue">观察</span></td>
-                  <td><b>高中信息技术《算法与生活》</b></td>
-                  <td class="tabular">10-08 15:42</td>
-                  <td><span class="tag tag-green">综合 65 分</span></td>
-                  <td style="text-align: right">
-                    <a class="cite" href="observe-report.html">查看报告 →</a>
-                  </td>
-                </tr>
-                <tr>
-                  <td><span class="tag tag-violet">教案</span></td>
-                  <td><b>《赤壁赋》教学设计</b></td>
-                  <td class="tabular">10-26 10:12</td>
-                  <td><span class="tag tag-green">综合 86.7 分</span></td>
-                  <td style="text-align: right">
-                    <a class="cite" href="lesson-review-report.html"
-                      >查看报告 →</a
-                    >
-                  </td>
+                  <td colspan="5" class="muted">正在加载…</td>
                 </tr>
               </tbody>
             </table>
@@ -377,15 +332,16 @@
       </section>
 
       <p class="ws-note">
-        原型演示：课程进度、观察与教案记录均为示例；打卡数据保存在本机浏览器，与首页共用同一份记录。
+        课程进度、打卡、观察与教案记录均来自后端 API；打卡资格与天数口径与首页一致。
       </p>
     </main>
 
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/checkin.js"></script>
-    <script src="../assets/js/pages/profile.js"></script>
+    <script src="../assets/js/auth.js?v=20261110"></script>
+    <script src="../assets/js/api.js?v=20261110"></script>
+    <script src="../assets/js/checkin.js?v=20261110"></script>
+    <script src="../assets/js/pages/profile.js?v=20261110"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

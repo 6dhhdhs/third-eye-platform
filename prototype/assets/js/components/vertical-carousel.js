@@ -2,9 +2,13 @@
 (function () {
   const root = document.querySelector(".case-carousel");
   if (!root) return;
-  const slides = [...root.querySelectorAll(".case-slide")];
+  const stage = root.querySelector(".carousel-stage");
+  const slideList = () => [...root.querySelectorAll(".case-slide")];
   const bar = root.querySelector(".carousel-progress span");
   const pause = root.querySelector('[data-carousel="pause"]');
+  const prevBtn = root.querySelector('[data-carousel="prev"]');
+  const nextBtn = root.querySelector('[data-carousel="next"]');
+  const position = root.querySelector("#case-position");
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   let index = 0,
     elapsed = 0,
@@ -17,8 +21,18 @@
     startY = null;
   const stopped = () =>
     manualPause || hover || focused || document.hidden || preference.matches;
+  function updatePosition() {
+    const slides = slideList();
+    if (!position) return;
+    position.textContent =
+      slides.length === 0
+        ? "— / —"
+        : `0${Math.min(index + 1, slides.length)} / 0${slides.length}`;
+  }
   function move(direction) {
-    if (busy) return;
+    const slides = slideList();
+    if (busy || slides.length < 2) return;
+    if (index >= slides.length) index = 0;
     busy = true;
     const previous = slides[index];
     index = (index + direction + slides.length) % slides.length;
@@ -55,15 +69,14 @@
     elapsed = 0;
     last = 0;
     bar.style.transform = "scaleX(0)";
-    root.querySelector("#case-position").textContent =
-      `0${index + 1} / 0${slides.length}`;
+    updatePosition();
     setTimeout(() => {
       busy = false;
     }, duration);
   }
   function tick(now) {
     raf = 0;
-    if (stopped()) {
+    if (stopped() || slideList().length < 2) {
       last = 0;
       return;
     }
@@ -79,7 +92,11 @@
       raf = 0;
       last = 0;
     } else if (!raf) raf = requestAnimationFrame(tick);
-    pause.disabled = preference.matches;
+    const single = slideList().length < 2;
+    updatePosition();
+    if (prevBtn) prevBtn.disabled = single;
+    if (nextBtn) nextBtn.disabled = single;
+    pause.disabled = preference.matches || single;
     pause.textContent = preference.matches
       ? "静态模式"
       : manualPause
@@ -94,8 +111,8 @@
       manualPause ? "开始自动播放" : "暂停自动播放",
     );
   }
-  root.querySelector('[data-carousel="prev"]').onclick = () => move(-1);
-  root.querySelector('[data-carousel="next"]').onclick = () => move(1);
+  if (prevBtn) prevBtn.onclick = () => move(-1);
+  if (nextBtn) nextBtn.onclick = () => move(1);
   pause.onclick = () => {
     manualPause = !manualPause;
     sync();
@@ -145,5 +162,13 @@
   );
   document.addEventListener("visibilitychange", sync);
   preference.addEventListener("change", sync);
+  // 课例由首页脚本从服务器渲染，替换后重新计算位置与按钮可用状态
+  if (stage) {
+    new MutationObserver(() => {
+      index = 0;
+      elapsed = 0;
+      sync();
+    }).observe(stage, { childList: true });
+  }
   sync();
 })();

@@ -1,6 +1,9 @@
 /* =========================================================
  * AI 评教案 · 提交页（PRD 5.7.2 / P-10、P-11）
- * 原型只做字段校验、文件校验与提交记录，不解析文档、不调用 AI。
+ * 数据：POST /api/lesson-plan-submissions
+ *       PUT  /api/lesson-plan-submissions/:id     （保存草稿）
+ *       POST /api/lesson-plan-submissions/:id/file（上传 txt）
+ *       GET  /api/lesson-plans?page=1&limit=5     （历史版本）
  * ========================================================= */
 (function initLessonReview() {
   "use strict";
@@ -60,8 +63,9 @@
   var fallback = document.getElementById("planTextFallback");
   var selectedFile = null;
 
-  var DRAFT_KEY = "te.lesson-review.draft";
-  var SUBMIT_KEY = "te.lesson-review.submission";
+  var DRAFT_ID_KEY = "te.lesson-review.draftId";
+  var draftId = null;
+  var busy = false;
 
   function countText(value) {
     return value.replace(/\s/g, "").length;
@@ -81,7 +85,7 @@
     updateCount();
     window.TE.toast(
       "已填入示例教案",
-      "内容仅用于演示报告中的原文引用。",
+      "示例文本会真实提交给规则引擎分析。",
       "info",
     );
   });
@@ -93,7 +97,7 @@
     errorBox.hidden = true;
     window.TE.toast(
       "示例内容已就绪",
-      "可直接点击“校验并提交评价”体验完整流程。",
+      "可直接点击“校验并提交评价”生成报告。",
       "success",
     );
   });
@@ -116,7 +120,7 @@
     setMode("upload");
   });
 
-  /* ---------- 文件校验（不解析正文） ---------- */
+  /* ---------- 文件校验（后端当前只解析 txt） ---------- */
   function humanSize(bytes) {
     if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
     return (bytes / 1024 / 1024).toFixed(1) + " MB";
@@ -124,17 +128,16 @@
 
   function acceptFile(file) {
     if (!file) return;
-    var okExt = /\.(docx|pdf|txt)$/i.test(file.name);
-    if (!okExt) {
+    if (!/\.txt$/i.test(file.name)) {
       window.TE.toast(
         "文件类型不支持",
-        "请上传 DOCX、PDF 或 TXT；也可以直接粘贴教案文本。",
+        "当前后端只解析 TXT；DOCX / PDF 请先转为文本后粘贴。",
         "error",
       );
       return;
     }
-    if (file.size > 20 * 1024 * 1024) {
-      window.TE.toast("文件过大", "单个文件不超过 20MB。", "error");
+    if (file.size > 10 * 1024 * 1024) {
+      window.TE.toast("文件过大", "单个文件不超过 10MB。", "error");
       return;
     }
     selectedFile = file;
@@ -183,69 +186,152 @@
     }
   }
 
-  /* ---------- 草稿 ---------- */
-  document.getElementById("saveDraft").addEventListener("click", function () {
-    var draft = {
+  /* ---------- 基本信息与草稿 ---------- */
+  function basicPayload(textContent) {
+    return {
       grade: grade.value,
-      subject: subject.value,
-      planTitle: planTitle.value,
-      lessonTitle: lessonTitle.value,
-      concern: concern.value,
-      text: planText.value,
-      savedAt: new Date().toISOString(),
+      subject: subject.value.trim(),
+      planTitle: planTitle.value.trim(),
+      lessonTitle: lessonTitle.value.trim(),
+      concern: concern.value.trim(),
+      textContent: textContent || "",
     };
+  }
+
+  function rememberDraftId(id) {
+    draftId = id;
     try {
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      if (id) window.localStorage.setItem(DRAFT_ID_KEY, String(id));
+      else window.localStorage.removeItem(DRAFT_ID_KEY);
     } catch (err) {
       /* 忽略存储失败 */
     }
-    window.TE.toast(
-      "草稿已保存",
-      "仅保存在本机浏览器，刷新后可继续编辑。",
-      "success",
+  }
+
+  function validateBasic() {
+    if (!grade.value) {
+      showError("请选择学段。", grade);
+      return false;
+    }
+    if (!subject.value.trim()) {
+      showError("请填写学科。", subject);
+      return false;
+    }
+    if (!planTitle.value.trim()) {
+      showError("请填写教案主题，便于生成历史记录。", planTitle);
+      return false;
+    }
+    if (!lessonTitle.value.trim()) {
+      showError("请填写教学课题。", lessonTitle);
+      return false;
+    }
+    return true;
+  }
+
+  function saveRemote(textContent) {
+    if (draftId) {
+      return window.TE_API.put(
+        "/api/lesson-plan-submissions/" + draftId,
+        basicPayload(textContent),
+      ).catch(function (error) {
+        if (error && error.code === "INVALID_STATE") {
+          rememberDraftId(null);
+          return window.TE_API.post(
+            "/api/lesson-plan-submissions",
+            basicPayload(textContent),
+          );
+        }
+        throw error;
+      });
+    }
+    return window.TE_API.post(
+      "/api/lesson-plan-submissions",
+      basicPayload(textContent),
     );
+  }
+
+  document.getElementById("saveDraft").addEventListener("click", function () {
+    if (busy) return;
+    errorBox.hidden = true;
+    if (!validateBasic()) return;
+
+    busy = true;
+    var button = document.getElementById("saveDraft");
+    button.disabled = true;
+    saveRemote(planText.value)
+      .then(function (data) {
+        rememberDraftId(data.submission.id);
+        window.TE.toast(
+          "草稿已保存到服务器",
+          "提交编号 #" + data.submission.id + "，换设备登录也能继续编辑。",
+          "success",
+        );
+      })
+      .catch(function (error) {
+        window.TE_API.toastError(error, "草稿保存失败");
+      })
+      .then(function () {
+        busy = false;
+        button.disabled = false;
+      });
   });
 
   function restoreDraft() {
     var raw = null;
     try {
-      raw = window.localStorage.getItem(DRAFT_KEY);
+      raw = window.localStorage.getItem(DRAFT_ID_KEY);
     } catch (err) {
       return;
     }
-    if (!raw) return;
-    try {
-      var draft = JSON.parse(raw);
-      if (!draft || !draft.text) return;
-      grade.value = draft.grade || grade.value;
-      subject.value = draft.subject || subject.value;
-      planTitle.value = draft.planTitle || planTitle.value;
-      lessonTitle.value = draft.lessonTitle || lessonTitle.value;
-      concern.value = draft.concern || "";
-      planText.value = draft.text;
-      updateCount();
-      window.TE.toast("已恢复上次草稿", "可继续编辑或重新提交。", "info");
-    } catch (err) {
-      /* 草稿损坏时忽略 */
-    }
+    var id = Number(raw);
+    if (!id) return;
+
+    window.TE_API.get("/api/lesson-plan-submissions/" + id)
+      .then(function (data) {
+        var submission = data.submission;
+        if (!submission) throw new Error("草稿不存在。");
+        if (submission.status !== "pending" && submission.status !== "failed") {
+          rememberDraftId(null);
+          return;
+        }
+        rememberDraftId(submission.id);
+        grade.value = submission.grade || grade.value;
+        subject.value = submission.subject || subject.value;
+        planTitle.value = submission.planTitle || planTitle.value;
+        lessonTitle.value = submission.lessonTitle || lessonTitle.value;
+        concern.value = submission.concern || "";
+        if (submission.draftText) {
+          planText.value = submission.draftText;
+          updateCount();
+        }
+        window.TE.toast(
+          "已恢复服务器草稿",
+          "提交编号 #" + submission.id + "，保存于 " + submission.updatedAt + "。",
+          "info",
+        );
+      })
+      .catch(function () {
+        rememberDraftId(null);
+      });
   }
 
   /* ---------- 提交 ---------- */
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     errorBox.hidden = true;
+    if (busy) return;
+    if (!validateBasic()) return;
 
-    if (!grade.value) return showError("请选择学段。", grade);
-    if (!subject.value.trim()) return showError("请填写学科。", subject);
-    if (!planTitle.value.trim())
-      return showError("请填写教案主题，便于生成历史记录。", planTitle);
-    if (!lessonTitle.value.trim())
-      return showError("请填写教学课题。", lessonTitle);
-
-    var text = planText.value.trim() || fallback.value.trim();
     var uploading = !uploadPanel.hidden;
-    if (uploading && !selectedFile && text.length === 0) {
-      return showError("请先选择教案文档，或粘贴教案文本。", dropZone);
+    var text = uploading
+      ? fallback.value.trim()
+      : planText.value.trim();
+
+    if (uploading && !selectedFile && countText(text) < 100) {
+      return showError(
+        "请选择 TXT 教案文档，或在下方补充至少 100 字的教案文本。",
+        dropZone,
+      );
     }
     if (!uploading && countText(text) < 100) {
       return showError(
@@ -257,30 +343,127 @@
       return showError("请先确认隐私与用途说明。", privacy);
     }
 
-    var submission = {
-      grade: grade.value,
-      subject: subject.value.trim(),
-      planTitle: planTitle.value.trim(),
-      lessonTitle: lessonTitle.value.trim(),
-      concern: concern.value.trim(),
-      chars: countText(text),
-      fileName: selectedFile ? selectedFile.name : "",
-      submittedAt: new Date().toISOString(),
-      version: "v1",
-    };
+    busy = true;
+    var submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
-    try {
-      window.localStorage.setItem(SUBMIT_KEY, JSON.stringify(submission));
-      window.localStorage.removeItem(DRAFT_KEY);
-    } catch (err) {
-      /* 存储失败时仍可走演示流程 */
-    }
-
-    window.TE.toast("提交成功", "正在进入分析进度页（演示流程）。", "success");
-    setTimeout(function () {
-      window.location.href = "lesson-review-status.html";
-    }, 600);
+    saveRemote(uploading && selectedFile ? "" : text)
+      .then(function (data) {
+        var id = data.submission.id;
+        rememberDraftId(id);
+        if (uploading && selectedFile) {
+          var formData = new FormData();
+          formData.append("file", selectedFile);
+          return window.TE_API.upload(
+            "/api/lesson-plan-submissions/" + id + "/file",
+            formData,
+          ).then(function () {
+            return id;
+          });
+        }
+        return id;
+      })
+      .then(function (id) {
+        rememberDraftId(null);
+        window.TE.toast("提交成功", "正在进入分析进度页。", "success");
+        window.setTimeout(function () {
+          window.location.href = "lesson-review-status.html?id=" + id;
+        }, 400);
+      })
+      .catch(function (error) {
+        busy = false;
+        if (submitBtn) submitBtn.disabled = false;
+        window.TE_API.toastError(error, "提交失败");
+      });
   });
+
+  /* ---------- 历史版本 ---------- */
+  function formatTime(value) {
+    if (!value) return "—";
+    var d = new Date(String(value).replace(" ", "T") + "Z");
+    if (Number.isNaN(d.getTime())) return value;
+    var pad = function (n) {
+      return String(n).padStart(2, "0");
+    };
+    return (
+      d.getFullYear() +
+      "-" +
+      pad(d.getMonth() + 1) +
+      "-" +
+      pad(d.getDate()) +
+      " " +
+      pad(d.getHours()) +
+      ":" +
+      pad(d.getMinutes())
+    );
+  }
+
+  function statusTag(status) {
+    if (status === "completed") return ["已评价", "tag-green"];
+    if (status === "analyzing") return ["分析中", "tag-sand"];
+    if (status === "failed") return ["分析失败", "tag-red"];
+    return ["待分析", "tag-grey"];
+  }
+
+  function renderHistory(data) {
+    var host = document.getElementById("historyList");
+    if (!host) return;
+    host.innerHTML = "";
+    var items = data.items || [];
+    if (items.length === 0) {
+      host.innerHTML =
+        '<p class="muted" style="padding:6px 0">还没有提交记录，先完成一次评价吧。</p>';
+      return;
+    }
+    items.forEach(function (item) {
+      var a = document.createElement("a");
+      a.className = "row";
+      a.href =
+        item.status === "completed"
+          ? "lesson-review-report.html?id=" + item.id
+          : "lesson-review-status.html?id=" + item.id;
+
+      var main = document.createElement("div");
+      main.className = "row-main";
+      var h3 = document.createElement("h3");
+      h3.textContent = item.planTitle;
+      var p = document.createElement("p");
+      p.textContent =
+        item.grade + " · " + item.subject + " · " + formatTime(item.createdAt);
+      var tags = document.createElement("div");
+      tags.className = "tags";
+      var tagInfo = statusTag(item.status);
+      var tag = document.createElement("span");
+      tag.className = "tag " + tagInfo[1];
+      tag.textContent =
+        tagInfo[0] + (item.totalScore == null ? "" : " " + item.totalScore);
+      var ver = document.createElement("span");
+      ver.className = "tag tag-grey";
+      ver.textContent = "v" + item.version;
+      tags.appendChild(tag);
+      tags.appendChild(ver);
+      main.appendChild(h3);
+      main.appendChild(p);
+      main.appendChild(tags);
+
+      var side = document.createElement("div");
+      side.className = "row-side";
+      var icon = document.createElement("span");
+      icon.className = "material-symbols-outlined";
+      icon.textContent = "chevron_right";
+      side.appendChild(icon);
+
+      a.appendChild(main);
+      a.appendChild(side);
+      host.appendChild(a);
+    });
+  }
+
+  window.TE_API.get("/api/lesson-plans", { page: 1, limit: 5 })
+    .then(renderHistory)
+    .catch(function (error) {
+      window.TE_API.toastError(error, "历史版本加载失败");
+    });
 
   restoreDraft();
 })();

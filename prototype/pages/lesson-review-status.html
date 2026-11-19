@@ -25,12 +25,12 @@
           <span class="eyebrow">P-12 / SUBMISSION STATUS</span>
           <h1>教案分析进度</h1>
           <p>
-            提交后依次经历“待分析 → 分析中 → 完成”，异常时可失败重试。
-            原型使用定时器模拟状态变化，不会真正调用 AI 服务。
+            提交后依次经历“待分析 → 分析中 → 完成”；失败时可重试。
+            当前由后端规则引擎即时检查，不调用外部 AI 服务。
           </p>
         </div>
         <div class="head-aside">
-          <span class="tag tag-sand">演示流程 · 非真实分析</span>
+          <span class="tag tag-sand">规则引擎 · 演示结果</span>
           <a class="btn-ghost btn-sm" href="lesson-review.html">
             <span class="material-symbols-outlined">add</span>新建评价
           </a>
@@ -147,16 +147,14 @@
               </a>
               <button
                 type="button"
-                id="failDemo"
-                class="btn-ghost btn-danger-ghost btn-sm"
+                id="retryBtn"
+                class="btn-ghost btn-sm"
+                hidden
               >
-                <span class="material-symbols-outlined">error</span>模拟分析失败
+                <span class="material-symbols-outlined">refresh</span>重新分析
               </button>
             </div>
             <div class="actions-right">
-              <button type="button" id="skipWait" class="btn-ghost btn-sm">
-                跳过等待（演示）
-              </button>
               <a
                 id="viewReport"
                 class="btn-primary"
@@ -180,9 +178,11 @@
           >
             <span class="material-symbols-outlined">report</span>
             <span>
-              <strong>分析失败（演示）</strong><br />
-              可能是文档无法解析或内容过短。你可以重试，或返回改用粘贴文本。
-              失败不会生成任何评价结论，也不会扣减打卡或成绩。
+              <strong>分析失败</strong><br />
+              <span id="failReason"
+                >可能是文档无法解析或内容过短。你可以重试，或返回改用粘贴文本。
+                失败不会生成任何评价结论，也不会扣减打卡或成绩。</span
+              >
             </span>
           </div>
           <div
@@ -193,9 +193,9 @@
           >
             <span class="material-symbols-outlined">task_alt</span>
             <span>
-              <strong>示例报告已生成</strong><br />
-              报告中的分值与原文引用均为预置示例，不代表对你这份教案的真实评价；
-              请结合教师意见判断是否采纳。
+              <strong>报告已生成</strong><br />
+              报告由规则引擎按关键词与结构检查生成，属于形成性参考，不代表真实
+              AI 评价结论；请结合教师意见判断是否采纳。
             </span>
           </div>
         </section>
@@ -236,8 +236,7 @@
               </div>
             </div>
             <p class="hint" style="margin-top: 10px">
-              演示提示：若你刚从提交页过来，这里展示的是你填写的标题与学段学科；
-              正文不会被解析。
+              提交信息实时取自服务器；正文仅用于本次规则检查，不会公开展示。
             </p>
           </section>
 
@@ -261,15 +260,15 @@
       </div>
 
       <p class="ws-note">
-        原型说明：状态切换与耗时为前端模拟。正式版由后台任务队列返回真实状态；
-        “完成后进入报告”的分值与依据仍需学科专家审定量表。
+        状态与报告均来自后端接口；分析由规则引擎即时完成，量表版本会写入报告，量表更新不会改写历史报告。
       </p>
     </main>
 
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/pages/lesson-review-status.js"></script>
+    <script src="../assets/js/auth.js?v=20261110"></script>
+    <script src="../assets/js/api.js?v=20261110"></script>
+    <script src="../assets/js/pages/lesson-review-status.js?v=20261110b"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

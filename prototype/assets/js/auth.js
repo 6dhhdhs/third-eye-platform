@@ -111,15 +111,24 @@
 
   function request(path, options) {
     options = options || {};
-    var headers = { "Content-Type": "application/json" };
+    var headers = {};
+    var body;
     var token = getToken();
     if (token) headers.Authorization = "Bearer " + token;
+
+    // FormData 交给浏览器自己生成 multipart boundary，不能手动写 Content-Type
+    if (options.formData) {
+      body = options.formData;
+    } else {
+      headers["Content-Type"] = "application/json";
+      body = options.body ? JSON.stringify(options.body) : undefined;
+    }
 
     return window
       .fetch(API_BASE + path, {
         method: options.method || "GET",
         headers: headers,
-        body: options.body ? JSON.stringify(options.body) : undefined,
+        body: body,
       })
       .then(function (response) {
         return response.text().then(function (text) {
@@ -337,6 +346,7 @@
 
   window.TE_AUTH = {
     API_BASE: API_BASE,
+    request: request,
     login: login,
     register: register,
     logout: logout,

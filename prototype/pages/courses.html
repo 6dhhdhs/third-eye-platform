@@ -46,7 +46,7 @@
             <span class="eyebrow">筛选</span>
             <h2 style="margin-top: 5px">按学科与类型找课</h2>
           </div>
-          <span class="muted" id="courseCount" aria-live="polite">共 6 门</span>
+          <span class="muted" id="courseCount" aria-live="polite">正在加载…</span>
         </div>
         <div class="stack-sm">
           <div
@@ -149,18 +149,21 @@
       </section>
 
       <section
+        id="continueSection"
         class="panel"
         aria-labelledby="continue-title"
         style="margin-top: 18px"
+        hidden
       >
         <div class="panel-head">
           <div>
             <span class="eyebrow">继续学习</span>
             <h2 id="continue-title">接着上次的进度</h2>
           </div>
-          <span class="muted">最近一次学习：今天 09:20</span>
+          <span class="muted" id="continueUpdated">最近一次学习：—</span>
         </div>
         <a
+          id="continueCard"
           href="course-learn.html"
           class="course-card"
           style="padding: 0; border: 0"
@@ -171,20 +174,17 @@
           >
             <div class="cover">
               <img
+                id="continueCover"
                 src="../assets/img/course-observation.svg"
-                alt="《中学语文教学设计与课堂观察方法论》课程封面"
+                alt="课程封面"
               />
             </div>
             <div class="stack-sm">
-              <div class="tags">
+              <div class="tags" id="continueTags">
                 <span class="tag tag-green">学习进行中</span>
-                <span class="tag tag-blue">必修实践课</span>
-                <span class="tag tag-grey">语文</span>
               </div>
-              <h3 style="font-size: 18px">中学语文教学设计与课堂观察方法论</h3>
-              <p class="muted">
-                第 3 章第 2 节「启发式提问行为的识别与时间戳证据链」
-              </p>
+              <h3 id="continueTitle" style="font-size: 18px">—</h3>
+              <p class="muted" id="continueLesson">—</p>
               <div
                 style="
                   display: flex;
@@ -194,11 +194,11 @@
                   flex-wrap: wrap;
                 "
               >
-                <span class="muted">学习进度 68% · 剩余 12 分钟</span>
-                <span><b>32 / 48 分钟</b></span>
+                <span class="muted" id="continueProgress">学习进度 0%</span>
+                <span><b id="continueTime">0 / 0 分钟</b></span>
               </div>
               <div class="meter" style="height: 6px">
-                <span style="width: 68%"></span>
+                <span id="continueMeter" style="width: 0%"></span>
               </div>
               <span class="text-link">继续学习 ↗</span>
             </div>
@@ -211,230 +211,16 @@
           <div>
             <span class="eyebrow">02 / ALL COURSES</span>
             <h2 id="all-courses-title">全部课程</h2>
-            <p class="muted">学习进度与打卡资格同步更新，课程均为示例素材。</p>
+            <p class="muted">学习进度与打卡资格实时同步，数据来自服务器。</p>
           </div>
-          <span class="sample">示例课程</span>
+          <span class="sample" id="courseSource">服务器数据</span>
         </div>
 
-        <div id="courseGrid" class="grid-3">
-          <a
-            href="course-learn.html"
-            class="course-card"
-            data-subject="语文"
-            data-type="必修"
-            data-title="中学语文教学设计与课堂观察方法论"
-          >
-            <div class="cover">
-              <img
-                src="../assets/img/course-observation.svg"
-                alt="课堂观察课程封面"
-              />
-            </div>
-            <div class="tags">
-              <span class="tag tag-blue">语文</span>
-              <span class="tag tag-grey">必修</span>
-            </div>
-            <h3>中学语文教学设计与课堂观察方法论</h3>
-            <p>从教学事件打点到证据链评课，建立可迁移的课堂观察框架。</p>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                gap: 8px;
-                font-size: 10px;
-                color: #6d7f8c;
-                margin-top: auto;
-                padding-top: 4px;
-              "
-            >
-              <span>12 课时 · 2.0 学分</span>
-              <b style="color: #426278">68%</b>
-            </div>
-          </a>
-
-          <a
-            href="course-learn.html"
-            class="course-card"
-            data-subject="通识"
-            data-type="专项"
-            data-title="课堂观察框架与师生言语互动分析（FIAS 升级版）"
-          >
-            <div class="cover">
-              <img
-                src="../assets/img/course-competition.svg"
-                alt="师生互动分析课程封面"
-              />
-            </div>
-            <div class="tags">
-              <span class="tag tag-blue">通识</span>
-              <span class="tag tag-grey">专项训练</span>
-            </div>
-            <h3>课堂观察框架与师生言语互动分析（FIAS 升级版）</h3>
-            <p>
-              把课堂对话转成可计算的互动矩阵，支撑注意与推理维度的量化诊断。
-            </p>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                gap: 8px;
-                font-size: 10px;
-                color: #6d7f8c;
-                margin-top: auto;
-                padding-top: 4px;
-              "
-            >
-              <span>12 课时 · 2.0 学分</span>
-              <span>未开始</span>
-            </div>
-          </a>
-
-          <a
-            href="course-learn.html"
-            class="course-card"
-            data-subject="语文"
-            data-type="竞赛"
-            data-title="全国师范生教学技能竞赛教案设计与答辩规范"
-          >
-            <div class="cover">
-              <img
-                src="../assets/img/course-lesson-plan.svg"
-                alt="教案设计竞赛课程封面"
-              />
-            </div>
-            <div class="tags">
-              <span class="tag tag-blue">语文</span>
-              <span class="tag tag-grey">竞赛提升</span>
-            </div>
-            <h3>全国师范生教学技能竞赛教案设计与答辩规范</h3>
-            <p>
-              结合国赛获奖教案，拆解教材分析、学情研判、活动设计与答辩表达。
-            </p>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                gap: 8px;
-                font-size: 10px;
-                color: #6d7f8c;
-                margin-top: auto;
-                padding-top: 4px;
-              "
-            >
-              <span>8 课时 · 1.5 学分</span>
-              <span>未开始</span>
-            </div>
-          </a>
-
-          <a
-            href="course-learn.html"
-            class="course-card"
-            data-subject="语文"
-            data-type="专项"
-            data-title="从教案到课堂：教学目标落地的证据链构建"
-          >
-            <div class="cover">
-              <img
-                src="../assets/img/course-lesson-plan.svg"
-                alt="教学目标证据链课程封面"
-              />
-            </div>
-            <div class="tags">
-              <span class="tag tag-blue">语文</span>
-              <span class="tag tag-grey">专项训练</span>
-            </div>
-            <h3>从教案到课堂：教学目标落地的证据链构建</h3>
-            <p>
-              破解「教案写得好、上课脱节」，用逆向设计连接目标、活动与评价。
-            </p>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                gap: 8px;
-                font-size: 10px;
-                color: #6d7f8c;
-                margin-top: auto;
-                padding-top: 4px;
-              "
-            >
-              <span>6 课时 · 1.0 学分</span>
-              <span>未开始</span>
-            </div>
-          </a>
-
-          <a
-            href="course-learn.html"
-            class="course-card"
-            data-subject="信息技术"
-            data-type="必修"
-            data-title="课堂录像的多模态观察：从时间戳到能力画像"
-          >
-            <div class="cover">
-              <img
-                src="../assets/img/course-observation.svg"
-                alt="多模态观察课程封面"
-              />
-            </div>
-            <div class="tags">
-              <span class="tag tag-blue">信息技术</span>
-              <span class="tag tag-grey">必修</span>
-            </div>
-            <h3>课堂录像的多模态观察：从时间戳到能力画像</h3>
-            <p>理解 xAPI 埋点、观察信度与多人一致性分析的基本原理。</p>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                gap: 8px;
-                font-size: 10px;
-                color: #6d7f8c;
-                margin-top: auto;
-                padding-top: 4px;
-              "
-            >
-              <span>10 课时 · 1.5 学分</span>
-              <span>未开始</span>
-            </div>
-          </a>
-
-          <a
-            href="course-learn.html"
-            class="course-card"
-            data-subject="通识"
-            data-type="专项"
-            data-title="教案写作规范与教学目标的可观察化表达"
-          >
-            <div class="cover">
-              <img
-                src="../assets/img/poster-speaking.svg"
-                alt="教案写作规范课程封面"
-              />
-            </div>
-            <div class="tags">
-              <span class="tag tag-blue">通识</span>
-              <span class="tag tag-grey">专项训练</span>
-            </div>
-            <h3>教案写作规范与教学目标的可观察化表达</h3>
-            <p>
-              把「理解」「感受」改写成可观察的行为，让目标、活动与评价真正对齐。
-            </p>
-            <div
-              style="
-                display: flex;
-                justify-content: space-between;
-                gap: 8px;
-                font-size: 10px;
-                color: #6d7f8c;
-                margin-top: auto;
-                padding-top: 4px;
-              "
-            >
-              <span>4 课时 · 1.0 学分</span>
-              <span>未开始</span>
-            </div>
-          </a>
+        <div id="courseGrid" class="grid-3" aria-busy="true">
+          <p class="muted" style="grid-column: 1 / -1">正在从服务器加载课程…</p>
         </div>
+
+        
 
         <div id="courseEmpty" class="panel empty" hidden>
           <span class="material-symbols-outlined">search_off</span>
@@ -451,14 +237,15 @@
       </section>
 
       <p class="ws-note">
-        原型演示：课程封面、进度与学分均为示例；正式版课程资源由平台授权后发布。
+        课程与学习进度来自后端 API；封面按学科映射本地示意图，正式版由平台授权后发布。
       </p>
     </main>
 
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/pages/courses.js"></script>
+    <script src="../assets/js/auth.js?v=20261110"></script>
+    <script src="../assets/js/api.js?v=20261110"></script>
+    <script src="../assets/js/pages/courses.js?v=20261110"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

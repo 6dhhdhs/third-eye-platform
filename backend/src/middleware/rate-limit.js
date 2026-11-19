@@ -32,3 +32,11 @@ export const registerLimiter = rateLimit({
   windowMs: config.rateLimit.registerWindowMs,
   limit: config.rateLimit.registerMax,
 })
+
+/** 教案提交：1 分钟 3 次，按用户（已登录）限制 */
+export const planSubmitLimiter = rateLimit({
+  ...common,
+  windowMs: 60 * 1000,
+  limit: 3,
+  keyGenerator: (req) => String(req.auth?.userId || req.ip),
+})

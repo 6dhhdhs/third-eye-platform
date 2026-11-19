@@ -1,12 +1,12 @@
 /* =========================================================
  * 教案分析进度页（P-12）
- * 纯前端状态模拟：待分析 → 分析中 → 完成 / 失败可重试。
- * 不调用 AI，也不生成真实评价结论。
+ * 数据：GET  /api/lesson-plans?page=1&limit=1
+ *       GET  /api/lesson-plan-submissions/:id
+ *       POST /api/lesson-plan-submissions/:id/analyze
  * ========================================================= */
 (function initReviewStatus() {
   "use strict";
 
-  var SUBMIT_KEY = "te.lesson-review.submission";
   var pendingStep = document.getElementById("stepPending");
   var analyzingStep = document.getElementById("stepAnalyzing");
   var doneStep = document.getElementById("stepDone");
@@ -17,87 +17,22 @@
   var statusProgress = document.getElementById("statusProgress");
   var statusPercent = document.getElementById("statusPercent");
   var viewReport = document.getElementById("viewReport");
-  var failDemo = document.getElementById("failDemo");
-  var skipWait = document.getElementById("skipWait");
+  var retryBtn = document.getElementById("retryBtn");
   var failPanel = document.getElementById("failPanel");
   var donePanel = document.getElementById("donePanel");
+  var failReason = document.getElementById("failReason");
   var taskRows = Array.prototype.slice.call(
     document.querySelectorAll("#taskList [data-task]"),
   );
 
-  var timers = [];
+  var submissionId = null;
+  var timer = null;
+  var pollCount = 0;
   var state = "idle";
 
-  /* ---------- 读取提交信息（没有则用示例） ---------- */
-  function readSubmission() {
-    var fallback = {
-      planTitle: "《赤壁赋》教学设计",
-      lessonTitle: "第二课时 · 主客问答中的情与理",
-      grade: "初中",
-      subject: "语文",
-      chars: 1180,
-      version: "v1",
-      submittedAt: new Date().toISOString(),
-    };
-    var raw = null;
-    try {
-      raw = window.localStorage.getItem(SUBMIT_KEY);
-    } catch (err) {
-      return fallback;
-    }
-    if (!raw) return fallback;
-    try {
-      var parsed = JSON.parse(raw);
-      return parsed && parsed.planTitle ? parsed : fallback;
-    } catch (err) {
-      return fallback;
-    }
-  }
-
-  var submission = readSubmission();
-
-  function formatTime(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return "—";
-    var pad = function (n) {
-      return String(n).padStart(2, "0");
-    };
-    return (
-      d.getFullYear() +
-      "-" +
-      pad(d.getMonth() + 1) +
-      "-" +
-      pad(d.getDate()) +
-      " " +
-      pad(d.getHours()) +
-      ":" +
-      pad(d.getMinutes())
-    );
-  }
-
-  document.getElementById("submissionTitle").textContent = submission.planTitle;
-  document.getElementById("submissionTopic").textContent =
-    submission.lessonTitle || "未填写教学课题";
-  document.getElementById("submissionGrade").textContent =
-    (submission.grade || "未选择") + " · " + (submission.subject || "未填写");
-  document.getElementById("submissionTime").textContent = formatTime(
-    submission.submittedAt,
-  );
-  document.getElementById("submissionChars").textContent =
-    (submission.chars || 0) + " 字" + (submission.fileName ? " · 含文档" : "");
-  document.getElementById("submissionVersion").textContent =
-    submission.version || "v1";
-
-  /* ---------- 工具 ---------- */
-  function clearTimers() {
-    timers.forEach(function (id) {
-      window.clearTimeout(id);
-    });
-    timers = [];
-  }
-
-  function later(fn, ms) {
-    timers.push(window.setTimeout(fn, ms));
+  function setText(id, value) {
+    var node = document.getElementById(id);
+    if (node) node.textContent = value;
   }
 
   function setStep(el, cls) {
@@ -138,15 +73,30 @@
     viewReport.style.opacity = disabled ? "0.5" : "";
   }
 
-  /* ---------- 状态 ---------- */
+  function renderSubmission(submission) {
+    if (!submission) return;
+    setText("submissionTitle", submission.planTitle);
+    setText("submissionTopic", submission.lessonTitle || "未填写教学课题");
+    setText(
+      "submissionGrade",
+      (submission.grade || "未选择") + " · " + (submission.subject || "未填写"),
+    );
+    setText("submissionTime", submission.createdAt || "—");
+    setText(
+      "submissionChars",
+      (submission.charCount || 0) + " 字" +
+        (submission.fileName ? " · 含文档" : ""),
+    );
+    setText("submissionVersion", "v" + (submission.version || 1));
+  }
+
   function renderPending() {
     state = "pending";
     statusTag.className = "tag tag-sand";
     statusTag.textContent = "待分析";
     statusIcon.textContent = "schedule";
-    statusHeadline.textContent = "已进入分析队列";
-    statusDesc.textContent =
-      "系统正在确认提交内容是否可读取；通常几秒内开始分析。";
+    statusHeadline.textContent = "已收到提交";
+    statusDesc.textContent = "正在发起规则引擎检查，通常几秒内完成。";
     setProgress(10, "排队等待");
     setStep(pendingStep, "active");
     setStep(analyzingStep, null);
@@ -155,40 +105,39 @@
       setTask(i, "waiting");
     });
     disableReport(true);
+    retryBtn.hidden = true;
+    failPanel.hidden = true;
+    donePanel.hidden = true;
   }
 
-  function renderAnalyzing(step) {
+  function renderAnalyzing() {
     state = "analyzing";
     statusTag.className = "tag tag-sand";
     statusTag.textContent = "分析中";
     statusIcon.textContent = "hourglass_top";
     statusHeadline.textContent = "正在按六个维度检查教案";
     statusDesc.textContent =
-      "解析文本结构 → 逐维检查 → 定位原文并生成建议。演示流程不会读取真实正文。";
+      "解析文本结构 → 逐维匹配证据 → 生成缺项与修改建议。";
     setStep(pendingStep, "done");
     setStep(analyzingStep, "active");
     setStep(doneStep, null);
     disableReport(true);
+    retryBtn.hidden = true;
     failPanel.hidden = true;
     donePanel.hidden = true;
-
-    setTask(0, step >= 1 ? "done" : step === 0 ? "running" : "waiting");
-    setTask(1, step >= 2 ? "done" : step === 1 ? "running" : "waiting");
-    setTask(2, step >= 3 ? "done" : step === 2 ? "running" : "waiting");
-
-    if (step === 0) setProgress(30, "解析文本结构");
-    if (step === 1) setProgress(55, "按六维量表检查");
-    if (step === 2) setProgress(80, "定位原文并生成建议");
-    if (step >= 3) setProgress(92, "整理报告");
+    setTask(0, "done");
+    setTask(1, "running");
+    setTask(2, "waiting");
+    setProgress(55, "按六维量表检查");
   }
 
-  function renderDone() {
+  function renderDone(submission) {
     state = "done";
-    clearTimers();
+    clearTimer();
     statusTag.className = "tag tag-green";
     statusTag.textContent = "已完成";
     statusIcon.textContent = "task_alt";
-    statusHeadline.textContent = "示例报告已生成";
+    statusHeadline.textContent = "报告已生成";
     statusDesc.textContent =
       "报告包含六维结果、原文依据、缺项提醒与带优先级的修改建议。";
     setProgress(100, "完成");
@@ -200,19 +149,22 @@
     });
     donePanel.hidden = false;
     failPanel.hidden = true;
+    retryBtn.hidden = true;
     disableReport(false);
-    failDemo.querySelector("span:last-child").textContent = "模拟分析失败";
+    if (submissionId) {
+      viewReport.href = "lesson-review-report.html?id=" + submissionId;
+    }
+    if (submission) renderSubmission(submission);
   }
 
-  function renderFailed() {
+  function renderFailed(message) {
     state = "failed";
-    clearTimers();
+    clearTimer();
     statusTag.className = "tag tag-red";
     statusTag.textContent = "失败";
     statusIcon.textContent = "error";
     statusHeadline.textContent = "分析失败，可重试";
-    statusDesc.textContent =
-      "演示失败状态：没有生成任何结论。可以重试，或返回修改后重新提交。";
+    statusDesc.textContent = "没有生成任何评价结论，可重试或返回修改后重新提交。";
     setProgress(0, "已中止");
     setStep(pendingStep, "done");
     setStep(analyzingStep, null);
@@ -222,56 +174,123 @@
     });
     failPanel.hidden = false;
     donePanel.hidden = true;
+    retryBtn.hidden = false;
     disableReport(true);
-    failDemo.querySelector("span:last-child").textContent = "重试分析";
-  }
-
-  /* ---------- 流程 ---------- */
-  function run() {
-    clearTimers();
-    renderPending();
-    later(function () {
-      renderAnalyzing(0);
-      later(function () {
-        renderAnalyzing(1);
-        later(function () {
-          renderAnalyzing(2);
-          later(function () {
-            renderAnalyzing(3);
-            later(renderDone, 700);
-          }, 1100);
-        }, 1000);
-      }, 1000);
-    }, 900);
-  }
-
-  skipWait.addEventListener("click", function () {
-    if (state === "done") return;
-    renderDone();
-    window.TE.toast(
-      "已跳到完成状态",
-      "演示用快捷入口，报告仍为示例数据。",
-      "info",
-    );
-  });
-
-  failDemo.addEventListener("click", function () {
-    if (state === "failed") {
-      run();
-      window.TE.toast("已重新提交分析", "演示流程将再次模拟状态变化。", "info");
-      return;
+    if (message) {
+      failReason.textContent =
+        message + " 失败不会生成评价结论，也不会扣减打卡或成绩。";
     }
-    renderFailed();
-    window.TE.toast(
-      "已模拟分析失败",
-      "可点击“重试分析”体验失败重试。",
-      "error",
-    );
+  }
+
+  function clearTimer() {
+    if (timer) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function applyDetail(data) {
+    var submission = data.submission;
+    if (!submission) return;
+    renderSubmission(submission);
+    var status = submission.status;
+    if (status === "completed") {
+      renderDone(submission);
+    } else if (status === "analyzing") {
+      renderAnalyzing();
+      startPolling();
+    } else if (status === "failed") {
+      renderFailed(submission.errorMessage);
+    } else {
+      renderPending();
+      runAnalyze();
+    }
+  }
+
+  function startPolling() {
+    clearTimer();
+    pollCount = 0;
+    timer = window.setInterval(function () {
+      pollCount += 1;
+      window.TE_API.get("/api/lesson-plan-submissions/" + submissionId)
+        .then(function (data) {
+          if (data.submission.status !== "analyzing") {
+            clearTimer();
+            applyDetail(data);
+          } else if (pollCount > 40) {
+            clearTimer();
+            renderFailed("分析超时，请稍后重试。");
+          }
+        })
+        .catch(function () {
+          clearTimer();
+          renderFailed("无法读取分析状态，请检查网络后重试。");
+        });
+    }, 1500);
+  }
+
+  function runAnalyze() {
+    renderAnalyzing();
+    window.TE_API.post(
+      "/api/lesson-plan-submissions/" + submissionId + "/analyze",
+    )
+      .then(function (data) {
+        applyDetail(data);
+      })
+      .catch(function (error) {
+        renderFailed(error && error.message ? error.message : "分析失败。");
+      });
+  }
+
+  function load(id) {
+    submissionId = id;
+    window.TE_API.get("/api/lesson-plan-submissions/" + id)
+      .then(applyDetail)
+      .catch(function (error) {
+        window.TE_API.toastError(error, "提交记录加载失败");
+        setTimeout(function () {
+          window.location.href = "lesson-review.html";
+        }, 1200);
+      });
+  }
+
+  retryBtn.addEventListener("click", function () {
+    if (!submissionId) return;
+    retryBtn.disabled = true;
+    runAnalyze();
+    window.setTimeout(function () {
+      retryBtn.disabled = false;
+    }, 1200);
   });
 
   viewReport.addEventListener("click", function (e) {
     if (state !== "done") e.preventDefault();
   });
 
-  run();
+  function boot() {
+    var wanted = Number(window.TE.param("id"));
+    if (wanted) {
+      load(wanted);
+      return;
+    }
+    window.TE_API.get("/api/lesson-plans", { page: 1, limit: 1 })
+      .then(function (data) {
+        var latest = (data.items || [])[0];
+        if (!latest) {
+          window.TE.toast(
+            "还没有提交记录",
+            "先填写一份教案再查看分析进度。",
+            "info",
+          );
+          window.location.href = "lesson-review.html";
+          return;
+        }
+        load(latest.id);
+      })
+      .catch(function (error) {
+        window.TE_API.toastError(error, "提交记录加载失败");
+      });
+  }
+
+  boot();
 })();
