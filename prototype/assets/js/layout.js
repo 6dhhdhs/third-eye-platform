@@ -187,46 +187,36 @@
       "fixed inset-x-0 top-0 z-50 border-b border-outline-variant/40 bg-surface-container-lowest/90 backdrop-blur-md";
     header.innerHTML =
       '<div class="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-space-md px-margin-mobile lg:px-margin">' +
-      '<div class="flex min-w-0 items-center gap-space-lg">' +
+      '<div class="flex min-w-0 flex-1 items-center gap-space-lg">' +
       '<a class="flex shrink-0 items-center gap-space-sm" href="' +
       url("pages/home.html") +
       '" aria-label="第三只眼首页">' +
-      '<svg class="h-8 w-8 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">' +
-      '<rect width="32" height="32" rx="10" fill="#426278" fill-opacity="0.12"/>' +
-      '<path d="M6 16c2.6-4.3 6-6.5 10-6.5S23.4 11.7 26 16c-2.6 4.3-6 6.5-10 6.5S8.6 20.3 6 16Z" stroke="#426278" stroke-width="1.8" stroke-linejoin="round"/>' +
-      '<circle cx="16" cy="16" r="3.1" fill="#426278"/>' +
+      '<svg class="h-9 w-9 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
+      '<path d="M12 12H36A10 10 0 0 1 36 32H26M36 32A10 10 0 0 1 36 52H12" stroke="#1F3D4F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="37" cy="22" r="4.5" fill="#B26B3F"/>' +
+      '<path d="M5 2H10V10H2V5A3 3 0 0 1 5 2Z" fill="#1F3D4F"/>' +
+      '<path d="M53 62H48V54H56V59A3 3 0 0 1 53 62Z" fill="#1F3D4F"/>' +
       "</svg>" +
-      '<span class="flex min-w-0 flex-col">' +
-      '<span class="truncate font-headline-sm text-headline-sm font-bold tracking-tight text-on-surface">第三只眼</span>' +
-      '<span class="truncate font-label-sm text-label-sm font-medium text-on-surface-variant">师范生智能学习与教学能力训练平台</span>' +
+      '<span class="flex min-w-0 flex-col font-sans">' +
+      '<span class="truncate text-[18px] font-bold leading-tight tracking-tight text-black">第三只眼</span>' +
+      '<span class="truncate text-[14px] font-normal text-[#555555]">师范生智能学习与教学能力训练平台</span>' +
       "</span>" +
       "</a>" +
       "</div>" +
       '<div class="flex shrink-0 items-center gap-space-sm md:gap-space-md">' +
       '<div class="relative hidden items-center md:flex">' +
       '<span class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-on-surface-variant">search</span>' +
-      '<input id="te-search" type="search" aria-label="搜索实训课例、技能指标或教案报告" class="w-56 rounded-lg bg-surface-container-low py-1.5 pl-9 pr-8 font-body-sm text-body-sm text-on-surface shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)] placeholder:text-on-surface-variant/60 focus:bg-surface-container-lowest focus:outline-none lg:w-64" placeholder="搜索课例、指标或教案报告" />' +
-      '<kbd class="absolute right-2 rounded bg-surface-container-highest px-1.5 py-0.5 font-label-sm text-[10px] text-on-surface-variant">⌘K</kbd>' +
+      '<input id="te-search" type="search" aria-label="搜索实训课例、技能指标或教案报告" class="w-56 rounded-full bg-surface-container-low py-2 pl-9 pr-9 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/10 lg:w-64" placeholder="搜索课例、指标或教案报告" />' +
+      '<kbd class="absolute right-3 rounded bg-surface-container-high px-1.5 py-0.5 font-label-sm text-[10px] text-on-surface-variant">⌘K</kbd>' +
       "</div>" +
       '<button id="te-notify" type="button" aria-label="通知提醒" class="relative rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">' +
       '<span class="material-symbols-outlined text-[22px]">notifications</span>' +
       '<span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-error ring-2 ring-surface-container-lowest"></span>' +
       "</button>" +
-      '<a class="hidden items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-surface-container-high sm:flex" href="' +
-      url("pages/profile.html") +
-      '">' +
-      '<span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-container font-label-lg text-label-lg font-semibold text-on-primary" aria-hidden="true" data-user-initial>?</span>' +
-      '<span class="hidden flex-col leading-tight lg:flex">' +
-      '<span class="font-label-md text-label-md font-semibold text-on-surface" data-user-name>同学</span>' +
-      '<span class="font-label-sm text-label-sm text-on-surface-variant" data-user-role>师范生</span>' +
-      "</span>" +
-      "</a>" +
-      '<button type="button" data-logout aria-label="退出登录" title="退出登录" class="rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high">' +
-      '<span class="material-symbols-outlined text-[22px]">logout</span>' +
-      "</button>" +
       '<button id="te-menu-btn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="te-mobile-nav" class="rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high xl:hidden">' +
       '<span class="material-symbols-outlined text-[24px]">menu</span>' +
       "</button>" +
+      '<div id="te-head-continue" class="hidden min-w-0 items-center xl:flex"></div>' +
       "</div>" +
       "</div>" +
       '<nav id="te-mobile-nav" class="hidden border-t border-outline-variant/40 bg-surface-container-lowest px-margin-mobile py-space-sm xl:hidden" aria-label="移动端导航">' +
@@ -325,10 +315,34 @@
           "</span></a>"
         );
       }).join("") +
-      '</nav><div class="sidebar-bottom"><span class="eyebrow sidebar-label">每一次练习，都有迹可循</span><a href="' +
-      url("pages/observe-workbench.html") +
-      '" title="观察工作台 · 实训小助手"><span class="material-symbols-outlined">psychology_alt</span><span class="sidebar-label">实训小助手<small>前往现有观察工作台</small></span></a></div>';
+      '</nav><div class="sidebar-bottom">' +
+      '<a class="sidebar-help" href="' +
+      url("index.html") +
+      '#guide"><span class="material-symbols-outlined">help_outline</span><span class="sidebar-label">使用与反馈指引</span></a>' +
+      '<div class="sidebar-user">' +
+      '<a class="sidebar-user-main" href="' +
+      url("pages/profile.html") +
+      '" title="个人中心与档案">' +
+      '<span class="sidebar-avatar" aria-hidden="true" data-user-initial>?</span>' +
+      '<span class="sidebar-user-text sidebar-label"><b data-user-name>同学</b><small data-user-role>师范生</small></span>' +
+      "</a>" +
+      '<button type="button" data-logout class="sidebar-logout" aria-label="退出登录" title="退出登录">' +
+      '<span class="material-symbols-outlined">logout</span>' +
+      "</button>" +
+      "</div></div>";
     body.appendChild(sidebar);
+    (function applyCachedUser(tries) {
+      if (window.TE_AUTH && window.TE_AUTH.getUser && window.TE_AUTH.applyUser) {
+        var cachedUser = window.TE_AUTH.getUser();
+        if (cachedUser) window.TE_AUTH.applyUser(cachedUser);
+        return;
+      }
+      if ((tries || 0) < 40) {
+        window.setTimeout(function () {
+          applyCachedUser((tries || 0) + 1);
+        }, 50);
+      }
+    })(0);
     sidebar
       .querySelector("#sidebar-toggle")
       .addEventListener("click", function () {
@@ -468,6 +482,112 @@
     });
   }
 
+  /* ---------- 右上角「继续观看」提醒 ---------- */
+  function clock(seconds) {
+    var total = Math.max(0, Math.round(Number(seconds) || 0));
+    return (
+      Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0")
+    );
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function scheduleContinueReminder() {
+    var tries = 0;
+    (function wait() {
+      if (window.TE_API) {
+        buildContinueReminder();
+        return;
+      }
+      if (tries++ < 40) window.setTimeout(wait, 50);
+    })();
+  }
+
+  function buildContinueReminder() {
+    window.TE_API.get("/api/home")
+      .then(function (home) {
+        var active = home && home.continueLearning;
+        if (!active) return;
+        var host = document.getElementById("te-head-continue");
+        if (!host) return;
+
+        var key = active.courseId + ":" + active.lessonId;
+        try {
+          if (window.sessionStorage.getItem("te.cbar.dismissed") === key) {
+            return;
+          }
+        } catch (error) {
+          /* 隐私模式下忽略 */
+        }
+
+        var percent = active.durationSeconds
+          ? Math.min(
+              100,
+              Math.round(
+                (active.lastPositionSeconds / active.durationSeconds) * 100,
+              ),
+            )
+          : 0;
+        var remain = Math.max(
+          1,
+          Math.round(
+            (Number(active.durationSeconds) - Number(active.lastPositionSeconds)) /
+              60,
+          ),
+        );
+        var href =
+          url("pages/course-learn.html") +
+          "?course=" +
+          active.courseId +
+          "&lesson=" +
+          active.lessonId;
+
+        host.classList.remove("hidden");
+        host.innerHTML =
+          '<div class="te-hc">' +
+          '<a class="te-hc-main" href="' +
+          href +
+          '">' +
+          '<span class="te-hc-play"><span class="material-symbols-outlined">play_arrow</span></span>' +
+          '<span class="te-hc-text"><b>' +
+          escapeHtml(active.courseTitle) +
+          " <em>" +
+          percent +
+          "%</em></b><small>" +
+          escapeHtml(active.title) +
+          " · 余 " +
+          remain +
+          ' 分</small></span>' +
+          '<span class="te-hc-cta">续播 →</span>' +
+          "</a>" +
+          '<button type="button" class="te-hc-close" data-close aria-label="关闭继续观看"><span class="material-symbols-outlined">close</span></button>' +
+          "</div>";
+
+        host
+          .querySelector("[data-close]")
+          .addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            try {
+              window.sessionStorage.setItem("te.cbar.dismissed", key);
+            } catch (error) {
+              /* 忽略 */
+            }
+            host.innerHTML = "";
+            host.classList.add("hidden");
+          });
+      })
+      .catch(function () {
+        /* 提醒是增强信息，失败不影响页面 */
+      });
+  }
+
   function init() {
     bindDataHref();
     ensureMainAnchor();
@@ -477,6 +597,7 @@
       buildFooter();
     }
     buildPrototypeMap();
+    scheduleContinueReminder();
 
     // 跳转链接必须排在 DOM 最前，键盘用户第一次 Tab 就能拿到
     var skip = document.createElement("a");

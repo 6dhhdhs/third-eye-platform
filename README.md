@@ -48,6 +48,35 @@
 
 ## 本地运行
 
+### 快速启动（新成员按顺序执行）
+
+```bash
+# 1. 数据库
+cp .env.example .env                 # 填入 MYSQL_ROOT_PASSWORD
+docker compose up -d                 # 首次会自动执行 db/init.sql
+
+# 2. 后端
+cd backend
+cp .env.example .env                 # DB_PASSWORD 与根目录 .env 一致；设置 JWT_SECRET
+npm install
+npm run seed                         # 演示账号 linsiqi@example.com / demo1234
+npm start                            # http://127.0.0.1:3000
+
+# 3. 前端（另开一个终端）
+cd prototype
+npm install
+npm run serve                        # http://127.0.0.1:4173/pages/login.html
+```
+
+如果 `mysql-data/` 数据卷已经存在，`init.sql` 不会重复执行，需要手动补跑迁移：
+
+```bash
+docker exec -i third-eye-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" third_eye < db/migrations/20261110_v1_backend.sql
+docker exec -i third-eye-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" third_eye < db/migrations/20261123_profile_fields.sql
+```
+
+当前版本包含：新版登录/首页/课程/观察/工作台/个人中心、独立编辑资料页、全站顶栏「继续观看」、演示课堂视频（`prototype/assets/video/demo-classroom-720p.mp4`，无需外网）。
+
 ### 1. 前端原型
 
 ```bash

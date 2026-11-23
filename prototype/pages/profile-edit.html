@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>编辑资料 · 第三只眼</title>
+    <link rel="icon" href="../assets/img/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+  </head>
+  <body data-root=".." data-page="profile-edit" class="workspace">
+    <main id="main-content" class="ws-main">
+      <div class="mx-auto flex w-full max-w-[1080px] flex-col gap-6">
+        <div class="flex flex-col justify-between gap-4 border-b border-outline-variant pb-5 md:flex-row md:items-end">
+          <div>
+            <nav class="mb-1 flex items-center gap-1.5 font-label-sm text-label-sm text-outline" aria-label="面包屑">
+              <a href="profile.html" class="hover:text-primary">个人中心</a>
+              <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+              <span>编辑资料</span>
+            </nav>
+            <span class="eyebrow">PROFILE SETTINGS / 个人资料</span>
+            <h1 class="mt-1 font-headline-lg text-headline-lg font-semibold tracking-tight text-primary">编辑资料</h1>
+            <p class="mt-1 font-label-sm text-on-surface-variant">修改头像、昵称、性别、年龄与个人简介，保存后同步到档案和侧栏。</p>
+          </div>
+          <a href="profile.html" class="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 py-2 font-label-sm text-label-sm text-primary shadow-card transition-all hover:shadow-floating">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>返回个人中心
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <section class="flex flex-col items-center gap-4 rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card lg:col-span-4">
+            <span class="eyebrow self-start">AVATAR / 头像</span>
+            <div id="avatarPreview" class="flex h-32 w-32 items-center justify-center rounded-3xl bg-gradient-to-br from-primary via-[#17212D] to-accent font-headline-lg text-headline-lg font-semibold text-on-primary shadow-floating ring-4 ring-surface-container-low" aria-hidden="true">林</div>
+            <input id="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+            <div class="flex w-full flex-col gap-2">
+              <button id="avatarUploadBtn" type="button" class="w-full rounded-lg bg-primary px-4 py-2.5 font-label-md text-label-md font-medium text-on-primary transition-colors hover:bg-primary/90">上传新头像</button>
+              <button id="avatarRemoveBtn" type="button" class="w-full rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2 font-label-md text-label-md text-on-surface-variant transition-colors hover:bg-surface-container">恢复默认头像</button>
+            </div>
+            <p class="text-center font-label-sm leading-relaxed text-outline">支持 JPG / PNG / WebP，≤ 2 MB。<br />建议使用正方形图片。</p>
+            <p id="avatarStatus" class="text-center font-label-sm text-on-surface-variant" aria-live="polite"></p>
+          </section>
+
+          <section class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card lg:col-span-8">
+            <form id="profileForm" class="flex flex-col gap-5" novalidate>
+              <div>
+                <label for="nickname" class="mb-1.5 block font-label-sm font-medium text-on-surface">昵称 <span class="text-accent">*</span></label>
+                <input id="nickname" name="nickname" type="text" maxlength="20" required class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" placeholder="2—20 个字符" />
+              </div>
+
+              <div>
+                <span class="mb-1.5 block font-label-sm font-medium text-on-surface">性别</span>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="性别">
+                  <label class="cursor-pointer"><input type="radio" name="gender" value="female" class="peer sr-only" /><span class="flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low font-label-md text-label-md text-on-surface-variant transition peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-semibold peer-checked:text-primary">女</span></label>
+                  <label class="cursor-pointer"><input type="radio" name="gender" value="male" class="peer sr-only" /><span class="flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low font-label-md text-label-md text-on-surface-variant transition peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-semibold peer-checked:text-primary">男</span></label>
+                  <label class="cursor-pointer"><input type="radio" name="gender" value="other" class="peer sr-only" /><span class="flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low font-label-md text-label-md text-on-surface-variant transition peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-semibold peer-checked:text-primary">其他</span></label>
+                  <label class="cursor-pointer"><input type="radio" name="gender" value="undisclosed" class="peer sr-only" /><span class="flex h-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low font-label-md text-label-md text-on-surface-variant transition peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-semibold peer-checked:text-primary">不愿透露</span></label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="age" class="mb-1.5 block font-label-sm font-medium text-on-surface">年龄</label>
+                  <input id="age" name="age" type="number" min="6" max="100" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" placeholder="例如 21" />
+                </div>
+                <div>
+                  <label for="email" class="mb-1.5 block font-label-sm font-medium text-on-surface">邮箱</label>
+                  <input id="email" name="email" type="email" readonly class="h-11 w-full cursor-not-allowed rounded-lg border border-outline-variant bg-surface-container px-3.5 font-body-sm text-body-sm text-on-surface-variant" />
+                </div>
+              </div>
+
+              <div>
+                <div class="mb-1.5 flex items-center justify-between">
+                  <label for="bio" class="font-label-sm font-medium text-on-surface">个人简介</label>
+                  <span id="bioCount" class="font-label-sm text-outline">0 / 200</span>
+                </div>
+                <textarea id="bio" name="bio" rows="4" maxlength="200" class="w-full resize-none rounded-lg border border-outline-variant bg-surface-container-low p-3.5 font-body-sm text-body-sm leading-relaxed text-on-surface transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" placeholder="写一句你的研究方向或教学关注点"></textarea>
+              </div>
+
+              <p id="errorText" hidden class="rounded-lg border border-error/20 bg-error-container/50 px-3 py-2 font-label-sm text-label-sm text-error"></p>
+
+              <div class="flex items-center justify-end gap-3 border-t border-outline-variant pt-4">
+                <a href="profile.html" class="rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2.5 font-label-md text-label-md text-on-surface-variant transition-colors hover:bg-surface-container">取消</a>
+                <button id="saveBtn" type="submit" class="rounded-lg bg-primary px-5 py-2.5 font-label-md text-label-md font-semibold text-on-primary shadow-card transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60">保存资料</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="../assets/js/ui.js?v=20261120"></script>
+    <script src="../assets/js/layout.js?v=20261120g"></script>
+    <script src="../assets/js/auth.js?v=20261120"></script>
+    <script src="../assets/js/api.js?v=20261120"></script>
+    <script src="../assets/js/pages/profile-edit.js?v=20261120"></script>
+  </body>
+</html>

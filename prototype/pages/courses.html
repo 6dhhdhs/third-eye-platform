@@ -3,249 +3,101 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="课程学习：按学科与训练类型筛选课程，查看学习进度并继续学习。"
-    />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <title>课程学习 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
   </head>
   <body data-root=".." data-page="courses" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="page-head">
-        <div>
-          <nav class="breadcrumb" aria-label="面包屑">
-            <a href="home.html">首页</a>
-            <span class="material-symbols-outlined">chevron_right</span>
-            <span>课程学习</span>
-          </nav>
-          <span class="eyebrow">LEARNING PATH / 理论学习</span>
-          <h1>课程学习</h1>
-          <p>
-            围绕课堂观察与教案设计能力建设的必修课与实训专题。先补理论，再进入观察工作台与教案评价，
-            让每一次练习都有依据。
-          </p>
-        </div>
-        <div class="head-aside">
-          <label class="field" style="min-width: 240px">
-            <span class="sr-only">搜索课程</span>
-            <input
-              id="courseSearch"
-              type="search"
-              placeholder="搜索课程名称或技能指标"
-              aria-label="搜索课程"
-            />
-          </label>
-        </div>
+      <div class="mx-auto flex w-full max-w-[1440px] flex-col">
+        <section class="mb-10">
+          <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div class="space-y-2">
+              <span class="eyebrow">LEARNING PATH / 理论学习</span>
+              <h1 class="font-headline-lg text-headline-lg font-semibold tracking-tight text-primary">课程学习</h1>
+              <p class="max-w-3xl font-body-md text-body-md text-on-surface-variant">
+                围绕课堂观察与教案设计能力建设的必修课与实训专题。先补理论，再进入观察工作台与教案评价，让每一次练习都有依据。
+              </p>
+            </div>
+            <div class="w-full shrink-0 md:w-80">
+              <div class="flex items-center rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 shadow-card">
+                <span class="material-symbols-outlined mr-2 text-[18px] text-outline">search</span>
+                <input
+                  id="courseSearch"
+                  type="search"
+                  class="w-full border-0 bg-transparent p-0 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none"
+                  placeholder="搜索课程名称或技能指标"
+                  aria-label="搜索课程"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mb-8">
+          <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card">
+            <div class="mb-5 flex items-center justify-between border-b border-outline-variant pb-5">
+              <h2 class="flex items-center gap-2 font-headline-sm text-headline-sm font-semibold text-primary">
+                <span class="material-symbols-outlined text-[20px] text-accent">tune</span>
+                按学科与类型找课
+              </h2>
+              <span id="courseCount" class="font-label-sm text-label-sm text-on-surface-variant" aria-live="polite">正在加载…</span>
+            </div>
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="w-12 shrink-0 font-label-md text-label-md text-outline">学科</span>
+                <div class="flex flex-wrap gap-2" role="group" aria-label="按学科筛选">
+                  <button class="filter-chip is-on rounded-lg bg-surface-container px-3.5 py-1.5 font-label-md text-label-md text-primary shadow-card transition-all" data-filter-group="subject" data-value="all" aria-pressed="true" type="button">全部</button>
+                  <button class="filter-chip rounded-lg px-3.5 py-1.5 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="subject" data-value="语文" aria-pressed="false" type="button">语文</button>
+                  <button class="filter-chip rounded-lg px-3.5 py-1.5 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="subject" data-value="信息技术" aria-pressed="false" type="button">信息技术</button>
+                  <button class="filter-chip rounded-lg px-3.5 py-1.5 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="subject" data-value="通识" aria-pressed="false" type="button">通识</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="w-12 shrink-0 font-label-md text-label-md text-outline">类型</span>
+                <div class="flex flex-wrap gap-2" role="group" aria-label="按类型筛选">
+                  <button class="filter-chip is-on rounded-lg bg-surface-container px-3.5 py-1.5 font-label-md text-label-md text-primary shadow-card transition-all" data-filter-group="type" data-value="all" aria-pressed="true" type="button">全部</button>
+                  <button class="filter-chip rounded-lg px-3.5 py-1.5 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="type" data-value="必修" aria-pressed="false" type="button">必修</button>
+                  <button class="filter-chip rounded-lg px-3.5 py-1.5 font-label-md text-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="type" data-value="专项" aria-pressed="false" type="button">专项训练</button>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 flex justify-end">
+              <button id="clearFilters" type="button" class="font-label-sm text-label-sm text-primary transition-colors hover:underline">清除筛选</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="mb-14">
+          <div class="mb-6 flex items-center justify-between px-1">
+            <div>
+              <span class="eyebrow">02 / ALL COURSES</span>
+              <h2 class="mt-1 font-headline-lg text-headline-lg font-semibold tracking-tight text-primary">全部课程</h2>
+            </div>
+            <p class="hidden font-body-sm text-body-sm text-outline sm:block">
+              学习进度与打卡资格实时同步 · 完成后自动载入教案评价实训
+            </p>
+          </div>
+          <div id="courseGrid" class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3" aria-busy="true"></div>
+          <div id="courseEmpty" class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest py-16 text-center" hidden>
+            <span class="material-symbols-outlined text-[32px] text-outline">search_off</span>
+            <p class="font-body-md text-body-md text-on-surface-variant">没有符合条件的课程</p>
+            <button id="clearFilters2" type="button" class="rounded-full bg-surface-container px-4 py-2 font-label-md text-primary">清除筛选</button>
+          </div>
+        </section>
+
+        <p class="text-center font-label-sm text-label-sm text-outline">
+          课程与学习进度来自后端 API；封面按学科映射本地示意图，正式版由平台授权后发布。
+        </p>
       </div>
-
-      <section class="panel" aria-label="课程筛选">
-        <div class="panel-head" style="margin-bottom: 10px">
-          <div>
-            <span class="eyebrow">筛选</span>
-            <h2 style="margin-top: 5px">按学科与类型找课</h2>
-          </div>
-          <span class="muted" id="courseCount" aria-live="polite">正在加载…</span>
-        </div>
-        <div class="stack-sm">
-          <div
-            style="
-              display: flex;
-              gap: 10px;
-              align-items: center;
-              flex-wrap: wrap;
-            "
-          >
-            <span class="field-label" style="min-width: 32px">学科</span>
-            <div class="pick-row" role="group" aria-label="按学科筛选">
-              <button
-                type="button"
-                class="pick is-on filter-chip"
-                data-filter-group="subject"
-                data-value="all"
-                aria-pressed="true"
-              >
-                全部
-              </button>
-              <button
-                type="button"
-                class="pick filter-chip"
-                data-filter-group="subject"
-                data-value="语文"
-                aria-pressed="false"
-              >
-                语文
-              </button>
-              <button
-                type="button"
-                class="pick filter-chip"
-                data-filter-group="subject"
-                data-value="信息技术"
-                aria-pressed="false"
-              >
-                信息技术
-              </button>
-              <button
-                type="button"
-                class="pick filter-chip"
-                data-filter-group="subject"
-                data-value="通识"
-                aria-pressed="false"
-              >
-                通识
-              </button>
-            </div>
-          </div>
-          <div
-            style="
-              display: flex;
-              gap: 10px;
-              align-items: center;
-              flex-wrap: wrap;
-            "
-          >
-            <span class="field-label" style="min-width: 32px">类型</span>
-            <div class="pick-row" role="group" aria-label="按类型筛选">
-              <button
-                type="button"
-                class="pick is-on filter-chip"
-                data-filter-group="type"
-                data-value="all"
-                aria-pressed="true"
-              >
-                全部
-              </button>
-              <button
-                type="button"
-                class="pick filter-chip"
-                data-filter-group="type"
-                data-value="必修"
-                aria-pressed="false"
-              >
-                必修
-              </button>
-              <button
-                type="button"
-                class="pick filter-chip"
-                data-filter-group="type"
-                data-value="专项"
-                aria-pressed="false"
-              >
-                专项训练
-              </button>
-              <button
-                type="button"
-                class="pick filter-chip"
-                data-filter-group="type"
-                data-value="竞赛"
-                aria-pressed="false"
-              >
-                竞赛提升
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="continueSection"
-        class="panel"
-        aria-labelledby="continue-title"
-        style="margin-top: 18px"
-        hidden
-      >
-        <div class="panel-head">
-          <div>
-            <span class="eyebrow">继续学习</span>
-            <h2 id="continue-title">接着上次的进度</h2>
-          </div>
-          <span class="muted" id="continueUpdated">最近一次学习：—</span>
-        </div>
-        <a
-          id="continueCard"
-          href="course-learn.html"
-          class="course-card"
-          style="padding: 0; border: 0"
-        >
-          <div
-            class="grid-side-main"
-            style="gap: 18px; align-items: center; width: 100%"
-          >
-            <div class="cover">
-              <img
-                id="continueCover"
-                src="../assets/img/course-observation.svg"
-                alt="课程封面"
-              />
-            </div>
-            <div class="stack-sm">
-              <div class="tags" id="continueTags">
-                <span class="tag tag-green">学习进行中</span>
-              </div>
-              <h3 id="continueTitle" style="font-size: 18px">—</h3>
-              <p class="muted" id="continueLesson">—</p>
-              <div
-                style="
-                  display: flex;
-                  justify-content: space-between;
-                  gap: 10px;
-                  font-size: 11px;
-                  flex-wrap: wrap;
-                "
-              >
-                <span class="muted" id="continueProgress">学习进度 0%</span>
-                <span><b id="continueTime">0 / 0 分钟</b></span>
-              </div>
-              <div class="meter" style="height: 6px">
-                <span id="continueMeter" style="width: 0%"></span>
-              </div>
-              <span class="text-link">继续学习 ↗</span>
-            </div>
-          </div>
-        </a>
-      </section>
-
-      <section class="ws-section" aria-labelledby="all-courses-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">02 / ALL COURSES</span>
-            <h2 id="all-courses-title">全部课程</h2>
-            <p class="muted">学习进度与打卡资格实时同步，数据来自服务器。</p>
-          </div>
-          <span class="sample" id="courseSource">服务器数据</span>
-        </div>
-
-        <div id="courseGrid" class="grid-3" aria-busy="true">
-          <p class="muted" style="grid-column: 1 / -1">正在从服务器加载课程…</p>
-        </div>
-
-        
-
-        <div id="courseEmpty" class="panel empty" hidden>
-          <span class="material-symbols-outlined">search_off</span>
-          <p style="font-size: 14px; font-weight: 700; color: #1e3444">
-            未找到匹配课程
-          </p>
-          <p>可以换个关键词，或清空筛选条件后重试。</p>
-          <div style="margin-top: 12px">
-            <button id="clearFilters" type="button" class="btn-ghost btn-sm">
-              清空筛选条件
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <p class="ws-note">
-        课程与学习进度来自后端 API；封面按学科映射本地示意图，正式版由平台授权后发布。
-      </p>
     </main>
 
-    <script src="../assets/js/ui.js"></script>
-    <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/auth.js?v=20261110"></script>
-    <script src="../assets/js/api.js?v=20261110"></script>
-    <script src="../assets/js/pages/courses.js?v=20261110"></script>
+    <script src="../assets/js/ui.js?v=20261120"></script>
+    <script src="../assets/js/layout.js?v=20261120g"></script>
+    <script src="../assets/js/auth.js?v=20261120"></script>
+    <script src="../assets/js/api.js?v=20261120"></script>
+    <script src="../assets/js/pages/courses.js?v=20261120"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta
       name="description"
       content="课堂观察工作台：边看课边打时间戳标注，把证据引用到评课稿，并对照专家参考标注。"
     />
     <title>课堂观察工作台 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
   </head>
   <body data-root=".." data-page="observe-workbench" class="workspace">
     <main id="main-content" class="ws-main">
@@ -49,15 +50,19 @@
       <div class="grid-main-side">
         <div class="stack">
           <section class="stage" aria-label="课堂录像播放器">
-            <img
-              id="stageImage"
-              src="../assets/img/poster-classroom.svg"
-              alt="课堂录像画面封面"
-            />
+            <video
+              id="stageVideo"
+              class="stage-media"
+              src="../assets/video/demo-classroom-720p.mp4"
+              poster="../assets/video/demo-poster.jpg"
+              preload="metadata"
+              playsinline
+              aria-label="课堂录像：模拟课堂演示素材"
+            ></video>
             <div class="stage-shade"></div>
             <div class="stage-top">
               <span class="stage-pill"><span class="dot"></span>正在观察</span>
-              <span class="stage-pill" id="stageSourcePill">静态画面</span>
+              <span class="stage-pill" id="stageSourcePill">演示视频</span>
             </div>
             <div
               style="
@@ -96,7 +101,7 @@
                 <span id="videoTrack" style="width: 0%"></span>
               </div>
               <span class="tabular" id="videoClock">00:00 / 00:00</span>
-              <span class="stage-note">当前模拟播放时间将用于新标注</span>
+              <span class="stage-note">当前播放时间将用于新标注</span>
             </div>
           </section>
 
@@ -106,7 +111,7 @@
                 <span class="eyebrow">01 / 打点</span>
                 <h2 id="annotate-title">添加一条观察标注</h2>
                 <p class="muted" id="annotateHint">
-                  时间戳自动取当前模拟播放位置；请写可观察到的行为，不写主观评价。
+                  时间戳自动取当前播放位置；请写可观察到的行为，不写主观评价。
                 </p>
               </div>
               <span class="tag tag-grey" id="event-time-tag">00:00</span>
@@ -472,7 +477,7 @@
           <div class="notice warn">
             <span class="material-symbols-outlined">info</span>
             <span>
-              原型说明：课堂录像用静态封面模拟播放，时间戳取当前模拟位置；标注、评课稿与报告均保存到服务器。
+              原型说明：课堂录像使用 Mixkit 免费素材拼接的 73 秒演示片（片内已标注「非真实课例」），时间戳取视频真实播放位置；标注、评课稿与报告均保存到服务器。
             </span>
           </div>
         </aside>
@@ -483,10 +488,10 @@
       </p>
     </main>
 
-    <script src="../assets/js/ui.js"></script>
-    <script src="../assets/js/layout.js"></script>
-    <script src="../assets/js/auth.js?v=20261110"></script>
-    <script src="../assets/js/api.js?v=20261110"></script>
+    <script src="../assets/js/ui.js?v=20261120"></script>
+    <script src="../assets/js/layout.js?v=20261120g"></script>
+    <script src="../assets/js/auth.js?v=20261120"></script>
+    <script src="../assets/js/api.js?v=20261120"></script>
     <script src="../assets/js/pages/observe-workbench.js?v=20261110c"></script>
     <script src="../assets/js/motion.js"></script>
   </body>

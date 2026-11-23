@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS users (
   username      VARCHAR(50)     NOT NULL                COMMENT '登录名',
   password_hash VARCHAR(255)    NOT NULL                COMMENT '密码哈希，禁止存明文',
   nickname      VARCHAR(50)     NOT NULL                COMMENT '昵称',
+  gender        ENUM('female','male','other','undisclosed') NOT NULL DEFAULT 'undisclosed'
+                                                        COMMENT '性别',
+  age           TINYINT UNSIGNED DEFAULT NULL           COMMENT '年龄',
+  bio           VARCHAR(200)    DEFAULT NULL            COMMENT '个人简介',
   email         VARCHAR(120)    DEFAULT NULL            COMMENT '邮箱',
   role          ENUM('student','teacher','admin') NOT NULL DEFAULT 'student'
                                                         COMMENT '角色：师范生/指导教师/管理员',

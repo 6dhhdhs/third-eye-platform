@@ -51,43 +51,69 @@
   }
 
   function buildCard(course) {
+    var percent = course.learningStatus === "completed"
+      ? 100
+      : Math.max(0, Math.min(100, Number(course.progressPercent) || 0));
+    var action =
+      course.learningStatus === "completed"
+        ? "再次学习"
+        : percent > 0
+          ? "继续学习"
+          : "开始学习";
+    var icon = percent > 0 || course.learningStatus === "completed"
+      ? "play_circle"
+      : "arrow_forward";
+
     var card = document.createElement("a");
     card.href = "course-learn.html?course=" + course.id;
-    card.className = "course-card";
+    card.className =
+      "group flex flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-card transition-all hover:-translate-y-0.5 hover:shadow-floating";
     card.dataset.subject = course.subject || "";
     card.dataset.type = course.category || "";
     card.dataset.title = course.title || "";
     card.innerHTML =
-      '<div class="cover"><img src="' +
+      '<div class="relative aspect-[16/9] w-full overflow-hidden bg-surface-container">' +
+      '<img src="' +
       escapeHtml(coverUrl(course)) +
       '" alt="' +
       escapeHtml(course.title) +
-      '课程封面" /></div>' +
-      '<div class="tags">' +
-      '<span class="tag tag-blue">' +
-      escapeHtml(course.subject || "未分类") +
-      "</span>" +
-      '<span class="tag tag-grey">' +
+      '课程封面" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />' +
+      '<div class="absolute inset-0 bg-gradient-to-t from-primary/45 via-transparent to-transparent"></div>' +
+      '<div class="absolute left-3 top-3 flex gap-1.5">' +
+      '<span class="rounded bg-white/95 px-2 py-0.5 font-label-sm text-label-sm font-medium text-primary backdrop-blur-sm">' +
       escapeHtml(course.category || "课程") +
       "</span>" +
-      (course.learningStatus === "in_progress"
-        ? '<span class="tag tag-green">学习中</span>'
-        : "") +
-      "</div>" +
-      "<h3>" +
+      '<span class="rounded bg-white/95 px-2 py-0.5 font-label-sm text-label-sm text-outline backdrop-blur-sm">' +
+      escapeHtml(course.subject || "未分类") +
+      "</span></div>" +
+      '<span class="absolute bottom-2.5 right-3 font-label-sm text-label-sm font-medium text-on-primary">共 ' +
+      Number(course.lessonCount || 0) +
+      " 节</span></div>" +
+      '<div class="flex flex-1 flex-col justify-between p-5">' +
+      "<div>" +
+      '<h3 class="line-clamp-1 font-headline-sm text-headline-sm font-semibold tracking-tight text-primary transition-colors group-hover:text-accent">' +
       escapeHtml(course.title) +
       "</h3>" +
-      "<p>" +
+      '<p class="mt-2 line-clamp-2 font-body-sm text-body-sm text-on-surface-variant">' +
       escapeHtml(course.summary || "课程简介待补充。") +
-      "</p>" +
-      '<div style="display:flex;justify-content:space-between;gap:8px;' +
-      'font-size:10px;color:#6d7f8c;margin-top:auto;padding-top:4px">' +
-      "<span>" +
-      course.lessonCount +
-      " 课时</span>" +
-      '<b style="color:#426278">' +
+      "</p></div>" +
+      '<div class="mt-6 border-t border-outline-variant pt-4">' +
+      '<div class="mb-1.5 flex items-center justify-between font-label-sm text-label-sm">' +
+      '<span class="text-outline">进度 <b class="font-semibold text-accent">' +
       progressLabel(course) +
-      "</b></div>";
+      "</b></span>" +
+      '<span class="text-outline">' +
+      (course.learningStatus === "completed" ? "已完成" : percent > 0 ? "进行中" : "未开始") +
+      "</span></div>" +
+      '<div class="mb-4 h-1 w-full overflow-hidden rounded-full bg-surface-container">' +
+      '<div class="h-full rounded-full bg-accent transition-all" style="width:' +
+      percent +
+      '%"></div></div>' +
+      '<span class="flex w-full items-center justify-center gap-1 rounded-lg bg-surface-container px-3 py-2 font-label-md text-label-md font-medium text-primary transition-all group-hover:bg-primary group-hover:text-on-primary">' +
+      action +
+      '<span class="material-symbols-outlined text-[16px]">' +
+      icon +
+      "</span></span></div></div>";
     return card;
   }
 
@@ -213,18 +239,20 @@
     });
   }
 
-  var clearBtn = document.getElementById("clearFilters");
-  if (clearBtn) {
-    clearBtn.addEventListener("click", function () {
-      filters = { subject: "all", type: "all" };
-      keyword = "";
-      if (searchInput) searchInput.value = "";
-      chips.forEach(function (chip) {
-        setChipState(chip, chip.dataset.value === "all");
-      });
-      render();
+  function resetFilters() {
+    filters = { subject: "all", type: "all" };
+    keyword = "";
+    if (searchInput) searchInput.value = "";
+    chips.forEach(function (chip) {
+      setChipState(chip, chip.dataset.value === "all");
     });
+    render();
   }
+
+  ["clearFilters", "clearFilters2"].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (btn) btn.addEventListener("click", resetFilters);
+  });
 
   load();
 })();

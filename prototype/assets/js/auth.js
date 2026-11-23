@@ -237,8 +237,24 @@
     }
 
     var initialNodes = document.querySelectorAll("[data-user-initial]");
+    var avatarUrl = user.avatarUrl
+      ? /^https?:/.test(user.avatarUrl)
+        ? user.avatarUrl
+        : window.location.protocol +
+          "//" +
+          window.location.hostname +
+          ":3000" +
+          user.avatarUrl
+      : "";
     for (var j = 0; j < initialNodes.length; j += 1) {
-      initialNodes[j].textContent = firstChar(user.nickname);
+      initialNodes[j].textContent = avatarUrl ? "" : firstChar(user.nickname);
+      if (avatarUrl) {
+        initialNodes[j].style.backgroundImage = 'url("' + avatarUrl + '")';
+        initialNodes[j].style.backgroundSize = "cover";
+        initialNodes[j].style.backgroundPosition = "center";
+      } else {
+        initialNodes[j].style.backgroundImage = "";
+      }
     }
 
     var roleText = ROLE_LABELS[user.role] || "学习者";
@@ -250,6 +266,17 @@
     var emailNodes = document.querySelectorAll("[data-user-email]");
     for (var m = 0; m < emailNodes.length; m += 1) {
       emailNodes[m].textContent = user.email || "—";
+    }
+
+    // 把最新资料写回缓存，刷新后头像/性别/年龄不丢
+    try {
+      if (readStorage(window.sessionStorage, USER_KEY)) {
+        writeStorage(window.sessionStorage, USER_KEY, JSON.stringify(user));
+      } else if (readStorage(window.localStorage, USER_KEY)) {
+        writeStorage(window.localStorage, USER_KEY, JSON.stringify(user));
+      }
+    } catch (error) {
+      /* 隐私模式下忽略缓存写入 */
     }
   }
 

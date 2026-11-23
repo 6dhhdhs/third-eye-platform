@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>教育平台界面参考板 · 第三只眼</title>
+<style>
+  :root{
+    --canvas:#F5F6F4; --surface:#FFFFFF; --line:#E3E7E4;
+    --ink:#16232B; --sub:#5C6B73; --muted:#8A979E;
+    --brand:#1F3D4F; --accent:#B26B3F;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--canvas);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    line-height:1.65;
+  }
+  h1,h2,h3,.serif{
+    font-family:"Songti SC","Source Han Serif SC","Noto Serif SC",serif;
+    font-weight:600;letter-spacing:-.01em;
+  }
+  a{color:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+  header.top{
+    background:linear-gradient(135deg,#16303D,#1F3D4F);
+    color:#fff;padding:56px 0 48px;position:relative;overflow:hidden;
+  }
+  header.top::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;
+    background-image:linear-gradient(#ffffff22 1px,transparent 1px),linear-gradient(90deg,#ffffff22 1px,transparent 1px);
+    background-size:40px 40px;
+  }
+  header.top .wrap{position:relative;z-index:1}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#A9C7E8}
+  header.top h1{font-size:38px;margin:12px 0 10px;line-height:1.25}
+  header.top p{margin:0;color:#C9DBE7;max-width:760px}
+  .meta{margin-top:18px;font-size:12px;color:#8FB0C6}
+
+  section{padding:56px 0}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:28px}
+  .sec-head h2{font-size:26px;margin:0}
+  .sec-head span{font-size:13px;color:var(--muted)}
+
+  .takeaways{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:-92px;position:relative;z-index:2}
+  .take{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 1px 2px rgba(22,35,43,.06)}
+  .take b{display:block;font-size:13px;color:var(--accent);letter-spacing:.06em;margin-bottom:8px}
+  .take h3{font-size:17px;margin:0 0 8px;font-family:inherit;font-weight:600}
+  .take p{margin:0;font-size:13px;color:var(--sub)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 1px 2px rgba(22,35,43,.06);transition:box-shadow .18s ease,transform .18s ease;
+  }
+  .card:hover{box-shadow:0 4px 16px rgba(22,35,43,.08);transform:translateY(-2px)}
+  .shot{aspect-ratio:16/10;background:#E9EDEA;overflow:hidden;border-bottom:1px solid var(--line)}
+  .shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+  .body{padding:20px 20px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .name{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .name h3{font-size:17px;margin:0;font-family:inherit;font-weight:600}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:11px;color:var(--brand);background:#1F3D4F14;border-radius:6px;padding:3px 8px}
+  .tag.alt{color:var(--accent);background:#B26B3F14}
+  .body p{margin:0;font-size:13px;color:var(--sub)}
+  .body p b{color:var(--ink);font-weight:600}
+  .avoid{border-top:1px dashed var(--line);padding-top:10px;margin-top:auto;font-size:12.5px;color:var(--muted)}
+  .avoid b{color:#8C4A2C;font-weight:600}
+
+  .compare{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .compare .shot{aspect-ratio:16/9}
+  .compare .body{padding:24px}
+  .compare h3{font-size:18px;margin:0 0 8px;font-family:inherit}
+  .compare ul{margin:0;padding-left:18px;color:var(--sub);font-size:13.5px}
+  .compare li{margin:4px 0}
+
+  .directions{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .dir{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .dir.reco{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .dir .badge{display:inline-block;font-size:11px;letter-spacing:.08em;color:var(--accent);margin-bottom:10px}
+  .dir h3{font-size:19px;margin:0 0 8px}
+  .dir p{font-size:13px;color:var(--sub);margin:0 0 10px}
+  .dir .ref{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+
+  .palette{display:flex;gap:8px;margin-top:14px}
+  .sw{width:34px;height:34px;border-radius:8px;border:1px solid #0000000d}
+  .sw span{display:block;font-size:8px;color:#fff;text-align:center;line-height:34px;opacity:.75}
+
+  footer{padding:36px 0 60px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:20px}
+
+  @media (max-width:1040px){
+    .takeaways{grid-template-columns:repeat(2,1fr);margin-top:-60px}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .directions{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 18px}
+    .takeaways{grid-template-columns:1fr;margin-top:24px}
+    .grid{grid-template-columns:1fr}
+    header.top h1{font-size:28px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Reference board · 2026-11-19</div>
+    <h1>教育平台界面参考板</h1>
+    <p>13 个国内外平台，全部按 1440×900 现场截图。重点看四件事：视频怎么当主角、深色锚点怎么用、卡片层级怎么拉开、中文信息密度怎么控制。</p>
+    <div class="meta">截图来源：各平台公开首页 / 产品页 · 仅用于课程作业的风格研究</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="takeaways">
+    <div class="take"><b>01</b><h3>深色只做一处</h3><p>国外平台把深色留给 hero 或引导区，其余大面积留白；国内平台常把深色和促销色铺满。</p></div>
+    <div class="take"><b>02</b><h3>视频是主角</h3><p>教师观察类产品（Edthena、Teaching Channel）让视频占据第一屏，界面元素主动后退。</p></div>
+    <div class="take"><b>03</b><h3>证据要能回跳</h3><p>好的观察产品把时间戳、原文、片段绑在一起，点一下就能回到证据，而不是只给一个分数。</p></div>
+    <div class="take"><b>04</b><h3>层级靠对比</h3><p>主卡更大、标题更重、留白更多；我们现在的问题是所有卡片同样重，视觉没有主次。</p></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>国际平台</h2><span>留白、节奏、视频优先</span></div>
+    <div class="grid">
+
+      <article class="card">
+        <div class="shot"><img src="images/01-edthena.png" alt="Edthena 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>Edthena</h3><span class="tag alt">最接近对标</span></div>
+          <div class="tags"><span class="tag">教师视频观察</span><span class="tag">coaching</span></div>
+          <p><b>可借鉴：</b>视频与课堂证据是页面中心；用「观察—反馈—改进」组织叙事；产品界面直接当主视觉，不靠装饰插画。</p>
+          <p class="avoid"><b>别照搬：</b>营销长页里重复的 CTA 和客户证言，工作台不需要。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/02-teachingchannel.png" alt="Teaching Channel 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>Teaching Channel</h3></div>
+          <div class="tags"><span class="tag">教师视频库</span><span class="tag">课程资源</span></div>
+          <p><b>可借鉴：</b>大缩略图 + 时长标签，扫读效率高；按教学主题分栏，找片路径短。</p>
+          <p class="avoid"><b>别照搬：</b>视频墙的密度，放进观察工作台会太吵。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/03-canvas.png" alt="Canvas 产品页" /></div>
+        <div class="body">
+          <div class="name"><h3>Canvas LMS</h3></div>
+          <div class="tags"><span class="tag">LMS</span><span class="tag">仪表盘</span></div>
+          <p><b>可借鉴：</b>卡片只有两级，主卡明显更大；蓝绿品牌色克制，只落在按钮和图标上。</p>
+          <p class="avoid"><b>别照搬：</b>全站一套等大圆角卡片，会让我们现在的问题更严重。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/04-edx.png" alt="edX 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>edX</h3></div>
+          <div class="tags"><span class="tag">课程市场</span><span class="tag">搜索优先</span></div>
+          <p><b>可借鉴：</b>搜索框是第一入口；课程卡只保留机构、名称、时长；黑白灰为主，品牌色只做按钮。</p>
+          <p class="avoid"><b>别照搬：</b>首页推荐位过多，学习平台不需要那么多入口。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/05-khanacademy.png" alt="Khan Academy 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>Khan Academy</h3></div>
+          <div class="tags"><span class="tag">学习者仪表盘</span><span class="tag">进度可视化</span></div>
+          <p><b>可借鉴：</b>进度环、连续学习、学科砖块，反馈一眼能懂；按钮大、易点。</p>
+          <p class="avoid"><b>别照搬：</b>卡通吉祥物和游戏化语气，与师范生评课场景不搭。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/06-classdojo.png" alt="ClassDojo 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>ClassDojo</h3></div>
+          <div class="tags"><span class="tag">课堂社区</span><span class="tag">角色切换</span></div>
+          <p><b>可借鉴：</b>人物头像和课堂氛围让产品有温度；教师 / 家长角色切换清楚。</p>
+          <p class="avoid"><b>别照搬：</b>插画与高饱和色，会削弱「证据与评课」的可信度。</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section style="background:#EEF0ED">
+  <div class="wrap">
+    <div class="sec-head"><h2>国内平台</h2><span>信息架构、分类、本土使用习惯</span></div>
+    <div class="grid">
+
+      <article class="card">
+        <div class="shot"><img src="images/07-icourse163.png" alt="中国大学MOOC 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>中国大学 MOOC</h3></div>
+          <div class="tags"><span class="tag">课程市场</span><span class="tag">学习页</span></div>
+          <p><b>可借鉴：</b>课程卡信息密度高但不乱；筛选与分类完整；学习页左栏位置稳定，符合国内习惯。</p>
+          <p class="avoid"><b>别照搬：</b>促销位、会员色块和红黄强调，会破坏我们的学术感。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/08-xuetangx.png" alt="学堂在线 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>学堂在线</h3></div>
+          <div class="tags"><span class="tag">学术课程</span><span class="tag">权威感</span></div>
+          <p><b>可借鉴：</b>深蓝 hero + 大字标题 + 合作院校 logo，权威感强；顶部导航分组清晰。</p>
+          <p class="avoid"><b>别照搬：</b>荧光青大字和促销徽章，商业味太重。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/09-zhihuishu.png" alt="智慧树 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>智慧树</h3></div>
+          <div class="tags"><span class="tag">高校课程</span><span class="tag">品牌锚点</span></div>
+          <p><b>可借鉴：</b>深色区 + 产品截图，品牌锚点明确；课程区规整，信息不飘。</p>
+          <p class="avoid"><b>别照搬：</b>大面积渐变和强对比色，眼睛累。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/10-chaoxing.png" alt="超星 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>超星</h3></div>
+          <div class="tags"><span class="tag">综合门户</span><span class="tag">多入口</span></div>
+          <p><b>可借鉴：</b>多入口信息架构适合功能多的平台；分类导航稳定，老用户找得到。</p>
+          <p class="avoid"><b>别照搬：</b>入口过多、视觉噪声大，第一屏没有重点。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/11-yuketang.png" alt="雨课堂 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>雨课堂</h3></div>
+          <div class="tags"><span class="tag">课堂互动</span><span class="tag">克制 hero</span></div>
+          <p><b>可借鉴：</b>单屏深色 hero + 三条特性，信息极简；按钮少而明确，适合工具型产品。</p>
+          <p class="avoid"><b>别照搬：</b>纯黑背景和全居中排布，长时间阅读会疲劳。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/12-seewo.png" alt="希沃 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>希沃</h3></div>
+          <div class="tags"><span class="tag">教育软硬件</span><span class="tag">场景化</span></div>
+          <p><b>可借鉴：</b>产品卡 + 场景图，软硬件关系清楚；品牌色统一，图标准确。</p>
+          <p class="avoid"><b>别照搬：</b>营销页式的大色块和产品堆叠。</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="shot"><img src="images/13-smartedu.png" alt="国家中小学智慧教育平台 首页" /></div>
+        <div class="body">
+          <div class="name"><h3>国家中小学智慧教育平台</h3></div>
+          <div class="tags"><span class="tag">官方资源</span><span class="tag">横向分类</span></div>
+          <p><b>可借鉴：</b>横向一级导航 + 分类网格，符合国内教师查找习惯；官方标识建立信任。</p>
+          <p class="avoid"><b>别照搬：</b>红金高饱和 hero 与密集入口，视觉陈旧。</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>对照：我们现在的首页</h2><span>问题不在功能，在视觉层级</span></div>
+    <div class="compare">
+      <div class="shot"><img src="images/00-我们现在的首页.png" alt="第三只眼 当前首页" /></div>
+      <div class="body">
+        <h3>为什么显得普通</h3>
+        <ul>
+          <li><b>所有卡片同样重：</b>欢迎区、任务、课程、路径都用了接近的卡片尺寸和阴影，视线没有落点。</li>
+          <li><b>没有深色锚点：</b>整页都是浅底，缺少一个能压住版面的深色区域。</li>
+          <li><b>图标体系混乱：</b>emoji、Material 图标、线性图标混用，专业感被稀释。</li>
+          <li><b>字号层级平：</b>页面标题、区块标题、卡片标题差距不够，扫读时找不到层次。</li>
+          <li><b>留白不统一：</b>卡片内边距和区块间距没有固定节奏，显得松散。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:#EEF0ED">
+  <div class="wrap">
+    <div class="sec-head"><h2>回到第三只眼：三个可选方向</h2><span>都建立在现有信息架构上</span></div>
+    <div class="directions">
+
+      <div class="dir reco">
+        <div class="badge">推荐 · 风险最低</div>
+        <h3>A. 浅色学术工作台</h3>
+        <p>暖白底 + 墨蓝锚点 + 宋体标题；视频与证据是主角，其他元素后退。全站一套 8px 间距节奏，卡片只保留两级。</p>
+        <p class="ref">参考组合：Edthena（视频）+ Canvas（层级）+ 雨课堂（克制 hero）</p>
+        <div class="palette">
+          <div class="sw" style="background:#F5F6F4"><span>#F5F6F4</span></div>
+          <div class="sw" style="background:#16232B"><span>#16232B</span></div>
+          <div class="sw" style="background:#1F3D4F"><span>#1F3D4F</span></div>
+          <div class="sw" style="background:#B26B3F"><span>#B26B3F</span></div>
+          <div class="sw" style="background:#2F6B4F"><span>#2F6B4F</span></div>
+        </div>
+      </div>
+
+      <div class="dir">
+        <div class="badge">最贴产品</div>
+        <h3>B. 视频证据流</h3>
+        <p>整页围绕播放器和时间轴组织，标注像剪辑软件一样贴着时间码；适合观察工作台，但首页需要另一套叙事。</p>
+        <p class="ref">参考组合：Edthena（证据组织）+ Teaching Channel（视频缩略图）</p>
+      </div>
+
+      <div class="dir">
+        <div class="badge">最稳但最像国内平台</div>
+        <h3>C. 国内教育门户</h3>
+        <p>横向分类 + 高信息密度 + 完整筛选，老师上手快；但容易回到「模板感」，需要靠字体和留白拉开差距。</p>
+        <p class="ref">参考组合：国家平台（分类）+ 学堂在线（学术蓝）+ 超星（入口结构）</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    截图仅用于课程作业的界面研究，版权归各平台所有；不做再分发。 · 第三只眼 · 江南大学 2026 秋
+  </div>
+</footer>
+
+</body>
+</html>

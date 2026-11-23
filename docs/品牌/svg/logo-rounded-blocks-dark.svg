@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="第三只眼">
+  <title>第三只眼 · 圆弧 3 + 双块 · 深色</title>
+  <rect width="64" height="64" fill="#1F3D4F"/>
+  <path d="M12 12H36A10 10 0 0 1 36 32H26M36 32A10 10 0 0 1 36 52H12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="37" cy="22" r="4.5" fill="#D98A5B"/>
+  <path d="M5 2H10V10H2V5A3 3 0 0 1 5 2Z" fill="#FFFFFF"/>
+  <path d="M53 62H48V54H56V59A3 3 0 0 1 53 62Z" fill="#FFFFFF"/>
+</svg>

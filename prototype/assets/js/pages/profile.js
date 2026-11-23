@@ -394,35 +394,6 @@
       .join("");
   }
 
-  /* ---------------- 资料编辑 ---------------- */
-
-  var editBtn = document.getElementById("editProfile");
-  if (editBtn) {
-    editBtn.addEventListener("click", function () {
-      var user = window.TE_AUTH.getUser() || {};
-      var next = window.prompt("修改昵称", user.nickname || "");
-      if (next == null) return;
-      next = next.trim();
-      if (!next) {
-        window.TE.toast("昵称不能为空", "请输入 2—20 个字符。", "error");
-        return;
-      }
-      editBtn.disabled = true;
-      window.TE_API.patch("/api/users/me", { nickname: next })
-        .then(function (data) {
-          window.TE_AUTH.applyUser(data.user);
-          if (profile) profile.user = data.user;
-          window.TE.toast("昵称已更新", "新昵称已保存到服务器。", "success");
-        })
-        .catch(function (error) {
-          window.TE_API.toastError(error, "修改昵称失败");
-        })
-        .then(function () {
-          editBtn.disabled = false;
-        });
-    });
-  }
-
   var privacyBtn = document.getElementById("privacySettings");
   if (privacyBtn) {
     privacyBtn.addEventListener("click", function () {

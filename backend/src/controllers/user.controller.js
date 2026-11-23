@@ -1,12 +1,12 @@
 import * as userService from '../services/user.service.js'
-import { validateNickname, validatePasswordChange } from '../utils/content-validation.js'
+import { validateProfile, validatePasswordChange } from '../utils/content-validation.js'
 import { assertValid } from '../utils/validation.js'
 import { revokeToken } from '../utils/token-blacklist.js'
 import { AppError, ErrorCodes } from '../utils/AppError.js'
 
 /** PATCH /api/users/me */
 export async function updateMe(req, res) {
-  const input = assertValid(validateNickname(req.body))
+  const input = assertValid(validateProfile(req.body))
   const user = await userService.updateProfile(req.auth.userId, input)
   res.json({ ok: true, data: { user } })
 }

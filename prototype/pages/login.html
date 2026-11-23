@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta
       name="description"
       content="第三只眼登录与注册：师范生智能学习、课堂观察与 AI 评教案训练平台。"
     />
     <title>登录 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
   </head>
   <body
     data-root=".."
@@ -17,332 +18,209 @@
     data-layout="bare"
     class="workspace no-sidebar"
   >
-    <main id="main-content" class="ws-main" style="padding-top: 44px">
-      <div class="auth-grid">
+    <main
+      id="main-content"
+      class="ws-main flex min-h-screen items-center justify-center"
+      style="padding: 24px"
+    >
+      <div
+        class="grid w-full max-w-[1240px] grid-cols-1 overflow-hidden rounded-3xl border border-outline-variant bg-surface-container-lowest shadow-floating lg:grid-cols-12"
+      >
         <!-- 品牌区 -->
-        <section class="panel auth-brand" aria-labelledby="brand-title">
-          <div
-            class="login-float"
-            aria-hidden="true"
-            style="
-              position: absolute;
-              width: 320px;
-              height: 320px;
-              border-radius: 50%;
-              right: -110px;
-              top: -120px;
-              background: #ffffff12;
-            "
-          ></div>
-          <div
-            class="login-float"
-            aria-hidden="true"
-            style="
-              position: absolute;
-              width: 260px;
-              height: 260px;
-              border-radius: 50%;
-              left: -110px;
-              bottom: -110px;
-              background: #ffffff0d;
-              animation-duration: 7.5s;
-              animation-delay: -2.8s;
-            "
-          ></div>
+        <section
+          class="relative flex flex-col justify-between overflow-hidden border-b border-outline-variant bg-gradient-to-br from-surface-container-low via-surface to-surface-container/60 p-8 text-on-surface sm:p-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-12"
+          aria-labelledby="brand-title"
+        >
+          <div class="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-primary-fixed/40 blur-3xl"></div>
+          <div class="pointer-events-none absolute bottom-10 right-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl"></div>
 
-          <div style="position: relative">
-            <a
-              href="home.html"
-              style="display: flex; align-items: center; gap: 10px; color: #fff"
-            >
-              <span
-                style="
-                  width: 42px;
-                  height: 42px;
-                  border-radius: 12px;
-                  background: #ffffff1f;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                "
-              >
-                <span class="material-symbols-outlined" style="font-size: 24px"
-                  >visibility</span
-                >
-              </span>
-              <span
-                style="display: flex; flex-direction: column; line-height: 1.4"
-              >
-                <b style="font-size: 18px">第三只眼</b>
-                <small style="font-size: 11px; color: #ffffffb3"
-                  >师范生智能学习与教学能力训练平台</small
-                >
-              </span>
-            </a>
-          </div>
-
-          <div style="position: relative; max-width: 420px">
-            <span class="eyebrow" style="color: #bfd8d6; letter-spacing: 1.6px"
-              >OBSERVE · REASON · ARTICULATE</span
-            >
-            <h1
-              id="brand-title"
-              style="
-                margin-top: 10px;
-                font-size: 30px;
-                line-height: 1.45;
-                font-weight: 700;
-                color: #fff;
-              "
-            >
-              观察他人的课，<br />打磨自己的教案。
-            </h1>
-            <p style="margin-top: 12px; color: #ffffffc2; font-size: 12px">
-              用时间戳证据链和六维评价框架，让教学成长有据可依、修改有迹可循。
-            </p>
-            <div
-              style="
-                display: grid;
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-                gap: 10px;
-                margin-top: 22px;
-              "
-            >
-              <div
-                style="
-                  background: #ffffff12;
-                  border: 1px solid #ffffff1f;
-                  border-radius: 12px;
-                  padding: 12px;
-                "
-              >
-                <b class="tabular" style="font-size: 20px; display: block"
-                  >72</b
-                >
-                <small style="font-size: 10px; color: #ffffffa6"
-                  >观察注意</small
-                >
+          <header class="relative z-10">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-lowest p-1.5 shadow-card">
+                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <path d="M12 12H36A10 10 0 0 1 36 32H26M36 32A10 10 0 0 1 36 52H12" stroke="#1F3D4F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="37" cy="22" r="4.5" fill="#B26B3F"/>
+                  <path d="M5 2H10V10H2V5A3 3 0 0 1 5 2Z" fill="#1F3D4F"/>
+                  <path d="M53 62H48V54H56V59A3 3 0 0 1 53 62Z" fill="#1F3D4F"/>
+                </svg>
               </div>
-              <div
-                style="
-                  background: #ffffff12;
-                  border: 1px solid #ffffff1f;
-                  border-radius: 12px;
-                  padding: 12px;
-                "
-              >
-                <b class="tabular" style="font-size: 20px; display: block"
-                  >0.68</b
-                >
-                <small style="font-size: 10px; color: #ffffffa6"
-                  >标注一致性</small
-                >
-              </div>
-              <div
-                style="
-                  background: #ffffff12;
-                  border: 1px solid #ffffff1f;
-                  border-radius: 12px;
-                  padding: 12px;
-                "
-              >
-                <b class="tabular" style="font-size: 20px; display: block"
-                  >86.7</b
-                >
-                <small style="font-size: 10px; color: #ffffffa6"
-                  >教案示例分</small
-                >
+              <div>
+                <h1 class="font-headline-sm text-headline-sm font-semibold leading-tight tracking-tight text-primary">第三只眼</h1>
+                <p class="font-label-sm text-label-sm font-medium text-on-surface-variant">师范生智能学习与教学能力训练平台</p>
               </div>
             </div>
-            <p
-              style="
-                margin-top: 12px;
-                font-size: 10px;
-                color: #ffffff80;
-                line-height: 1.7;
-              "
-            >
+          </header>
+
+          <article class="relative z-10 my-10 max-w-lg lg:my-0">
+            <div class="mb-4 inline-flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-1 font-label-sm text-label-sm uppercase tracking-widest text-primary shadow-card">
+              OBSERVE · REASON · ARTICULATE
+            </div>
+            <h2 id="brand-title" class="font-headline-lg text-headline-lg font-semibold leading-[1.3] tracking-wide text-primary">
+              观察他人的课，<br />打磨自己的教案。
+            </h2>
+            <p class="mb-8 mt-4 pr-4 font-body-md text-body-md leading-relaxed text-on-surface-variant">
+              用时间戳证据链和六维评价框架，让教学成长有据可依、修改有迹可循。
+            </p>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 shadow-card transition-shadow hover:shadow-floating">
+                <div class="font-headline-md text-headline-md font-semibold tracking-tight text-primary">72</div>
+                <div class="mt-1 flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
+                  <span class="h-2 w-2 rounded-full bg-primary"></span><span>观察注意</span>
+                </div>
+              </div>
+              <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 shadow-card transition-shadow hover:shadow-floating">
+                <div class="font-headline-md text-headline-md font-semibold tracking-tight text-surface-tint">0.68</div>
+                <div class="mt-1 flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
+                  <span class="h-2 w-2 rounded-full bg-surface-tint"></span><span>标注一致性</span>
+                </div>
+              </div>
+              <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 shadow-card transition-shadow hover:shadow-floating">
+                <div class="font-headline-md text-headline-md font-semibold tracking-tight text-accent">86.7</div>
+                <div class="mt-1 flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
+                  <span class="h-2 w-2 rounded-full bg-accent"></span><span>教案示例分</span>
+                </div>
+              </div>
+            </div>
+            <p class="mt-3 font-label-sm text-label-sm leading-normal text-outline">
               以上数值为示例数据，仅用于展示报告形态，不代表真实评价结论。
             </p>
-          </div>
+          </article>
 
-          <p
-            style="
-              position: relative;
-              font-size: 10px;
-              color: #ffffff8c;
-              line-height: 1.8;
-            "
-          >
-            © 2026 第三只眼 · 国家级教师教育实验教学示范中心技术支持
-          </p>
+          <footer class="relative z-10 border-t border-outline-variant/70 pt-4">
+            <p class="font-label-sm text-label-sm tracking-wide text-outline">
+              © 2026 第三只眼 · 国家级教师教育实验教学示范中心技术支持
+            </p>
+          </footer>
         </section>
 
         <!-- 表单区 -->
-        <section
-          class="panel"
-          aria-labelledby="formTitle"
-          style="padding: 30px"
-        >
-          <span class="eyebrow">ACCOUNT</span>
-          <h2 id="formTitle" style="margin-top: 6px; font-size: 22px">
-            欢迎回来
-          </h2>
-          <p
-            id="formSubtitle"
-            class="muted"
-            style="margin-top: 4px; font-size: 11px"
-          >
-            登录后继续你的课堂观察与 AI 评教案训练。
-          </p>
-
-          <div
-            class="pick-row"
-            role="tablist"
-            aria-label="登录或注册"
-            style="margin-top: 18px"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected="true"
-              id="tabLogin"
-              class="pick is-on"
-              style="flex: 1; justify-content: center"
-            >
-              登录
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="false"
-              id="tabRegister"
-              class="pick"
-              style="flex: 1; justify-content: center"
-            >
-              注册
-            </button>
+        <section class="relative flex flex-col justify-between bg-surface-container-lowest p-8 sm:p-10 lg:col-span-6 lg:p-12">
+          <div class="flex w-full justify-end">
+            <div class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant">
+              <span class="material-symbols-outlined text-[16px] text-outline">info</span>
+              <span>演示环境 · 账号保存在本地 MySQL</span>
+            </div>
           </div>
 
-          <form
-            id="authForm"
-            class="stack-sm"
-            style="margin-top: 18px"
-            novalidate
-          >
-            <div id="nicknameField" class="field" hidden>
-              <label class="field-label" for="nickname">昵称</label>
-              <input
-                id="nickname"
-                type="text"
-                autocomplete="nickname"
-                placeholder="在平台内显示的名字"
-              />
+          <div class="mx-auto my-auto w-full max-w-[420px] py-4">
+            <div class="mb-6">
+              <span class="font-label-sm text-label-sm uppercase tracking-widest text-surface-tint">ACCOUNT</span>
+              <h2 id="formTitle" class="mt-1 font-headline-lg text-headline-lg font-semibold text-primary">欢迎回来</h2>
+              <p id="formSubtitle" class="mt-1 font-label-md text-label-md text-on-surface-variant">
+                登录后继续你的课堂观察与 AI 评课训练。
+              </p>
             </div>
-            <div class="field">
-              <label class="field-label" for="email">邮箱</label>
-              <input
-                id="email"
-                type="email"
-                autocomplete="email"
-                placeholder="name@example.com"
-              />
-            </div>
-            <div class="field">
-              <label class="field-label" for="password">密码</label>
-              <input
-                id="password"
-                type="password"
-                autocomplete="current-password"
-                placeholder="至少 8 位字符"
-              />
-            </div>
-            <div id="confirmField" class="field" hidden>
-              <label class="field-label" for="confirm">确认密码</label>
-              <input
-                id="confirm"
-                type="password"
-                autocomplete="new-password"
-                placeholder="再次输入密码"
-              />
-            </div>
-
-            <label
-              style="
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                font-size: 11px;
-                color: #5a6f7d;
-                cursor: pointer;
-              "
-            >
-              <input
-                type="checkbox"
-                id="showPassword"
-                style="width: 14px; height: 14px"
-              />
-              显示密码
-            </label>
 
             <div
-              style="
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-                font-size: 11px;
-                color: #5a6f7d;
-              "
+              class="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-outline-variant bg-surface-container-low p-1"
+              role="tablist"
+              aria-label="登录模式选择"
             >
-              <label style="display: flex; align-items: center; gap: 6px">
-                <input
-                  type="checkbox"
-                  id="remember"
-                  checked
-                  style="width: 14px; height: 14px"
-                />
-                记住我
-              </label>
-              <a id="forgot" href="#forgot" style="color: #426278"
-                >忘记密码？</a
+              <button
+                id="tabLogin"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="is-on rounded-lg py-2 font-label-md text-label-md transition-colors"
               >
+                登录
+              </button>
+              <button
+                id="tabRegister"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="rounded-lg py-2 font-label-md text-label-md text-on-surface-variant transition-colors hover:text-primary"
+              >
+                注册
+              </button>
             </div>
 
-            <button
-              type="submit"
-              id="submitBtn"
-              class="btn-primary"
-              style="width: 100%"
-            >
-              登录
-            </button>
-            <p id="errorText" class="notice warn" role="alert" hidden></p>
-          </form>
+            <form id="authForm" class="flex flex-col gap-4" novalidate>
+              <div>
+                <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="email">邮箱</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="username"
+                  placeholder="name@example.com"
+                  class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10"
+                />
+              </div>
 
-          <p
-            style="
-              margin-top: 16px;
-              text-align: center;
-              font-size: 10px;
-              color: #7b8b97;
-              line-height: 1.8;
-            "
-          >
-            演示账号：linsiqi@example.com / demo1234 · 注册后账号写入数据库
-          </p>
+              <div>
+                <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="password">密码</label>
+                <div class="relative flex items-center">
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="请输入您的密码"
+                    class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 pr-11 font-body-sm text-body-sm tracking-widest text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10"
+                  />
+                  <input id="showPassword" type="checkbox" class="peer sr-only" />
+                  <label for="showPassword" class="absolute right-3 cursor-pointer rounded p-0.5 text-outline transition-colors hover:text-primary" aria-label="切换密码明文显示">
+                    <span class="material-symbols-outlined text-[20px]">visibility_off</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="nicknameField" hidden>
+                <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="nickname">昵称</label>
+                <input id="nickname" name="nickname" type="text" placeholder="怎么称呼你？" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
+              </div>
+
+              <div id="confirmField" hidden>
+                <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="confirm">确认密码</label>
+                <input id="confirm" name="confirm" type="password" placeholder="再次输入密码" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
+              </div>
+
+              <div class="flex items-center justify-between pb-1 pt-1">
+                <label class="flex cursor-pointer select-none items-center gap-2">
+                  <input id="remember" type="checkbox" checked class="h-4 w-4 cursor-pointer rounded border-outline-variant text-primary focus:ring-1 focus:ring-primary" />
+                  <span class="font-label-sm text-label-sm text-on-surface-variant">记住我</span>
+                </label>
+                <button id="forgot" type="button" class="font-label-sm text-label-sm text-primary transition-colors hover:text-primary/80 hover:underline">
+                  忘记密码？
+                </button>
+              </div>
+
+              <p id="errorText" hidden class="rounded-lg border border-error/20 bg-error-container/50 px-3 py-2 font-label-sm text-label-sm text-error"></p>
+
+              <button
+                id="submitBtn"
+                type="submit"
+                class="flex h-11 w-full items-center justify-center rounded-lg bg-primary font-label-lg text-label-lg font-semibold tracking-wide text-on-primary shadow-card transition-all duration-150 hover:bg-primary/90 hover:shadow-floating focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                登录
+              </button>
+            </form>
+
+            <div class="mt-6 text-center">
+              <p class="font-label-sm text-label-sm leading-relaxed text-outline">
+                演示账号：<span class="font-medium text-on-surface-variant">linsiqi@example.com</span> /
+                <span class="font-medium text-on-surface-variant">demo1234</span> · 注册后账号写入数据库
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-4 text-center">
+            <p class="font-label-sm text-label-sm text-outline">
+              登录与注册已连接本地后端 API · 账号保存在 MySQL 数据库中
+            </p>
+          </div>
         </section>
       </div>
-
-      <p class="ws-note">
-        登录与注册已连接本地后端 API · 账号保存在 MySQL 数据库中
-      </p>
     </main>
 
-    <script src="../assets/js/ui.js"></script>
-    <script src="../assets/js/layout.js"></script>
+    <script src="../assets/js/ui.js?v=20261120"></script>
+    <script src="../assets/js/layout.js?v=20261120g"></script>
     <script src="../assets/js/auth.js"></script>
     <script src="../assets/js/pages/login.js"></script>
-    <script src="../assets/js/motion.js"></script>
   </body>
 </html>

@@ -14,8 +14,11 @@ const AVATAR_TYPES = {
 }
 
 /** PATCH /api/users/me */
-export async function updateProfile(userId, { nickname }) {
-  await pool.execute('UPDATE users SET nickname = ? WHERE id = ?', [nickname, userId])
+export async function updateProfile(userId, { nickname, gender, age, bio }) {
+  await pool.execute(
+    'UPDATE users SET nickname = ?, gender = ?, age = ?, bio = ? WHERE id = ?',
+    [nickname, gender || 'undisclosed', age ?? null, bio || null, userId],
+  )
   return getUserById(userId)
 }
 

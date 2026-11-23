@@ -37,6 +37,39 @@ export function validateNickname(body = {}) {
   return result(errors, { nickname })
 }
 
+/** PATCH /api/users/me —— 昵称、性别、年龄、个人简介 */
+export function validateProfile(body = {}) {
+  const nickname = text(body.nickname)
+  const errors = {}
+  if (!nickname) errors.nickname = '请填写昵称。'
+  else if ([...nickname].length < 2 || [...nickname].length > 20) {
+    errors.nickname = '昵称需为 2—20 个字符。'
+  } else if (CONTROL_CHARS.test(nickname)) {
+    errors.nickname = '昵称包含不可见控制字符。'
+  }
+
+  const genders = ['female', 'male', 'other', 'undisclosed']
+  const gender = body.gender === undefined ? 'undisclosed' : String(body.gender)
+  if (!genders.includes(gender)) {
+    errors.gender = '请选择有效的性别选项。'
+  }
+
+  let age = null
+  if (body.age !== undefined && body.age !== null && body.age !== '') {
+    age = Number(body.age)
+    if (!Number.isInteger(age) || age < 6 || age > 100) {
+      errors.age = '年龄需为 6—100 之间的整数。'
+    }
+  }
+
+  const bio = text(body.bio || '')
+  if ([...bio].length > 200) {
+    errors.bio = '个人简介不能超过 200 字。'
+  }
+
+  return result(errors, { nickname, gender, age, bio })
+}
+
 /** PUT /api/users/me/password */
 export function validatePasswordChange(body = {}) {
   const oldPassword = typeof body.oldPassword === 'string' ? body.oldPassword : ''

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="第三只眼">
+  <title>第三只眼 · 块面 3</title>
+  <path d="M12 10H48V32H24M48 32V54H12" fill="none" stroke="#1F3D4F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="21" r="5" fill="#B26B3F"/>
+</svg>

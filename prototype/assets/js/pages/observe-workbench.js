@@ -5,8 +5,8 @@
  *       PUT  /api/observation-tasks/:id/review
  *       POST /api/observation-tasks/:id/review/submit
  *
- * 播放器仍用静态封面模拟：每 1 秒推进 1 秒模拟播放位置，
- * 新标注使用当前模拟位置作为时间戳。
+ * 播放器使用本地演示视频：时间戳直接取 video.currentTime，
+ * 新标注使用当前播放位置作为时间戳。
  * ========================================================= */
 (function initClassroomWorkbench() {
   "use strict";
@@ -15,13 +15,13 @@
   var annotations = [];
   var currentSecond = 0;
   var playing = false;
-  var timer = null;
   var savingAnnotation = false;
 
   var playBtn = document.getElementById("play-video-btn");
   var playIcon = playBtn
     ? playBtn.querySelector(".material-symbols-outlined")
     : null;
+  var stageVideo = document.getElementById("stageVideo");
   var clockLabel = document.getElementById("videoClock");
   var track = document.getElementById("videoTrack");
   var timeTag = document.getElementById("event-time-tag");
@@ -73,28 +73,52 @@
     target.selectionStart = target.selectionEnd = pos + citation.length + 2;
   }
 
-  /* ---------------- 播放模拟 ---------------- */
+  /* ---------------- 视频播放 ---------------- */
+
+  function playerDuration() {
+    if (
+      stageVideo &&
+      isFinite(stageVideo.duration) &&
+      stageVideo.duration > 0
+    ) {
+      return stageVideo.duration;
+    }
+    return task ? task.durationSeconds : 0;
+  }
 
   function renderClock() {
     if (!task) return;
+    var duration = playerDuration();
     if (clockLabel)
       clockLabel.textContent =
-        clock(currentSecond) + " / " + clock(task.durationSeconds);
+        clock(currentSecond) + " / " + clock(duration);
     if (track) {
       track.style.width =
-        (task.durationSeconds
-          ? Math.min(100, (currentSecond / task.durationSeconds) * 100)
-          : 0) + "%";
+        (duration ? Math.min(100, (currentSecond / duration) * 100) : 0) + "%";
     }
     if (timeTag) timeTag.textContent = clock(currentSecond);
+  }
+
+  function seekVideo(second) {
+    if (!stageVideo) return;
+    var target = Math.max(0, Number(second) || 0);
+    if (isFinite(stageVideo.duration)) {
+      target = Math.min(target, stageVideo.duration);
+    }
+    try {
+      stageVideo.currentTime = target;
+    } catch (error) {
+      /* 元数据未就绪时忽略，loadedmetadata 后会重新定位 */
+    }
+    currentSecond = target;
+    renderClock();
   }
 
   function applyHash() {
     if (!task) return;
     var match = /^#t=(\d+)$/.exec(window.location.hash);
     if (match) {
-      currentSecond = Math.min(task.durationSeconds, Number(match[1]));
-      renderClock();
+      seekVideo(Number(match[1]));
     }
   }
 
@@ -103,10 +127,38 @@
   function setPlaying(next) {
     playing = next;
     if (playIcon) playIcon.textContent = playing ? "pause" : "play_arrow";
-    if (!playing && timer) {
-      window.clearInterval(timer);
-      timer = null;
+    if (!stageVideo) return;
+    if (playing) {
+      var promise = stageVideo.play();
+      if (promise && typeof promise.catch === "function") {
+        promise.catch(function () {
+          setPlaying(false);
+          window.TE.toast(
+            "无法播放",
+            "请再次点击播放，或确认视频文件可访问。",
+            "error",
+          );
+        });
+      }
+    } else {
+      stageVideo.pause();
     }
+  }
+
+  if (stageVideo) {
+    stageVideo.addEventListener("timeupdate", function () {
+      currentSecond = stageVideo.currentTime;
+      renderClock();
+    });
+    stageVideo.addEventListener("loadedmetadata", function () {
+      renderClock();
+      applyHash();
+    });
+    stageVideo.addEventListener("ended", function () {
+      currentSecond = stageVideo.duration || currentSecond;
+      renderClock();
+      setPlaying(false);
+    });
   }
 
   if (playBtn) {
@@ -114,14 +166,9 @@
       if (!task) return;
       setPlaying(!playing);
       if (!playing) return;
-      timer = window.setInterval(function () {
-        currentSecond = Math.min(task.durationSeconds, currentSecond + 1);
-        renderClock();
-        if (currentSecond >= task.durationSeconds) setPlaying(false);
-      }, 1000);
       window.TE.toast(
-        "开始模拟播放",
-        "静态封面模拟课堂录像，时间戳会随播放推进。",
+        "开始播放",
+        "时间戳会跟随视频推进，可直接在下方打点。",
         "info",
       );
     });
@@ -163,11 +210,10 @@
   /* ---------------- 标注渲染 ---------------- */
 
   function jumpTo(second) {
-    currentSecond = Math.min(task ? task.durationSeconds : second, second);
-    renderClock();
+    seekVideo(second);
     window.TE.toast(
       "已定位到 " + clock(second),
-      "模拟播放器已跳到该时间点，可直接在此处新增标注。",
+      "播放器已跳到该时间点，可直接在此处新增标注。",
       "info",
     );
   }
@@ -328,7 +374,7 @@
       window.TE_API.post(
         "/api/observation-tasks/" + task.id + "/annotations",
         {
-          videoSecond: currentSecond,
+          videoSecond: Math.max(0, Math.round(currentSecond)),
           eventType: selectedCategory,
           factText: text,
           interpretation: "",
@@ -521,27 +567,29 @@
 
   function renderHeader() {
     document.getElementById("taskTitle").textContent = task.title;
-    var stageImage = document.getElementById("stageImage");
-    if (stageImage) {
-      stageImage.alt = task.title + " · 课堂录像画面封面";
+    if (stageVideo) {
+      stageVideo.setAttribute(
+        "aria-label",
+        task.title + " · 模拟课堂演示视频",
+      );
     }
     var stagePill = document.getElementById("stageSourcePill");
     if (stagePill) {
-      stagePill.textContent = task.videoReady ? "录像 · 可播放" : "录像 · 静态画面";
+      stagePill.textContent = "演示视频 · 可播放";
     }
     document.getElementById("taskSubject").textContent =
       task.subject + " · " + task.lessonTitle;
     document.getElementById("taskDuration").textContent =
-      Math.round(task.durationSeconds / 60) + " 分钟";
-    document.getElementById("taskSource").textContent = task.videoReady
-      ? "含视频地址"
-      : "模拟录像";
+      stageVideo && isFinite(stageVideo.duration) && stageVideo.duration > 0
+        ? "演示片 " + clock(stageVideo.duration)
+        : Math.round(task.durationSeconds / 60) + " 分钟";
+    document.getElementById("taskSource").textContent = "演示片段";
     if (task.instructions) {
       document.getElementById("taskInstructions").textContent =
         task.instructions;
     }
     document.getElementById("annotateHint").textContent =
-      "时间戳自动取当前模拟播放位置；请写可观察到的行为，不写主观评价。";
+      "时间戳自动取当前播放位置；请写可观察到的行为，不写主观评价。";
     document.title = task.title + " · 观察工作台 · 第三只眼";
   }
 
