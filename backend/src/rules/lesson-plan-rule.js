@@ -58,11 +58,25 @@ function sentencesOf(text) {
     .filter(Boolean)
 }
 
-/** 找到包含关键词的第一句原文，作为 evidence */
+const NEGATION_PREFIX = /(?:没有|缺乏|缺少|缺失|未体现|未写|未涉及|忽略|尚未|无|并未|不做|不含|欠缺|漏写)\s*$/
+
+function hasPositiveMatch(sentence, keyword) {
+  let index = sentence.indexOf(keyword)
+  while (index !== -1) {
+    const before = sentence.slice(Math.max(0, index - 8), index)
+    if (!NEGATION_PREFIX.test(before)) {
+      return true
+    }
+    index = sentence.indexOf(keyword, index + keyword.length)
+  }
+  return false
+}
+
+/** 找到正向包含关键词的第一句原文，作为 evidence（过滤否定语境，防止写反话套分） */
 export function findEvidence(text, keywords) {
   const sentences = sentencesOf(text)
   for (const sentence of sentences) {
-    if (keywords.some((keyword) => sentence.includes(keyword))) {
+    if (keywords.some((keyword) => hasPositiveMatch(sentence, keyword))) {
       return sentence.slice(0, 120)
     }
   }
@@ -70,7 +84,10 @@ export function findEvidence(text, keywords) {
 }
 
 export function scoreDimension(text, dimension) {
-  const hitKeywords = dimension.keywords.filter((keyword) => String(text || '').includes(keyword))
+  const sentences = sentencesOf(text)
+  const hitKeywords = dimension.keywords.filter((keyword) =>
+    sentences.some((sentence) => hasPositiveMatch(sentence, keyword)),
+  )
   const hits = hitKeywords.length
   let score = null
   if (hits >= 3) score = 100

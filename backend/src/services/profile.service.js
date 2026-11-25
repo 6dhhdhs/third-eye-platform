@@ -1,12 +1,12 @@
 import { pool } from '../db.js'
 import { getUserById } from './auth.service.js'
-import { getUserTimezone, summary as checkinSummary } from './checkin.service.js'
+import { summary as checkinSummary } from './checkin.service.js'
 import { recentPlans } from './lesson-plan.service.js'
 
 /** GET /api/profile —— 个人中心聚合，口径必须与首页一致 */
 export async function getProfile(userId) {
   const user = await getUserById(userId)
-  const timezone = await getUserTimezone(userId)
+  const timezone = user.timezone || 'Asia/Shanghai'
 
   const [courseRows] = await pool.execute(
     `SELECT c.id, c.title, c.subject, c.category,
@@ -54,6 +54,15 @@ export async function getProfile(userId) {
     [userId],
   )
 
+  const [xapiRows] = await pool.execute(
+    `SELECT verb, COUNT(*) AS cnt, MAX(stored_at) AS last_at
+       FROM xapi_statements
+      WHERE actor_id = ?
+      GROUP BY verb
+      ORDER BY cnt DESC`,
+    [userId],
+  )
+
   const checkins = await checkinSummary(userId, timezone)
   const plans = await recentPlans(userId, 5)
 
@@ -74,11 +83,22 @@ export async function getProfile(userId) {
 
   const latest = latestReportRows[0]
   const planCount = planCountRows[0] || {}
+  const xapiVerbs = xapiRows.map((row) => ({
+    verb: row.verb,
+    count: Number(row.cnt),
+    lastAt: row.last_at,
+  }))
+  const xapiTotal = xapiVerbs.reduce((sum, item) => sum + item.count, 0)
 
   return {
     user,
     courses,
     checkins,
+    xapi: {
+      totalStatements: xapiTotal,
+      verbs: xapiVerbs,
+      lastStoredAt: xapiVerbs.length ? xapiVerbs[0].lastAt : null,
+    },
     observations: {
       attemptedTasks: Number(annotationRows[0]?.tasks ?? 0),
       annotationCount: Number(annotationRows[0]?.total ?? 0),

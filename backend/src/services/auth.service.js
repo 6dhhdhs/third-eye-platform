@@ -89,7 +89,7 @@ export async function register({ nickname, email, password, username }) {
  */
 export async function login({ email, password, remember }) {
   const [rows] = await pool.execute(
-    `SELECT ${PUBLIC_COLUMNS}, password_hash
+    `SELECT ${PUBLIC_COLUMNS}, password_hash, status
        FROM users
       WHERE email = ?
       LIMIT 1`,
@@ -104,6 +104,14 @@ export async function login({ email, password, remember }) {
 
   const passwordOk = await verifyPassword(password, row.password_hash)
   if (!passwordOk) throw invalidCredentialsError()
+
+  if (row.status === 'disabled') {
+    throw new AppError(
+      403,
+      ErrorCodes.ACCOUNT_DISABLED,
+      '该账号已被禁用，请联系课程管理员处理。',
+    )
+  }
 
   const user = toPublicUser(row)
   const accessToken = signAccessToken(user, { remember })
@@ -120,7 +128,7 @@ export async function login({ email, password, remember }) {
 /** 受保护接口用：按主键取当前用户 */
 export async function getUserById(id) {
   const [rows] = await pool.execute(
-    `SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = ? LIMIT 1`,
+    `SELECT ${PUBLIC_COLUMNS}, status FROM users WHERE id = ? LIMIT 1`,
     [id],
   )
   if (rows.length === 0) {
@@ -128,6 +136,13 @@ export async function getUserById(id) {
       401,
       ErrorCodes.UNAUTHORIZED,
       '账号不存在或已被删除，请重新登录。',
+    )
+  }
+  if (rows[0].status === 'disabled') {
+    throw new AppError(
+      403,
+      ErrorCodes.ACCOUNT_DISABLED,
+      '该账号已被禁用，请联系课程管理员处理。',
     )
   }
   return toPublicUser(rows[0])

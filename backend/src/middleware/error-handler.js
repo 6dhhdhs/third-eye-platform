@@ -19,7 +19,7 @@ export function errorHandler(error, req, res, next) {
 
   let appError = error
 
-  // express.json 解析失败
+  // express.json 解析失败或请求体过大
   if (
     error instanceof SyntaxError &&
     error.status === 400 &&
@@ -29,6 +29,12 @@ export function errorHandler(error, req, res, next) {
       400,
       ErrorCodes.INVALID_JSON,
       '请求体不是合法的 JSON。',
+    )
+  } else if (error?.type === 'entity.too.large' || error?.status === 413) {
+    appError = new AppError(
+      413,
+      ErrorCodes.UPLOAD_TOO_LARGE,
+      '提交内容过大，请精简正文或改为上传文件。',
     )
   }
 

@@ -46,6 +46,21 @@ export async function evaluateEligibility(userId, today, timezone) {
     }
   }
 
+  const [obsEventRows] = await pool.execute(
+    `SELECT id FROM learning_events
+      WHERE user_id = ? AND kind = 'observation_submit'
+        AND occurred_at >= ? AND occurred_at < ?
+      ORDER BY occurred_at DESC, id DESC LIMIT 1`,
+    [userId, start, end],
+  )
+  if (obsEventRows.length > 0) {
+    return {
+      eligible: true,
+      reason: 'observation_submit',
+      qualifyingEventId: Number(obsEventRows[0].id),
+    }
+  }
+
   const [reviewRows] = await pool.execute(
     `SELECT id FROM observation_reviews
       WHERE user_id = ? AND status = 'submitted'
@@ -57,16 +72,21 @@ export async function evaluateEligibility(userId, today, timezone) {
     return { eligible: true, reason: 'observation_submit', qualifyingEventId: null }
   }
 
-  const [planRows] = await pool.execute(
-    `SELECT id FROM lesson_plan_submissions
-      WHERE user_id = ? AND status = 'completed'
-        AND self_reflection IS NOT NULL AND CHAR_LENGTH(self_reflection) >= 10
-        AND updated_at >= ? AND updated_at < ?
-      ORDER BY updated_at DESC LIMIT 1`,
+  // 教案反思统一按 UTC 写入的 learning_events 判定，避免受非 UTC updated_at 影响
+  const [planEventRows] = await pool.execute(
+    `SELECT id FROM learning_events
+      WHERE user_id = ? AND kind = 'plan_review_submit'
+        AND JSON_EXTRACT(detail, '$.reflection') = true
+        AND occurred_at >= ? AND occurred_at < ?
+      ORDER BY occurred_at DESC, id DESC LIMIT 1`,
     [userId, start, end],
   )
-  if (planRows.length > 0) {
-    return { eligible: true, reason: 'plan_review_submit', qualifyingEventId: null }
+  if (planEventRows.length > 0) {
+    return {
+      eligible: true,
+      reason: 'plan_review_submit',
+      qualifyingEventId: Number(planEventRows[0].id),
+    }
   }
 
   return { eligible: false, reason: null, qualifyingEventId: null }

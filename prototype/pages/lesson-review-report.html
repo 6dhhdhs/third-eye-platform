@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -10,7 +10,7 @@
     />
     <title>教案评价报告 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
   </head>
   <body data-root=".." data-page="lesson-review-report" class="workspace">
     <main id="main-content" class="ws-main">
@@ -35,7 +35,7 @@
           <button type="button" id="exportBtn" class="btn-ghost btn-sm">
             <span class="material-symbols-outlined">download</span>导出报告
           </button>
-          <a class="btn-primary" href="lesson-review.html">
+          <a id="reviseBtnTop" class="btn-primary" href="lesson-review.html">
             根据建议修改
             <span class="material-symbols-outlined" style="font-size: 18px"
               >edit</span
@@ -201,7 +201,7 @@
             <span class="eyebrow">下一步</span>
             <h2 id="next-title" style="margin-top: 6px">把建议变成修改</h2>
             <div class="rows" style="margin-top: 8px">
-              <a class="row" href="lesson-review.html">
+              <a id="reviseBtnSide" class="row" href="lesson-review.html">
                 <div class="row-main">
                   <h3>修改后再次提交</h3>
                   <p>生成新版本，旧报告只读保留</p>
@@ -269,7 +269,7 @@
     </main>
 
     <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261120g"></script>
+    <script src="../assets/js/layout.js?v=20261125b"></script>
     <script src="../assets/js/auth.js?v=20261120"></script>
     <script src="../assets/js/api.js?v=20261120"></script>
     <script src="../assets/js/pages/lesson-review-report.js?v=20261110b"></script>

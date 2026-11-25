@@ -1,4 +1,4 @@
-import { isValidMonth } from './datetime.js'
+import { isValidMonth, localDateOf } from './datetime.js'
 import { AppError, ErrorCodes } from './AppError.js'
 
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/
@@ -198,6 +198,20 @@ export function validateLessonPlan(body = {}) {
     errors.textContent = '教案正文至少需要 10 个字符。'
   }
 
+  let prevSubmissionId = null
+  if (
+    body.prevSubmissionId !== undefined &&
+    body.prevSubmissionId !== null &&
+    body.prevSubmissionId !== ''
+  ) {
+    const parsedPrev = Number(body.prevSubmissionId)
+    if (!Number.isSafeInteger(parsedPrev) || parsedPrev <= 0) {
+      errors.prevSubmissionId = '上一版本教案 ID 无效。'
+    } else {
+      prevSubmissionId = parsedPrev
+    }
+  }
+
   return result(errors, {
     grade,
     subject,
@@ -205,6 +219,7 @@ export function validateLessonPlan(body = {}) {
     lessonTitle,
     concern: concern || null,
     textContent,
+    prevSubmissionId,
   })
 }
 
@@ -227,10 +242,9 @@ export function assertId(raw, label = 'ID') {
 }
 
 /** GET /api/checkins/calendar?month=YYYY-MM */
-export function validateMonth(raw) {
+export function validateMonth(raw, timeZone = 'Asia/Shanghai', now = new Date()) {
   if (raw === undefined || raw === '') {
-    const now = new Date()
-    return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
+    return localDateOf(now, timeZone).slice(0, 7)
   }
   return isValidMonth(raw) ? raw : null
 }

@@ -1,101 +1,59 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta name="description" content="课堂观察与评课：选择课堂录像，打时间戳标注，撰写循证评课。" />
-    <title>课堂观察与评课 · 第三只眼</title>
+    <title>课堂观察 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
   </head>
   <body data-root=".." data-page="observe" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-7">
-        <section class="flex flex-col justify-between gap-6 border-b border-outline-variant pb-7 lg:flex-row lg:items-end">
-          <div class="flex flex-col gap-2">
-            <nav class="flex items-center gap-2 font-label-sm text-label-sm text-outline" aria-label="面包屑">
-              <a href="home.html" class="transition-colors hover:text-primary">首页</a>
-              <span>/</span>
-              <span class="font-medium text-primary">课堂观察与评课</span>
-            </nav>
-            <span class="eyebrow mt-1">OBSERVE · REASON · ARTICULATE · 课堂实证研习</span>
-            <h1 id="task-title" class="font-headline-lg text-headline-lg font-semibold tracking-tight text-primary">课堂观察与评课</h1>
-            <p class="max-w-3xl font-body-md text-body-md leading-relaxed text-on-surface-variant">
-              观察他人课堂，研磨敏锐教研眼力：基于课堂真实录像打点时间戳，以实证撰写深度评课，生成专业视点三维诊断反馈。
+      <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-6">
+        <section class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <h1 id="task-title" class="text-[26px] font-bold tracking-tight text-primary">课堂观察与评课</h1>
+            <p class="mt-1 font-body-md text-body-md text-on-surface-variant">
+              第 2 步：选一节课堂录像，边看边打点标注 → 写三段评课 → 生成能力报告。
             </p>
           </div>
-          <div class="flex shrink-0 items-center gap-3 self-start lg:self-end">
-            <a id="latestReportLink" href="observe-report.html?id=1" class="flex h-10 items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-lowest px-4 font-label-sm text-label-sm text-primary shadow-card transition-all hover:shadow-floating">
-              <span class="material-symbols-outlined text-[18px] text-accent">insights</span>
-              最近一次能力报告
-              <span class="material-symbols-outlined text-[16px] text-outline">arrow_forward</span>
-            </a>
-            <div class="flex h-10 items-center gap-2 rounded-lg bg-surface-container-low px-3.5 font-label-sm text-label-sm text-on-surface-variant">
-              <span class="h-2 w-2 rounded-full bg-tertiary"></span>
-              研习库联机
-            </div>
-          </div>
-        </section>
-
-        <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div class="flex items-start gap-3.5 rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-card transition-all hover:shadow-floating">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 font-label-sm font-bold text-accent">01</span>
-            <div><div class="flex items-center gap-2 font-label-md font-semibold text-primary">看课 · 精准打点 <span class="material-symbols-outlined text-[15px] text-accent">timer</span></div><p class="mt-1 font-label-sm leading-snug text-on-surface-variant">按事件维度标注教学事实，秒级捕捉师生言语互动与可溯源时间戳。</p></div>
-          </div>
-          <div class="flex items-start gap-3.5 rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-card transition-all hover:shadow-floating">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-label-sm font-bold text-primary">02</span>
-            <div><div class="flex items-center gap-2 font-label-md font-semibold text-primary">评课 · 循证引用 <span class="material-symbols-outlined text-[15px] text-primary">edit_note</span></div><p class="mt-1 font-label-sm leading-snug text-on-surface-variant">把微标注作为实证引据锚入评课正文，杜绝空洞形容词与主观套话。</p></div>
-          </div>
-          <div class="flex items-start gap-3.5 rounded-xl border border-outline-variant/60 bg-surface-container-lowest p-4 shadow-card transition-all hover:shadow-floating">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-tertiary/10 font-label-sm font-bold text-tertiary">03</span>
-            <div><div class="flex items-center gap-2 font-label-md font-semibold text-primary">诊断 · 专家对照 <span class="material-symbols-outlined text-[15px] text-tertiary">balance</span></div><p class="mt-1 font-label-sm leading-snug text-on-surface-variant">与名师基准标注双轨对照，量化定位专业观察盲区与逻辑断层。</p></div>
-          </div>
+          <a id="latestReportLink" href="observe-report.html?id=1" class="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-xl border border-outline-variant bg-surface-container-lowest px-4 font-label-md text-primary shadow-card transition-colors hover:bg-surface-container-low md:self-auto">
+            <span class="material-symbols-outlined text-[18px] text-accent">insights</span>
+            查看最近报告
+          </a>
         </section>
 
         <section class="flex flex-col gap-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <span class="eyebrow">01 / AVAILABLE CASES</span>
-              <h2 class="font-headline-md text-headline-md font-semibold text-primary">可用观察任务</h2>
-            </div>
-            <span class="rounded-full bg-surface-container-high px-2.5 py-1 font-label-sm text-label-sm text-on-surface-variant">仅展示已授权课例</span>
-          </div>
-          <div id="taskGrid" class="flex flex-col gap-6" aria-busy="true"></div>
+          <h2 class="text-[17px] font-bold text-primary">选择观察课例</h2>
+          <div id="taskGrid" class="flex flex-col gap-5" aria-busy="true"></div>
         </section>
 
-        <section class="flex flex-col gap-4">
-          <div class="flex items-center gap-3">
-            <span class="eyebrow">02 / MY RECORDS</span>
-            <h2 id="record-title" class="font-headline-md text-headline-md font-semibold text-primary">我的观察记录</h2>
-          </div>
-          <div class="overflow-x-auto rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-card">
+        <section class="flex flex-col gap-3">
+          <h2 id="record-title" class="text-[17px] font-bold text-primary">我的观察记录</h2>
+          <div class="overflow-x-auto rounded-2xl border border-outline-variant/70 bg-surface-container-lowest shadow-card">
             <table class="w-full text-left">
               <thead>
-                <tr class="border-b border-outline-variant font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                  <th class="px-5 py-4 font-medium">任务</th>
-                  <th class="px-5 py-4 font-medium">标注数</th>
-                  <th class="px-5 py-4 font-medium">评课状态</th>
-                  <th class="px-5 py-4 font-medium">进度</th>
-                  <th class="px-5 py-4 text-right font-medium">操作</th>
+                <tr class="border-b border-surface-container font-label-sm text-outline">
+                  <th class="px-5 py-3.5 font-medium">任务</th>
+                  <th class="px-5 py-3.5 font-medium">标注数</th>
+                  <th class="px-5 py-3.5 font-medium">评课状态</th>
+                  <th class="px-5 py-3.5 font-medium">进度</th>
+                  <th class="px-5 py-3.5 text-right font-medium">操作</th>
                 </tr>
               </thead>
               <tbody id="recordBody" class="divide-y divide-surface-container/70"></tbody>
             </table>
           </div>
         </section>
-
-        <p class="text-center font-label-sm text-label-sm text-outline">
-          课例与标注状态实时取自服务器；演示课例已标注「非真实课例」，正式版需学校授权原件。
-        </p>
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261120g"></script>
-    <script src="../assets/js/auth.js?v=20261120"></script>
-    <script src="../assets/js/api.js?v=20261120"></script>
-    <script src="../assets/js/pages/observe.js?v=20261120"></script>
-    <script src="../assets/js/motion.js"></script>
+    <script src="../assets/js/ui.js?v=20261125"></script>
+    <script src="../assets/js/layout.js?v=20261125b"></script>
+    <script src="../assets/js/auth.js?v=20261125"></script>
+    <script src="../assets/js/api.js?v=20261125"></script>
+    <script src="../assets/js/pages/observe.js?v=20261125"></script>
   </body>
 </html>

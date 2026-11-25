@@ -5,6 +5,7 @@ import { AppError, ErrorCodes } from '../utils/AppError.js'
 import { getUserById } from './auth.service.js'
 import { hashPassword, verifyPassword } from '../utils/password.js'
 import { config } from '../config.js'
+import { detectAvatarExtension } from '../utils/file-signature.js'
 
 const AVATAR_DIR = path.join(config.uploadsDir, 'avatars')
 const AVATAR_TYPES = {
@@ -43,10 +44,12 @@ export async function changePassword(userId, { oldPassword, newPassword }) {
 
 /** POST /api/users/me/avatar */
 export async function updateAvatar(userId, file) {
-  const ext = AVATAR_TYPES[file.mimetype]
-  if (!ext) {
-    throw new AppError(415, ErrorCodes.UNSUPPORTED_FILE, '头像仅支持 jpg、png、webp。')
+  const claimedExt = AVATAR_TYPES[file.mimetype]
+  const realExt = detectAvatarExtension(file.buffer)
+  if (!claimedExt || !realExt) {
+    throw new AppError(415, ErrorCodes.UNSUPPORTED_FILE, '头像仅支持真实的 jpg、png、webp 图片。')
   }
+  const ext = realExt
 
   await fs.mkdir(AVATAR_DIR, { recursive: true })
   const fileName = `u${userId}-${Date.now()}${ext}`

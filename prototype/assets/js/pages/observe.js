@@ -90,11 +90,9 @@
       '<span class="rounded-md bg-white/80 px-2 py-0.5 font-label-sm text-label-sm font-medium text-primary backdrop-blur-sm">' +
       escapeHtml(task.subject || "课例") +
       " · 课例录像</span></div>" +
-      '<div class="absolute right-3 top-3 z-10 rounded-md bg-primary/75 px-2 py-0.5 font-label-sm text-label-sm tracking-wide text-white backdrop-blur-sm">' +
+      '<div class="absolute right-3 top-3 z-10 rounded-md bg-primary/75 px-2 py-0.5 font-label-sm text-label-sm tracking-wide text-white backdrop-blur-sm">约 ' +
       minutes(task) +
-      ":00 / " +
-      Math.round(Number(task.durationSeconds || 0) / 60) +
-      ":00</div>" +
+      " 分钟</div>" +
       '<div class="absolute inset-0 flex items-center justify-center">' +
       '<span class="flex h-12 w-12 items-center justify-center rounded-full bg-surface-container-lowest/90 text-accent shadow-floating backdrop-blur-md">' +
       '<span class="material-symbols-outlined text-[26px]">play_arrow</span></span></div>' +

@@ -15,6 +15,9 @@
     : null;
   var video = document.getElementById("courseVideo");
   var videoProgress = document.getElementById("videoProgress");
+  var progressTrack = document.getElementById("courseProgressTrack");
+  var replayBtn = document.getElementById("courseReplayBtn");
+  var forwardBtn = document.getElementById("courseForwardBtn");
   var videoTime = document.getElementById("videoTime");
   var lessonProgress = document.getElementById("lessonProgress");
   var lessonProgressText = document.getElementById("lessonProgressText");
@@ -293,6 +296,29 @@
     });
   }
 
+  if (replayBtn) {
+    replayBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      seekPlayer(Math.max(0, position - 10));
+    });
+  }
+  if (forwardBtn) {
+    forwardBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      seekPlayer(Math.min(playerDuration(), position + 10));
+    });
+  }
+  if (progressTrack) {
+    progressTrack.addEventListener("click", function (event) {
+      event.stopPropagation();
+      var rect = progressTrack.getBoundingClientRect();
+      var total = playerDuration();
+      if (!rect.width || !total) return;
+      var ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      seekPlayer(ratio * total);
+    });
+  }
+
   if (playBtn) {
     playBtn.addEventListener("click", function () {
       if (!current) return;
@@ -304,10 +330,9 @@
       if (playing) {
         window.TE.toast(
           "开始播放",
-          "演示视频循环播放，每 10 秒上报一次有效观看时长。",
+          "每连续播放满 10 秒自动上报有效观看时长（拖拽进度条不计入）。",
           "info",
         );
-        reportTick();
         timer = window.setInterval(reportTick, 10000);
       }
     });

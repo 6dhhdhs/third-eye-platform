@@ -59,6 +59,7 @@ docker compose up -d                 # 首次会自动执行 db/init.sql
 cd backend
 cp .env.example .env                 # DB_PASSWORD 与根目录 .env 一致；设置 JWT_SECRET
 npm install
+npm run migrate                      # 自动执行 db/migrations 并记录版本
 npm run seed                         # 演示账号 linsiqi@example.com / demo1234
 npm start                            # http://127.0.0.1:3000
 
@@ -68,14 +69,11 @@ npm install
 npm run serve                        # http://127.0.0.1:4173/pages/login.html
 ```
 
-如果 `mysql-data/` 数据卷已经存在，`init.sql` 不会重复执行，需要手动补跑迁移：
+如果 `mysql-data/` 数据卷已经存在，`init.sql` 不会重复执行，进入 `backend` 执行一次 `npm run migrate` 即可补齐所有迁移（脚本会用 `schema_migrations` 表记录已执行版本，可重复运行）。
 
-```bash
-docker exec -i third-eye-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" third_eye < db/migrations/20261110_v1_backend.sql
-docker exec -i third-eye-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" third_eye < db/migrations/20261123_profile_fields.sql
-```
+AI 评估是可选的：在 `backend/.env` 里填 `AI_API_BASE / AI_API_KEY / AI_MODEL` 即启用 OpenAI 兼容模型；留空或调用失败会自动降级到本地规则引擎，不影响页面。
 
-当前版本包含：新版登录/首页/课程/观察/工作台/个人中心、独立编辑资料页、全站顶栏「继续观看」、演示课堂视频（`prototype/assets/video/demo-classroom-720p.mp4`，无需外网）。
+当前版本包含：新版登录/首页/课程/观察/工作台/个人中心、独立编辑资料页、顶栏「继续观看」、说课实训、推荐、Kappa 一致性、自动迁移、Docker/Nginx 部署方案、演示课堂视频（`prototype/assets/video/demo-classroom-720p.mp4`，无需外网）。
 
 ### 1. 前端原型
 

@@ -84,8 +84,13 @@
   function nextPage() {
     var next = window.TE.param("next");
     if (!next) return "home.html";
-    var file = next.split("?")[0];
-    return /^[A-Za-z0-9_-]+\.html$/.test(file) ? file : "home.html";
+    var parts = next.split("?");
+    var file = parts[0];
+    if (!/^[A-Za-z0-9_-]+\.html$/.test(file)) return "home.html";
+    if (parts.length === 1 || !parts[1]) return file;
+    var query = parts.slice(1).join("?");
+    // 仅允许安全查询字符串，防止注入或开放重定向
+    return /^[A-Za-z0-9_=&%.+-]+$/.test(query) ? file + "?" + query : file;
   }
 
   tabLogin.addEventListener("click", function () {

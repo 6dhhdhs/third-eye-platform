@@ -7,10 +7,10 @@
 
 export const OBSERVATION_RUBRIC_VERSION = 'rule-v0'
 
-/** 从评课正文中提取 mm:ss 形式的时间戳 */
+/** 从评课正文中提取 mm:ss 形式的时间戳（兼容中文全角冒号） */
 export function extractTimestamps(text) {
-  const matches = String(text || '').match(/\b(\d{1,2}):([0-5]\d)\b/g) || []
-  return [...new Set(matches)]
+  const matches = String(text || '').match(/\b(\d{1,2})[:：]([0-5]\d)\b/g) || []
+  return [...new Set(matches.map((item) => item.replace('：', ':')))]
 }
 
 function clampScore(value) {

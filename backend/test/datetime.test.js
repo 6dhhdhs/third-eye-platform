@@ -9,6 +9,7 @@ import {
   previousDate,
 } from '../src/utils/datetime.js'
 import { parsePagination, pageResult } from '../src/utils/pagination.js'
+import { validateMonth } from '../src/utils/content-validation.js'
 
 test('localDateOf 按账户时区换算自然日', () => {
   // 2026-11-10T16:30:00Z = 北京时间 11-11 00:30
@@ -77,4 +78,12 @@ test('pageResult 返回总页数且至少 1 页', () => {
     totalPages: 1,
   })
   assert.equal(pageResult([1, 2], 21, { page: 1, limit: 10 }).totalPages, 3)
+})
+
+test('validateMonth 缺省时按账户时区计算当前月份', () => {
+  // UTC 2026-10-31 16:30 = 北京时间 2026-11-01 00:30
+  const boundary = new Date('2026-10-31T16:30:00Z')
+  assert.equal(validateMonth('', 'Asia/Shanghai', boundary), '2026-11')
+  assert.equal(validateMonth(undefined, 'UTC', boundary), '2026-10')
+  assert.equal(validateMonth('2026-13', 'Asia/Shanghai', boundary), null)
 })

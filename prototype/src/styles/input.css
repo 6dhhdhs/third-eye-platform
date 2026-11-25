@@ -5,77 +5,37 @@
         定义全局基础样式与少量语义化组件类。
    ========================================================= */
 
-/* ---------- 1. 本地字体（离线可用，不依赖境外 CDN） ---------- */
+/* ---------- 1. 本地字体：阿里巴巴普惠体 3.0 + Material Symbols（离线可用） ---------- */
 @font-face {
-  font-family: "Plus Jakarta Sans";
+  font-family: "Alibaba PuHuiTi 3";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2");
+  src: url("../fonts/AlibabaPuHuiTi-3-55-Regular.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans";
+  font-family: "Alibaba PuHuiTi 3";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2");
+  src: url("../fonts/AlibabaPuHuiTi-3-55-Regular.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans";
+  font-family: "Alibaba PuHuiTi 3";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2");
+  src: url("../fonts/AlibabaPuHuiTi-3-75-SemiBold.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Plus Jakarta Sans";
+  font-family: "Alibaba PuHuiTi 3";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Noto Serif SC";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/noto-serif-sc-chinese-simplified-400-normal.woff2")
-    format("woff2");
-}
-
-@font-face {
-  font-family: "Noto Serif SC";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("../fonts/noto-serif-sc-chinese-simplified-600-normal.woff2")
-    format("woff2");
-}
-
-@font-face {
-  font-family: "Noto Serif SC";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/noto-serif-sc-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Noto Serif SC";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("../fonts/noto-serif-sc-latin-600-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
-    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url("../fonts/AlibabaPuHuiTi-3-85-Bold.woff2") format("woff2");
 }
 
 @font-face {
@@ -197,7 +157,7 @@
 .workspace h2,
 .workspace h3 {
   font-family:
-    "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+    "Alibaba PuHuiTi 3", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 .workspace h1 {
   font-weight: 700;
@@ -363,7 +323,7 @@
   font-size: 12px;
   font-weight: 600;
   font-family:
-    "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+    "Alibaba PuHuiTi 3", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 .sidebar-user-text {
   display: flex;

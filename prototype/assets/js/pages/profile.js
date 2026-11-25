@@ -27,6 +27,37 @@
     return String(value).slice(5, 16).replace("T", " ");
   }
 
+  /* ---------------- 个人资料字段展示 ---------------- */
+
+  var GENDER_LABELS = {
+    female: "女",
+    male: "男",
+    other: "其他",
+  };
+
+  function renderUserInfo() {
+    var user = (profile && profile.user) || (window.TE_AUTH && window.TE_AUTH.getUser());
+    if (!user) return;
+    if (window.TE_AUTH && window.TE_AUTH.applyUser) {
+      window.TE_AUTH.applyUser(user);
+    }
+    var metaNode = document.getElementById("profileMetaInfo");
+    if (metaNode) {
+      var parts = [];
+      if (GENDER_LABELS[user.gender]) parts.push(GENDER_LABELS[user.gender]);
+      if (user.age != null) parts.push(user.age + " 岁");
+      metaNode.textContent = parts.length
+        ? parts.join(" · ")
+        : "可在「编辑资料」完善性别、年龄与简介";
+    }
+    var bioNode = document.getElementById("profileBio");
+    if (bioNode) {
+      var bioText = String(user.bio || "").trim();
+      bioNode.textContent = bioText;
+      bioNode.hidden = !bioText;
+    }
+  }
+
   /* ---------------- 统计与三维 ---------------- */
 
   function renderStats() {
@@ -81,6 +112,39 @@
       }
     });
     if (tag) tag.textContent = latest ? "最近一次评课" : "暂无报告";
+
+    var xapi = profile.xapi || { totalStatements: 0, verbs: [] };
+    var xapiTag = document.getElementById("xapiTotalTag");
+    if (xapiTag) xapiTag.textContent = xapi.totalStatements + " 条语句";
+    var xapiHost = document.getElementById("xapiVerbsList");
+    if (xapiHost) {
+      var verbNames = {
+        experienced: "观看学习",
+        answered: "课堂打点",
+        submitted: "提交评课",
+        completed: "完成任务/打卡",
+        responded: "教学反思",
+      };
+      if (!xapi.verbs || xapi.verbs.length === 0) {
+        xapiHost.innerHTML =
+          '<span class="font-label-sm text-on-surface-variant">暂无 xAPI 语句，完成一次学习行为后将自动记录。</span>';
+      } else {
+        xapiHost.innerHTML = xapi.verbs
+          .map(function (item) {
+            var label = verbNames[item.verb] || item.verb;
+            return (
+              '<span class="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low px-3 py-1 font-label-sm text-label-sm text-on-surface">' +
+              escapeHtml(label) +
+              ' <code class="text-[11px] text-outline">' +
+              escapeHtml(item.verb) +
+              '</code><b class="font-semibold text-primary">' +
+              Number(item.count) +
+              "</b></span>"
+            );
+          })
+          .join("");
+      }
+    }
   }
 
   /* ---------------- 打卡日历 ---------------- */
@@ -411,6 +475,7 @@
     window.TE_API.get("/api/profile")
       .then(function (data) {
         profile = data;
+        renderUserInfo();
         renderStats();
         renderPlans();
         renderRecent();

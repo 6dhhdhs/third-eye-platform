@@ -15,8 +15,8 @@ import {
 
 // ---------------- 课堂观察三维规则 ----------------
 
-test('extractTimestamps 去重并保留 mm:ss', () => {
-  const text = '在 01:20 提出问题，02:05 学生回应，01:20 再次追问。'
+test('extractTimestamps 去重并保留 mm:ss，兼容中文全角冒号', () => {
+  const text = '在 01:20 提出问题，02：05 学生回应，01：20 再次追问。'
   assert.deepEqual(extractTimestamps(text), ['01:20', '02:05'])
 })
 

@@ -7,10 +7,11 @@ import { pageResult } from '../utils/pagination.js'
 import { config } from '../config.js'
 import { recordLearningEvent } from '../utils/events.js'
 import {
-  buildLessonPlanReport,
   PLAN_DISCLAIMER,
   LESSON_PLAN_RUBRIC_VERSION,
 } from '../rules/lesson-plan-rule.js'
+import { evaluateLessonPlan } from './ai-evaluator.service.js'
+import { generatePlanRecommendation } from './recommendation.service.js'
 
 const PLAN_UPLOAD_DIR = path.join(config.uploadsDir, 'plans')
 
@@ -24,6 +25,7 @@ function toSubmission(row) {
     concern: row.concern ?? null,
     charCount: Number(row.char_count),
     version: Number(row.version),
+    prevSubmissionId: row.prev_submission_id == null ? null : Number(row.prev_submission_id),
     status: row.status,
     fileName: row.file_name ?? null,
     hasText: Boolean(row.has_text ?? row.text_content),
@@ -59,7 +61,7 @@ function toReport(row) {
     disclaimer: row.disclaimer ?? PLAN_DISCLAIMER,
     rubricVersion: row.rubric_version,
     generatedAt: row.generated_at,
-    simulated: true,
+    simulated: !String(row.rubric_version || '').startsWith('ai-'),
   }
 }
 
@@ -87,11 +89,19 @@ export async function createSubmission(userId, input) {
   const textContent = input.textContent?.trim() || null
   const charCount = textContent ? [...textContent].length : 0
 
+  let version = 1
+  let prevSubmissionId = null
+  if (input.prevSubmissionId) {
+    const prev = await loadOwned(userId, input.prevSubmissionId)
+    version = Number(prev.version || 1) + 1
+    prevSubmissionId = Number(prev.id)
+  }
+
   const [result] = await pool.execute(
     `INSERT INTO lesson_plan_submissions
        (user_id, grade, subject, plan_title, lesson_title, concern,
-        text_content, char_count, version, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending')`,
+        text_content, char_count, version, prev_submission_id, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
     [
       userId,
       input.grade,
@@ -101,6 +111,8 @@ export async function createSubmission(userId, input) {
       input.concern,
       textContent,
       charCount,
+      version,
+      prevSubmissionId,
     ],
   )
   return getSubmission(userId, result.insertId)
@@ -206,6 +218,14 @@ export async function attachFile(userId, submissionId, file) {
     ],
   )
 
+  // 替换文件后清理旧磁盘文件，避免孤儿文件堆积
+  if (row.file_path) {
+    const oldPath = path.resolve(config.uploadsDir, row.file_path)
+    if (oldPath.startsWith(PLAN_UPLOAD_DIR + path.sep)) {
+      await fs.unlink(oldPath).catch(() => {})
+    }
+  }
+
   return getSubmission(userId, submissionId)
 }
 
@@ -226,17 +246,21 @@ export async function analyze(userId, submissionId) {
     return getSubmission(userId, submissionId)
   }
 
-  await pool.execute(
+  // 原子状态流转，防止并发请求同时进入分析事务
+  const [claim] = await pool.execute(
     `UPDATE lesson_plan_submissions
         SET status = 'analyzing', error_message = NULL, submitted_at = UTC_TIMESTAMP()
-      WHERE id = ? AND user_id = ?`,
+      WHERE id = ? AND user_id = ? AND status IN ('pending', 'failed')`,
     [submissionId, userId],
   )
+  if (claim.affectedRows === 0) {
+    throw new AppError(409, ErrorCodes.CONFLICT, '该教案正在分析中或已完成，请刷新后查看。')
+  }
 
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
-    const report = buildLessonPlanReport({ text })
+    const report = await evaluateLessonPlan({ text })
 
     await conn.execute(
       `INSERT INTO lesson_plan_reports
@@ -272,17 +296,23 @@ export async function analyze(userId, submissionId) {
       [submissionId, userId],
     )
 
+    await generatePlanRecommendation(conn, {
+      userId,
+      submissionId: Number(submissionId),
+      report,
+    })
+
     await recordLearningEvent(conn, {
       userId,
       kind: 'plan_review_submit',
       refType: 'plan_submission',
       refId: Number(submissionId),
-      detail: { totalScore: report.totalScore, rubricVersion: LESSON_PLAN_RUBRIC_VERSION },
+      detail: { totalScore: report.totalScore, rubricVersion: report.rubricVersion || LESSON_PLAN_RUBRIC_VERSION },
       xapi: {
         verb: 'completed',
         objectType: 'lesson_plan',
         objectId: submissionId,
-        result: { score: report.totalScore, rubric: LESSON_PLAN_RUBRIC_VERSION },
+        result: { score: report.totalScore, rubric: report.rubricVersion || LESSON_PLAN_RUBRIC_VERSION },
         context: { grade: row.grade, subject: row.subject },
       },
     })
@@ -306,13 +336,40 @@ export async function analyze(userId, submissionId) {
 
 /** POST /api/lesson-plan-submissions/:id/reflection */
 export async function saveReflection(userId, submissionId, text) {
-  await loadOwned(userId, submissionId)
-  await pool.execute(
-    `UPDATE lesson_plan_submissions
-        SET self_reflection = ?
-      WHERE id = ? AND user_id = ?`,
-    [text, submissionId, userId],
-  )
+  const row = await loadOwned(userId, submissionId)
+  const conn = await pool.getConnection()
+  try {
+    await conn.beginTransaction()
+    await conn.execute(
+      `UPDATE lesson_plan_submissions
+          SET self_reflection = ?
+        WHERE id = ? AND user_id = ?`,
+      [text, submissionId, userId],
+    )
+    // 已完成评价且反思 ≥ 10 字时写入 UTC 学习事件，供打卡资格精确判定
+    if (row.status === 'completed' && [...String(text || '')].length >= 10) {
+      await recordLearningEvent(conn, {
+        userId,
+        kind: 'plan_review_submit',
+        refType: 'plan_submission',
+        refId: Number(submissionId),
+        detail: { reflection: true, charCount: [...String(text)].length },
+        xapi: {
+          verb: 'responded',
+          objectType: 'lesson_plan_reflection',
+          objectId: submissionId,
+          result: { charCount: [...String(text)].length },
+          context: { grade: row.grade, subject: row.subject },
+        },
+      })
+    }
+    await conn.commit()
+  } catch (error) {
+    await conn.rollback()
+    throw error
+  } finally {
+    conn.release()
+  }
   return getSubmission(userId, submissionId)
 }
 
@@ -338,10 +395,11 @@ export async function getSubmission(userId, submissionId) {
   if (row.status === 'pending' || row.status === 'failed') {
     submission.draftText = row.text_content ?? ''
   }
+  const report = toReport(row)
   return {
     submission,
-    report: toReport(row),
-    simulated: true,
+    report,
+    simulated: report ? report.simulated : true,
   }
 }
 
@@ -354,7 +412,7 @@ export async function getReport(userId, submissionId) {
   return {
     submission: detail.submission,
     report: detail.report,
-    simulated: true,
+    simulated: detail.report.simulated,
   }
 }
 

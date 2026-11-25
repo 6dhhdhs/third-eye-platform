@@ -65,6 +65,7 @@
 
   var DRAFT_ID_KEY = "te.lesson-review.draftId";
   var draftId = null;
+  var prevSubmissionId = null;
   var busy = false;
 
   function countText(value) {
@@ -188,7 +189,7 @@
 
   /* ---------- 基本信息与草稿 ---------- */
   function basicPayload(textContent) {
-    return {
+    var payload = {
       grade: grade.value,
       subject: subject.value.trim(),
       planTitle: planTitle.value.trim(),
@@ -196,6 +197,8 @@
       concern: concern.value.trim(),
       textContent: textContent || "",
     };
+    if (prevSubmissionId) payload.prevSubmissionId = prevSubmissionId;
+    return payload;
   }
 
   function rememberDraftId(id) {
@@ -277,13 +280,41 @@
   });
 
   function restoreDraft() {
-    var raw = null;
-    try {
-      raw = window.localStorage.getItem(DRAFT_ID_KEY);
-    } catch (err) {
+    var reviseId = Number(window.TE.param("revise"));
+    if (reviseId) {
+      window.TE_API.get("/api/lesson-plan-submissions/" + reviseId)
+        .then(function (data) {
+          var prev = data.submission;
+          if (!prev) return;
+          prevSubmissionId = prev.id;
+          rememberDraftId(null);
+          grade.value = prev.grade || grade.value;
+          subject.value = prev.subject || subject.value;
+          planTitle.value = prev.planTitle || planTitle.value;
+          lessonTitle.value = prev.lessonTitle || lessonTitle.value;
+          concern.value = prev.concern || "";
+          window.TE.toast(
+            "正在基于 v" + (prev.version || 1) + " 修订",
+            "本次提交将自动生成 v" + ((prev.version || 1) + 1) + " 新版本，旧报告保持只读。",
+            "info",
+          );
+        })
+        .catch(function () {
+          prevSubmissionId = null;
+        });
       return;
     }
-    var id = Number(raw);
+
+    var fromUrl = Number(window.TE.param("id"));
+    var raw = null;
+    if (!fromUrl) {
+      try {
+        raw = window.localStorage.getItem(DRAFT_ID_KEY);
+      } catch (err) {
+        return;
+      }
+    }
+    var id = fromUrl || Number(raw);
     if (!id) return;
 
     window.TE_API.get("/api/lesson-plan-submissions/" + id)

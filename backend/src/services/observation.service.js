@@ -1,7 +1,9 @@
 import { pool } from '../db.js'
 import { AppError, ErrorCodes } from '../utils/AppError.js'
 import { recordLearningEvent, recordStatement } from '../utils/events.js'
-import { buildObservationReport } from '../rules/observation-rule.js'
+import { evaluateObserverConsistency } from '../rules/kappa.js'
+import { evaluateObservation } from './ai-evaluator.service.js'
+import { generateObservationRecommendation } from './recommendation.service.js'
 
 function toAnnotation(row) {
   return {
@@ -337,7 +339,7 @@ export async function submitReview(userId, taskId, input) {
       'SELECT * FROM observation_annotations WHERE user_id = ? AND task_id = ? ORDER BY video_second',
       [userId, taskId],
     )
-    const report = buildObservationReport({
+    const report = await evaluateObservation({
       ...input,
       annotations: annotationRows,
     })
@@ -346,7 +348,7 @@ export async function submitReview(userId, taskId, input) {
       `INSERT INTO observation_reports
          (review_id, noticing_score, reasoning_score, expressing_score,
           strengths, improvements, evidence, generated_from, rubric_version, generated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'rule', ?, UTC_TIMESTAMP())
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())
        ON DUPLICATE KEY UPDATE
          noticing_score = VALUES(noticing_score),
          reasoning_score = VALUES(reasoning_score),
@@ -354,7 +356,7 @@ export async function submitReview(userId, taskId, input) {
          strengths = VALUES(strengths),
          improvements = VALUES(improvements),
          evidence = VALUES(evidence),
-         generated_from = 'rule',
+         generated_from = VALUES(generated_from),
          rubric_version = VALUES(rubric_version),
          generated_at = UTC_TIMESTAMP()`,
       [
@@ -365,9 +367,16 @@ export async function submitReview(userId, taskId, input) {
         JSON.stringify(report.strengths),
         JSON.stringify(report.improvements),
         JSON.stringify(report.evidence),
+        report.generatedFrom || 'rule',
         report.rubricVersion,
       ],
     )
+
+    await generateObservationRecommendation(conn, {
+      userId,
+      reviewId,
+      report,
+    })
 
     await recordLearningEvent(conn, {
       userId,
@@ -409,6 +418,38 @@ export async function submitReview(userId, taskId, input) {
   }
 }
 
+/** GET /api/observation-tasks/:id/consistency —— 多观察者一致性（Cohen's Kappa） */
+export async function getConsistency(userId, taskId) {
+  await loadTask(pool, taskId)
+  const [allRows] = await pool.execute(
+    `SELECT user_id, video_second, event_type
+       FROM observation_annotations
+      WHERE task_id = ?
+      ORDER BY user_id ASC, video_second ASC`,
+    [taskId],
+  )
+  const userAnnotations = []
+  const byPeer = new Map()
+  for (const row of allRows) {
+    const uid = Number(row.user_id)
+    if (uid === Number(userId)) {
+      userAnnotations.push(row)
+    } else {
+      if (!byPeer.has(uid)) byPeer.set(uid, [])
+      byPeer.get(uid).push(row)
+    }
+  }
+  const peerGroups = [...byPeer.entries()].map(([peerUserId, annotations]) => ({
+    peerUserId,
+    annotations,
+  }))
+  return evaluateObserverConsistency({
+    userAnnotations,
+    peerGroups,
+    windowSeconds: 15,
+  })
+}
+
 /** GET /api/observation-tasks/:id/report */
 export async function getReport(userId, taskId) {
   await loadTask(pool, taskId)
@@ -427,11 +468,13 @@ export async function getReport(userId, taskId) {
     'SELECT * FROM observation_annotations WHERE user_id = ? AND task_id = ? ORDER BY video_second',
     [userId, taskId],
   )
+  const consistency = await getConsistency(userId, taskId)
   return {
     taskId: Number(taskId),
     report: toReport(rows[0]),
     annotationIds: parseIds(rows[0].annotation_ids),
     annotations: annotationRows.map(toAnnotation),
-    simulated: true,
+    consistency,
+    simulated: (rows[0].generated_from ?? 'rule') === 'rule',
   }
 }

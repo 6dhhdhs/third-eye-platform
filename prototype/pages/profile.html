@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -6,58 +6,43 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <title>个人中心 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
   </head>
   <body data-root=".." data-page="profile" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-6">
+      <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-6">
         <div class="flex flex-col justify-between gap-4 pb-1 md:flex-row md:items-end">
           <div>
-            <span class="eyebrow">MY ARCHIVE / 成长档案</span>
-            <h1 class="mt-1 font-headline-lg text-headline-lg font-semibold tracking-tight text-primary">个人中心与档案</h1>
-            <p class="mt-1 font-label-sm leading-relaxed text-on-surface-variant">学习打卡、课堂观察与教案评价分开记录，遵循科研伦理规范，不合并成单一能力分。</p>
+            <h1 class="text-[26px] font-bold tracking-tight text-primary">个人档案</h1>
+            <p class="mt-1 font-body-sm text-on-surface-variant">查看学习打卡、观察能力、教案记录与账号资料。</p>
           </div>
           <div class="flex shrink-0 items-center gap-2.5">
-            <a id="editProfile" href="profile-edit.html" class="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label-sm text-label-sm text-primary shadow-card transition-all hover:shadow-floating">
+            <a id="editProfile" href="profile-edit.html" class="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label-sm text-primary shadow-card transition-colors hover:bg-surface-container-low">
               <span class="material-symbols-outlined text-[16px] text-outline">edit</span>编辑资料
             </a>
-            <button type="button" data-logout class="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label-sm text-label-sm text-on-surface-variant shadow-card transition-all hover:text-error hover:shadow-floating">
-              <span class="material-symbols-outlined text-[16px]">logout</span>退出登录
+            <button type="button" data-logout class="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label-sm text-on-surface-variant shadow-card transition-colors hover:text-error">
+              <span class="material-symbols-outlined text-[16px]">logout</span>退出
             </button>
-            <a href="home.html" class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 font-label-sm text-label-sm text-on-primary shadow-card transition-all hover:bg-primary/90">
-              <span class="material-symbols-outlined text-[16px]">dashboard</span>回到工作台
-            </a>
           </div>
         </div>
 
-        <section class="relative flex w-full flex-col justify-between gap-6 overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card lg:flex-row lg:items-center">
-          <div class="pointer-events-none absolute right-0 top-0 h-full w-80 bg-gradient-to-l from-surface-container-low to-transparent"></div>
-          <div class="z-10 flex items-center gap-5">
-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-[#17212D] to-accent font-headline-md text-headline-md font-semibold text-on-primary shadow-floating ring-4 ring-surface-container-low" data-user-initial aria-hidden="true">?</div>
+        <section class="flex w-full flex-col justify-between gap-5 rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card lg:flex-row lg:items-center">
+          <div class="flex items-center gap-5">
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-[#17212D] to-accent font-headline-md text-headline-md font-semibold text-on-primary shadow-card" data-user-initial aria-hidden="true">?</div>
             <div>
               <div class="flex flex-wrap items-center gap-2.5">
-                <span class="font-headline-md text-headline-md font-semibold text-primary" data-user-name>同学</span>
-                <span class="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 font-label-sm text-label-sm font-semibold text-primary" data-user-role>师范生</span>
-                <span class="flex items-center gap-1 rounded-full border border-tertiary/20 bg-tertiary-fixed/50 px-2 py-0.5 font-label-sm text-label-sm text-tertiary"><span class="h-1.5 w-1.5 rounded-full bg-tertiary"></span>档案就绪</span>
+                <span class="text-[20px] font-bold text-primary" data-user-name>同学</span>
+                <span class="rounded-full bg-primary/10 px-2.5 py-0.5 font-label-sm font-medium text-primary" data-user-role>师范生</span>
               </div>
-              <div class="mt-1 flex flex-wrap items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
-                <span data-user-email>—</span><span class="text-outline-variant">|</span><span>所属教研：中学语文教育方向</span>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5 font-label-sm text-on-surface-variant">
+                <span data-user-email>—</span><span class="text-outline-variant">·</span><span id="profileMetaInfo">完善资料后展示性别与年龄</span>
               </div>
-              <div class="mt-2.5 flex flex-wrap items-center gap-2.5">
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent/5 px-2.5 py-0.5 font-label-sm text-label-sm font-medium text-accent"><span class="material-symbols-outlined text-[15px]">calendar_month</span>连续打卡 <b id="profileStreak" class="font-semibold">—</b> 天</span>
-                <span class="rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-label-sm text-label-sm text-on-surface-variant">本月打卡 <b id="monthTotal" class="font-semibold text-primary">—</b> 天</span>
-              </div>
+              <p id="profileBio" class="mt-1.5 max-w-2xl font-body-sm leading-relaxed text-on-surface-variant" hidden></p>
             </div>
           </div>
-          <div class="z-10 flex shrink-0 flex-col items-stretch gap-3 rounded-xl border border-outline-variant bg-surface-container-low/80 p-3 sm:flex-row sm:items-center">
-            <div class="flex items-center gap-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 shadow-card">
-              <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-accent ring-2 ring-accent/20"></span>
-              <div class="flex flex-col"><span class="font-label-sm font-semibold text-primary">课堂观察 · 三维诊断</span><span class="font-label-sm text-outline">注意 / 推理 / 表述</span></div>
-            </div>
-            <div class="flex items-center gap-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 shadow-card">
-              <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-primary ring-2 ring-primary/15"></span>
-              <div class="flex flex-col"><span class="font-label-sm font-semibold text-primary">教案评价 · 六维解析</span><span class="font-label-sm text-outline">独立测度 · 不合并折算</span></div>
-            </div>
+          <div class="flex shrink-0 items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 rounded-xl bg-accent/10 px-3 py-1.5 font-label-sm font-medium text-accent"><span class="material-symbols-outlined text-[16px]">calendar_month</span>连续打卡 <b id="profileStreak">0</b> 天</span>
+            <span class="rounded-xl bg-surface-container-low px-3 py-1.5 font-label-sm text-on-surface-variant">本月 <b id="monthTotal" class="text-primary">0</b> 天</span>
           </div>
         </section>
 
@@ -88,8 +73,7 @@
           <section id="calendar" class="flex flex-col rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card lg:col-span-5" aria-labelledby="calendar-title">
             <div class="flex items-center justify-between border-b border-surface-container pb-3">
               <div>
-                <span class="eyebrow">STUDY LOG / 每日打卡</span>
-                <h2 id="calendar-title" class="mt-0.5 font-headline-sm text-headline-sm font-semibold text-primary">每日学习日历</h2>
+                <h2 id="calendar-title" class="text-[16px] font-bold text-primary">每日学习日历</h2>
               </div>
               <div class="flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-low px-2 py-1">
                 <button id="prevMonth" type="button" class="flex h-6 w-6 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container-lowest hover:text-primary" aria-label="上个月"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>
@@ -110,6 +94,16 @@
                 <div><div class="mb-1 flex items-center justify-between font-label-sm"><span class="text-on-surface-variant">课堂注意</span><b id="dimNoticingValue" class="text-primary">—</b></div><div class="meter h-2 w-full overflow-hidden rounded-full bg-surface-container"><span id="dimNoticingBar" class="block h-full rounded-full bg-primary transition-all" style="width:0%"></span></div></div>
                 <div><div class="mb-1 flex items-center justify-between font-label-sm"><span class="text-on-surface-variant">教学推理</span><b id="dimReasoningValue" class="text-primary">—</b></div><div class="meter h-2 w-full overflow-hidden rounded-full bg-surface-container"><span id="dimReasoningBar" class="block h-full rounded-full bg-surface-tint transition-all" style="width:0%"></span></div></div>
                 <div><div class="mb-1 flex items-center justify-between font-label-sm"><span class="text-on-surface-variant">专业表述</span><b id="dimExpressingValue" class="text-primary">—</b></div><div class="meter h-2 w-full overflow-hidden rounded-full bg-surface-container"><span id="dimExpressingBar" class="block h-full rounded-full bg-accent transition-all" style="width:0%"></span></div></div>
+              </div>
+            </section>
+
+            <section class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card" aria-labelledby="xapi-title">
+              <div class="mb-3 flex items-center justify-between border-b border-surface-container pb-3">
+                <h2 id="xapi-title" class="flex items-center gap-2 font-headline-sm text-headline-sm font-semibold text-primary"><span class="material-symbols-outlined text-[20px] text-primary">hub</span>xAPI 行为轨迹（轻量 LRS）</h2>
+                <span id="xapiTotalTag" class="rounded-full bg-primary/10 px-2.5 py-1 font-label-sm text-label-sm font-medium text-primary">0 条语句</span>
+              </div>
+              <div id="xapiVerbsList" class="flex flex-wrap gap-2">
+                <span class="font-label-sm text-on-surface-variant">完成课程观看、打点标注、评课或打卡后自动沉淀 xAPI 行为语句。</span>
               </div>
             </section>
 
@@ -141,7 +135,7 @@
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left">
-              <thead><tr class="border-b border-surface-container font-label-sm text-label-sm uppercase tracking-wider text-outline"><th class="px-6 py-3 font-medium">时间</th><th class="px-6 py-3 font-medium">类型</th><th class="px-6 py-3 font-medium">记录</th><th class="px-6 py-3 font-medium">结果</th><th class="px-6 py-3 text-right font-medium">操作</th></tr></thead>
+              <thead><tr class="border-b border-surface-container font-label-sm text-label-sm uppercase tracking-wider text-outline"><th class="px-6 py-3 font-medium">类型</th><th class="px-6 py-3 font-medium">记录</th><th class="px-6 py-3 font-medium">时间</th><th class="px-6 py-3 font-medium">结果</th><th class="px-6 py-3 text-right font-medium">操作</th></tr></thead>
               <tbody id="recentBody" class="divide-y divide-surface-container/70"></tbody>
             </table>
           </div>
@@ -150,7 +144,7 @@
     </main>
 
     <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261120g"></script>
+    <script src="../assets/js/layout.js?v=20261125b"></script>
     <script src="../assets/js/auth.js?v=20261120"></script>
     <script src="../assets/js/api.js?v=20261120"></script>
     <script src="../assets/js/checkin.js?v=20261120"></script>

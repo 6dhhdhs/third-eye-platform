@@ -22,15 +22,20 @@
   var HAS_SIDEBAR = IS_WORKSPACE && !body.classList.contains("no-sidebar");
 
   var NAV_ITEMS = [
-    { key: "home", label: "首页工作台", file: "pages/home.html" },
+    { key: "home", label: "首页", file: "pages/home.html" },
     { key: "courses", label: "课程学习", file: "pages/courses.html" },
-    { key: "observe", label: "课堂观察与评课", file: "pages/observe.html" },
+    { key: "observe", label: "课堂观察", file: "pages/observe.html" },
     {
       key: "lesson-review",
       label: "AI 评教案",
       file: "pages/lesson-review.html",
     },
-    { key: "profile", label: "个人中心与档案", file: "pages/profile.html" },
+    {
+      key: "speaking",
+      label: "AI 说课",
+      file: "pages/speaking.html",
+    },
+    { key: "profile", label: "个人档案", file: "pages/profile.html" },
   ];
 
   var NAV_ICONS = [
@@ -38,6 +43,7 @@
     "menu_book",
     "frame_inspect",
     "fact_check",
+    "record_voice_over",
     "person",
   ];
 
@@ -47,6 +53,8 @@
     "observe-report": "observe",
     "lesson-review-status": "lesson-review",
     "lesson-review-report": "lesson-review",
+    "speaking-report": "speaking",
+    "profile-edit": "profile",
   };
 
   var PAGE_GROUPS = [
@@ -109,9 +117,24 @@
           desc: "六维结果、原文依据与修改建议",
         },
         {
+          file: "pages/speaking.html",
+          label: "AI 说课实训",
+          desc: "说课提纲、视频元信息提交与历史作品",
+        },
+        {
+          file: "pages/speaking-report.html",
+          label: "说课评价报告",
+          desc: "五维形成性诊断与改进建议",
+        },
+        {
           file: "pages/profile.html",
           label: "个人中心",
           desc: "学习日历、记录与成长概览",
+        },
+        {
+          file: "pages/profile-edit.html",
+          label: "编辑资料",
+          desc: "头像、个人信息与密码管理",
         },
       ],
     },
@@ -182,6 +205,9 @@
       );
     }).join("");
 
+    var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || "");
+    var kbdHint = isMac ? "⌘K" : "Ctrl K";
+
     var header = document.createElement("header");
     header.className =
       "fixed inset-x-0 top-0 z-50 border-b border-outline-variant/40 bg-surface-container-lowest/90 backdrop-blur-md";
@@ -198,25 +224,26 @@
       '<path d="M53 62H48V54H56V59A3 3 0 0 1 53 62Z" fill="#1F3D4F"/>' +
       "</svg>" +
       '<span class="flex min-w-0 flex-col font-sans">' +
-      '<span class="truncate text-[18px] font-bold leading-tight tracking-tight text-black">第三只眼</span>' +
-      '<span class="truncate text-[14px] font-normal text-[#555555]">师范生智能学习与教学能力训练平台</span>' +
+      '<span class="truncate text-[17px] font-bold leading-tight tracking-tight text-primary">第三只眼</span>' +
+      '<span class="truncate text-[12px] font-normal text-on-surface-variant">师范生课堂观察与教学训练</span>' +
       "</span>" +
       "</a>" +
       "</div>" +
       '<div class="flex shrink-0 items-center gap-space-sm md:gap-space-md">' +
       '<div class="relative hidden items-center md:flex">' +
       '<span class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-on-surface-variant">search</span>' +
-      '<input id="te-search" type="search" aria-label="搜索实训课例、技能指标或教案报告" class="w-56 rounded-full bg-surface-container-low py-2 pl-9 pr-9 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/10 lg:w-64" placeholder="搜索课例、指标或教案报告" />' +
-      '<kbd class="absolute right-3 rounded bg-surface-container-high px-1.5 py-0.5 font-label-sm text-[10px] text-on-surface-variant">⌘K</kbd>' +
+      '<input id="te-search" type="search" aria-label="搜索课程" class="w-52 rounded-full bg-surface-container-low py-2 pl-9 pr-14 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/10 lg:w-60" placeholder="搜索课程…" />' +
+      '<kbd class="pointer-events-none absolute right-3 rounded bg-surface-container-high px-1.5 py-0.5 font-label-sm text-[10px] text-on-surface-variant">' +
+      kbdHint +
+      "</kbd>" +
       "</div>" +
       '<button id="te-notify" type="button" aria-label="通知提醒" class="relative rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">' +
       '<span class="material-symbols-outlined text-[22px]">notifications</span>' +
-      '<span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-error ring-2 ring-surface-container-lowest"></span>' +
       "</button>" +
       '<button id="te-menu-btn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="te-mobile-nav" class="rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high xl:hidden">' +
       '<span class="material-symbols-outlined text-[24px]">menu</span>' +
       "</button>" +
-      '<div id="te-head-continue" class="hidden min-w-0 items-center xl:flex"></div>' +
+      '<div id="te-head-continue" class="hidden min-w-0 items-center"></div>' +
       "</div>" +
       "</div>" +
       '<nav id="te-mobile-nav" class="hidden border-t border-outline-variant/40 bg-surface-container-lowest px-margin-mobile py-space-sm xl:hidden" aria-label="移动端导航">' +
@@ -281,6 +308,14 @@
       }
     });
 
+    document.addEventListener("keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        search.focus();
+        search.select();
+      }
+    });
+
     header.querySelector("#te-notify").addEventListener("click", function () {
       window.TE.toast(
         "暂无新通知",
@@ -316,9 +351,7 @@
         );
       }).join("") +
       '</nav><div class="sidebar-bottom">' +
-      '<a class="sidebar-help" href="' +
-      url("index.html") +
-      '#guide"><span class="material-symbols-outlined">help_outline</span><span class="sidebar-label">使用与反馈指引</span></a>' +
+      '<button type="button" id="te-open-map" class="sidebar-help" style="width:100%;text-align:left;background:transparent;border:0;cursor:pointer"><span class="material-symbols-outlined">map</span><span class="sidebar-label">全部页面</span></button>' +
       '<div class="sidebar-user">' +
       '<a class="sidebar-user-main" href="' +
       url("pages/profile.html") +
@@ -355,45 +388,20 @@
       });
   }
 
-  /* ---------- 页脚 ---------- */
+  /* ---------- 极简页脚 ---------- */
   function buildFooter() {
     var footer = document.createElement("footer");
-    footer.className =
-      "w-full bg-surface-container-lowest py-space-xl shadow-[0_-1px_6px_rgba(37,59,74,0.03)]";
+    footer.className = "w-full border-t border-outline-variant/40 bg-surface py-6";
     footer.innerHTML =
-      '<div class="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-space-md px-margin-mobile font-body-sm text-body-sm text-on-surface-variant md:flex-row lg:px-margin">' +
-      '<div class="flex flex-wrap items-center justify-center gap-space-sm">' +
-      '<span class="material-symbols-outlined text-[20px] text-primary">psychology_alt</span>' +
-      '<span class="font-medium text-on-surface">第三只眼 · 教学行为多模态诊断实验平台</span>' +
-      '<span class="text-outline-variant">|</span>' +
-      "<span>国家级教师教育实验教学示范中心技术支持</span>" +
-      "</div>" +
-      '<div class="flex flex-wrap items-center justify-center gap-space-lg">' +
-      '<a class="transition-colors hover:text-on-surface" href="' +
-      url("index.html") +
-      '#guide">实训指南</a>' +
-      '<a class="transition-colors hover:text-on-surface" href="' +
-      url("index.html") +
-      '#glossary">多模态指标词典</a>' +
-      '<a class="transition-colors hover:text-on-surface" href="' +
-      url("index.html") +
-      '#privacy">学术研究与隐私说明</a>' +
+      '<div class="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-3 px-margin-mobile font-label-sm text-label-sm text-outline lg:px-margin">' +
+      "<span>第三只眼 · 师范生课堂观察与教学训练平台</span>" +
       "<span>© 2026 第三只眼</span>" +
-      "</div>" +
       "</div>";
     body.appendChild(footer);
   }
 
-  /* ---------- 原型地图（仅原型阶段使用） ---------- */
+  /* ---------- 全部页面抽屉（收进侧栏底部，不再悬浮遮挡主内容） ---------- */
   function buildPrototypeMap() {
-    var trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className =
-      "fixed bottom-6 right-6 z-[60] inline-flex items-center gap-2 rounded-full bg-primary px-4 py-3 font-label-md text-label-md text-on-primary shadow-floating transition-transform hover:scale-[1.03] active:scale-[0.98]";
-    trigger.setAttribute("aria-haspopup", "dialog");
-    trigger.innerHTML =
-      '<span class="material-symbols-outlined text-[20px]">map</span><span class="hidden sm:inline">原型地图</span>';
-
     var overlay = document.createElement("div");
     overlay.className = "fixed inset-0 z-[95] hidden";
     overlay.innerHTML =
@@ -401,10 +409,10 @@
       '<aside role="dialog" aria-modal="true" aria-labelledby="te-map-title" class="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-outline-variant/60 bg-surface-container-lowest shadow-floating">' +
       '<div class="flex items-center justify-between border-b border-outline-variant/50 px-6 py-4">' +
       "<div>" +
-      '<h2 id="te-map-title" class="font-headline-sm text-headline-sm font-bold text-on-surface">原型地图</h2>' +
-      '<p class="mt-0.5 font-label-sm text-label-sm text-on-surface-variant">全部界面均可直达 · 对应 PRD 第 7 章路由</p>' +
+      '<h2 id="te-map-title" class="font-headline-sm text-headline-sm font-bold text-on-surface">全部页面</h2>' +
+      '<p class="mt-0.5 font-label-sm text-label-sm text-on-surface-variant">快速直达平台各功能页</p>' +
       "</div>" +
-      '<button type="button" data-close aria-label="关闭原型地图" class="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-high">' +
+      '<button type="button" data-close aria-label="关闭页面导航" class="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-high">' +
       '<span class="material-symbols-outlined">close</span>' +
       "</button>" +
       "</div>" +
@@ -412,7 +420,9 @@
       "</aside>";
 
     var list = overlay.querySelector("[data-list]");
-    PAGE_GROUPS.forEach(function (group) {
+    PAGE_GROUPS.filter(function (g) {
+      return g.title !== "设计归档";
+    }).forEach(function (group) {
       var section = document.createElement("section");
       section.className = "mb-6";
       var items = group.items
@@ -436,7 +446,7 @@
         })
         .join("");
       section.innerHTML =
-        '<h3 class="mb-1 px-3 font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">' +
+        '<h3 class="mb-1 px-3 font-label-sm text-label-sm tracking-wider text-on-surface-variant">' +
         group.title +
         "</h3>" +
         '<div class="flex flex-col">' +
@@ -451,10 +461,10 @@
     }
     function close() {
       overlay.classList.add("hidden");
-      trigger.focus();
     }
 
-    trigger.addEventListener("click", open);
+    var trigger = document.getElementById("te-open-map");
+    if (trigger) trigger.addEventListener("click", open);
     overlay.querySelectorAll("[data-close]").forEach(function (el) {
       el.addEventListener("click", close);
     });
@@ -462,7 +472,6 @@
       if (e.key === "Escape" && !overlay.classList.contains("hidden")) close();
     });
 
-    body.appendChild(trigger);
     body.appendChild(overlay);
   }
 
@@ -498,94 +507,117 @@
       .replace(/"/g, "&quot;");
   }
 
+  function renderContinueReminder(home) {
+    var active = home && home.continueLearning;
+    if (!active) return;
+    var host = document.getElementById("te-head-continue");
+    if (!host) return;
+
+    var key = active.courseId + ":" + active.lessonId;
+    try {
+      if (window.sessionStorage.getItem("te.cbar.dismissed") === key) {
+        return;
+      }
+    } catch (error) {
+      /* 隐私模式下忽略 */
+    }
+
+    var percent = active.durationSeconds
+      ? Math.min(
+          100,
+          Math.round(
+            (active.lastPositionSeconds / active.durationSeconds) * 100,
+          ),
+        )
+      : 0;
+    var remain = Math.max(
+      1,
+      Math.round(
+        (Number(active.durationSeconds) - Number(active.lastPositionSeconds)) /
+          60,
+      ),
+    );
+    var href =
+      url("pages/course-learn.html") +
+      "?course=" +
+      active.courseId +
+      "&lesson=" +
+      active.lessonId;
+
+    // 保留 hidden，仅在 xl (>=1280px) 宽屏显示续播条，防止中窄屏挤压顶栏 Logo
+    host.classList.add("xl:flex");
+    host.innerHTML =
+      '<div class="te-hc">' +
+      '<a class="te-hc-main" href="' +
+      href +
+      '">' +
+      '<span class="te-hc-play"><span class="material-symbols-outlined notranslate" translate="no">play_arrow</span></span>' +
+      '<span class="te-hc-text"><b>' +
+      escapeHtml(active.courseTitle) +
+      " <em>" +
+      percent +
+      "%</em></b><small>" +
+      escapeHtml(active.title) +
+      " · 余 " +
+      remain +
+      ' 分</small></span>' +
+      '<span class="te-hc-cta">续播 →</span>' +
+      "</a>" +
+      '<button type="button" class="te-hc-close" data-close aria-label="关闭继续观看"><span class="material-symbols-outlined notranslate" translate="no">close</span></button>' +
+      "</div>";
+
+    host
+      .querySelector("[data-close]")
+      .addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+          window.sessionStorage.setItem("te.cbar.dismissed", key);
+        } catch (error) {
+          /* 忽略 */
+        }
+        host.innerHTML = "";
+        host.classList.remove("xl:flex");
+      });
+  }
+
   function scheduleContinueReminder() {
+    // 公开页、无顶栏页、或首页本身（首页会复用自己的 /api/home 响应）不额外发起请求
+    if (
+      body.getAttribute("data-layout") === "bare" ||
+      PAGE === "index" ||
+      PAGE === "login" ||
+      PAGE === "404" ||
+      PAGE === "home"
+    ) {
+      return;
+    }
     var tries = 0;
     (function wait() {
-      if (window.TE_API) {
-        buildContinueReminder();
+      if (window.TE_API && window.TE_AUTH) {
+        if (!window.TE_AUTH.getToken()) return;
+        window.TE_API.get("/api/home")
+          .then(renderContinueReminder)
+          .catch(function () {
+            /* 提醒是增强信息，失败不影响页面 */
+          });
         return;
       }
       if (tries++ < 40) window.setTimeout(wait, 50);
     })();
   }
 
-  function buildContinueReminder() {
-    window.TE_API.get("/api/home")
-      .then(function (home) {
-        var active = home && home.continueLearning;
-        if (!active) return;
-        var host = document.getElementById("te-head-continue");
-        if (!host) return;
+  window.TE_LAYOUT = {
+    renderContinueReminder: renderContinueReminder,
+  };
 
-        var key = active.courseId + ":" + active.lessonId;
-        try {
-          if (window.sessionStorage.getItem("te.cbar.dismissed") === key) {
-            return;
-          }
-        } catch (error) {
-          /* 隐私模式下忽略 */
-        }
-
-        var percent = active.durationSeconds
-          ? Math.min(
-              100,
-              Math.round(
-                (active.lastPositionSeconds / active.durationSeconds) * 100,
-              ),
-            )
-          : 0;
-        var remain = Math.max(
-          1,
-          Math.round(
-            (Number(active.durationSeconds) - Number(active.lastPositionSeconds)) /
-              60,
-          ),
-        );
-        var href =
-          url("pages/course-learn.html") +
-          "?course=" +
-          active.courseId +
-          "&lesson=" +
-          active.lessonId;
-
-        host.classList.remove("hidden");
-        host.innerHTML =
-          '<div class="te-hc">' +
-          '<a class="te-hc-main" href="' +
-          href +
-          '">' +
-          '<span class="te-hc-play"><span class="material-symbols-outlined">play_arrow</span></span>' +
-          '<span class="te-hc-text"><b>' +
-          escapeHtml(active.courseTitle) +
-          " <em>" +
-          percent +
-          "%</em></b><small>" +
-          escapeHtml(active.title) +
-          " · 余 " +
-          remain +
-          ' 分</small></span>' +
-          '<span class="te-hc-cta">续播 →</span>' +
-          "</a>" +
-          '<button type="button" class="te-hc-close" data-close aria-label="关闭继续观看"><span class="material-symbols-outlined">close</span></button>' +
-          "</div>";
-
-        host
-          .querySelector("[data-close]")
-          .addEventListener("click", function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-            try {
-              window.sessionStorage.setItem("te.cbar.dismissed", key);
-            } catch (error) {
-              /* 忽略 */
-            }
-            host.innerHTML = "";
-            host.classList.add("hidden");
-          });
-      })
-      .catch(function () {
-        /* 提醒是增强信息，失败不影响页面 */
-      });
+  /* ---------- 防止浏览器自动翻译破坏 Material Symbols 图标连字 ---------- */
+  function protectIconLigatures(root) {
+    var nodes = (root || document).querySelectorAll(".material-symbols-outlined");
+    for (var i = 0; i < nodes.length; i += 1) {
+      nodes[i].setAttribute("translate", "no");
+      nodes[i].classList.add("notranslate");
+    }
   }
 
   function init() {
@@ -598,6 +630,18 @@
     }
     buildPrototypeMap();
     scheduleContinueReminder();
+    protectIconLigatures(document);
+
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i += 1) {
+          var added = mutations[i].addedNodes;
+          for (var j = 0; j < added.length; j += 1) {
+            if (added[j].nodeType === 1) protectIconLigatures(added[j]);
+          }
+        }
+      }).observe(body, { childList: true, subtree: true });
+    }
 
     // 跳转链接必须排在 DOM 最前，键盘用户第一次 Tab 就能拿到
     var skip = document.createElement("a");

@@ -108,13 +108,87 @@
     }
 
     var continueBtn = document.getElementById("continueBtn");
+    var continueBtnLabel = document.getElementById("continueBtnLabel");
     var current = home.continueLearning;
-    if (continueBtn && current) {
-      continueBtn.href =
-        "course-learn.html?course=" +
-        current.courseId +
-        "&lesson=" +
-        current.lessonId;
+    var firstObs = state.observations[0];
+
+    if (continueBtn) {
+      if (current) {
+        continueBtn.href =
+          "course-learn.html?course=" +
+          current.courseId +
+          "&lesson=" +
+          current.lessonId;
+        if (continueBtnLabel) continueBtnLabel.textContent = "继续学微课";
+      } else if (firstObs && firstObs.reviewStatus !== "submitted") {
+        continueBtn.href = "observe-workbench.html?id=" + firstObs.id;
+        if (continueBtnLabel) continueBtnLabel.textContent = "开始课堂观察";
+      } else {
+        continueBtn.href = "courses.html";
+        if (continueBtnLabel) continueBtnLabel.textContent = "开始第 1 步学习";
+      }
+    }
+
+    // 同步三步学习主线卡片的实时状态与链接
+    var step1Status = document.getElementById("step1Status");
+    var step1Desc = document.getElementById("step1Desc");
+    var step1Link = document.getElementById("step1Link");
+    if (current) {
+      var cp = percent(current.lastPositionSeconds, current.durationSeconds);
+      if (step1Status) step1Status.textContent = "进行中 " + cp + "%";
+      if (step1Desc) step1Desc.textContent = "正在学习《" + current.courseTitle + "》" + current.title + "。";
+      if (step1Link) {
+        step1Link.href = "course-learn.html?course=" + current.courseId + "&lesson=" + current.lessonId;
+        step1Link.textContent = "继续学习 →";
+      }
+    } else if (home.recommendedCourses && home.recommendedCourses[0]) {
+      var rec = home.recommendedCourses[0];
+      if (step1Status) step1Status.textContent = rec.recommendReason ? "为你推荐" : "待开始";
+      if (step1Desc) step1Desc.textContent = rec.recommendReason || ("推荐从《" + rec.title + "》开始。");
+      if (step1Link) {
+        step1Link.href = "course-learn.html?course=" + rec.id;
+        step1Link.textContent = "开始学习 →";
+      }
+    }
+
+    function bookTitle(name) {
+      var s = String(name || "").trim();
+      if (!s) return "";
+      return s.indexOf("《") === 0 ? s : "《" + s + "》";
+    }
+
+    var step2Status = document.getElementById("step2Status");
+    var step2Desc = document.getElementById("step2Desc");
+    var step2Link = document.getElementById("step2Link");
+    if (firstObs) {
+      var obsDone = firstObs.reviewStatus === "submitted";
+      if (step2Status) step2Status.textContent = obsDone ? "已出报告" : (firstObs.annotationCount || 0) + " 条标注";
+      if (step2Desc) {
+        step2Desc.textContent = obsDone
+          ? bookTitle(firstObs.title) + "已完成评课，可查看三维能力与一致性报告。"
+          : bookTitle(firstObs.title) + "已打点 " + (firstObs.annotationCount || 0) + " 条，继续打点并提交评课。";
+      }
+      if (step2Link) {
+        step2Link.href = obsDone ? "observe-report.html?id=" + firstObs.id : "observe-workbench.html?id=" + firstObs.id;
+        step2Link.textContent = obsDone ? "查看报告 →" : "进入工作台 →";
+      }
+    }
+
+    var step3Status = document.getElementById("step3Status");
+    var step3Desc = document.getElementById("step3Desc");
+    var step3Link = document.getElementById("step3Link");
+    if (state.plan) {
+      var pDone = state.plan.status === "completed";
+      if (step3Status) step3Status.textContent = pDone ? "最近 v" + state.plan.version : "草稿中";
+      if (step3Desc) {
+        step3Desc.textContent = pDone
+          ? bookTitle(state.plan.planTitle) + "已完成评价，可查看建议或提交新版本。"
+          : bookTitle(state.plan.planTitle) + "待继续编辑提交。";
+      }
+      if (step3Link) {
+        step3Link.href = pDone ? "lesson-review-report.html?id=" + state.plan.id : "lesson-review.html?id=" + state.plan.id;
+        step3Link.textContent = pDone ? "看教案报告" : "继续改教案";
+      }
     }
   }
 
@@ -158,11 +232,14 @@
     if (next) {
       items.push({
         title: next.title,
-        subtitle: next.summary || next.subject + " · " + next.category,
+        subtitle:
+          next.recommendReason ||
+          next.summary ||
+          next.subject + " · " + next.category,
         subject: next.subject,
-        tag: next.category || "推荐",
+        tag: next.recommendReason ? "个性化推荐" : next.category || "推荐",
         progress: 0,
-        meta: "尚未开始",
+        meta: next.recommendReason ? "基于最近诊断生成" : "尚未开始",
         href: "course-learn.html?course=" + next.id,
         action: "开始",
       });
@@ -397,33 +474,46 @@
       ["实证推理", report.reasoning, "bg-surface-tint"],
       ["专业表述", report.expressing, "bg-accent"],
     ];
-    var average = Math.round(
-      (Number(report.noticing) +
-        Number(report.reasoning) +
-        Number(report.expressing)) /
-        3,
-    );
-    if (score) score.textContent = average;
+    var validScores = [report.noticing, report.reasoning, report.expressing]
+      .filter(function (v) {
+        return typeof v === "number" && !Number.isNaN(v);
+      });
+    var average = validScores.length
+      ? Math.round(
+          validScores.reduce(function (a, b) {
+            return a + b;
+          }, 0) / validScores.length,
+        )
+      : null;
+    if (score) score.textContent = average == null ? "—" : String(average);
     if (ring)
       ring.setAttribute(
         "stroke-dashoffset",
-        String(Math.round(239 * (1 - average / 100))),
+        String(average == null ? 239 : Math.round(239 * (1 - average / 100))),
       );
 
     legend.innerHTML = rows
       .map(function (row) {
+        var isNum = typeof row[1] === "number" && !Number.isNaN(row[1]);
+        var display = isNum ? String(row[1]) + " 分" : "证据不足";
+        var width = isNum ? Math.max(0, Math.min(100, row[1])) : 0;
         return (
+          '<div class="flex flex-col gap-1">' +
           '<div class="flex items-center justify-between">' +
-          '<div class="flex items-center gap-2">' +
-          '<span class="h-2.5 w-2.5 shrink-0 rounded-full ' +
-          row[2] +
-          '"></span>' +
           '<span class="font-body-sm text-body-sm text-on-surface">' +
           row[0] +
+          "</span>" +
+          '<span class="tabular font-label-sm font-semibold ' +
+          (isNum ? "text-primary" : "text-outline") +
+          '">' +
+          display +
           "</span></div>" +
-          '<span class="font-label-sm text-label-sm font-semibold text-primary">' +
-          row[1] +
-          "</span></div>"
+          '<div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-container">' +
+          '<div class="h-full rounded-full ' +
+          row[2] +
+          '" style="width:' +
+          width +
+          '%"></div></div></div>'
         );
       })
       .join("");
@@ -573,6 +663,9 @@
         renderCalendar();
         renderAbility();
         renderAssistant();
+        if (window.TE_LAYOUT && window.TE_LAYOUT.renderContinueReminder) {
+          window.TE_LAYOUT.renderContinueReminder(state.home);
+        }
       })
       .catch(function (error) {
         window.TE_API.toastError(error, "首页数据加载失败");

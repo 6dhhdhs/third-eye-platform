@@ -1,3 +1,4 @@
+import path from 'node:path'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -14,6 +15,8 @@ import lessonPlanRouter from './routes/lesson-plan.routes.js'
 import lessonPlanSubmissionRouter from './routes/lesson-plan-submission.routes.js'
 import userRouter from './routes/user.routes.js'
 import profileRouter from './routes/profile.routes.js'
+import recommendationRouter from './routes/recommendation.routes.js'
+import speakingRouter from './routes/speaking.routes.js'
 import {
   errorHandler,
   notFoundHandler,
@@ -49,7 +52,7 @@ export function createApp() {
       maxAge: 86400,
     }),
   )
-  app.use(express.json({ limit: '32kb' }))
+  app.use(express.json({ limit: '256kb' }))
   app.use(requestLogger)
 
   app.get('/api/health', (req, res) => {
@@ -90,12 +93,14 @@ export function createApp() {
   app.use('/api/lesson-plan-submissions', lessonPlanSubmissionRouter)
   app.use('/api/users', userRouter)
   app.use('/api/profile', profileRouter)
+  app.use('/api/recommendations', recommendationRouter)
+  app.use('/api/speaking-submissions', speakingRouter)
 
-  // 头像等上传文件。去掉 helmet 默认的 same-origin 资源策略，
-  // 否则前端在别的端口/域名下取图会被浏览器拦掉。
+  // 仅公开头像目录（uploads/avatars），私密教案目录（uploads/plans）严禁静态暴露。
+  // 去掉 helmet 默认的 same-origin 资源策略，否则前端在别的端口/域名下取图会被浏览器拦掉。
   app.use(
-    '/uploads',
-    express.static(config.uploadsDir, {
+    '/uploads/avatars',
+    express.static(path.join(config.uploadsDir, 'avatars'), {
       index: false,
       maxAge: '7d',
       setHeaders(res) {

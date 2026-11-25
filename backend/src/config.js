@@ -89,4 +89,11 @@ export const config = {
     registerWindowMs: readInt('RATE_LIMIT_REGISTER_WINDOW_MS', 60 * 60 * 1000),
     registerMax: readInt('RATE_LIMIT_REGISTER_MAX', 5),
   },
+
+  ai: {
+    apiBase: (process.env.AI_API_BASE || '').trim(),
+    apiKey: (process.env.AI_API_KEY || '').trim(),
+    model: (process.env.AI_MODEL || '').trim(),
+    timeoutMs: readInt('AI_TIMEOUT_MS', 15000),
+  },
 }

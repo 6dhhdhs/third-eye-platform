@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -10,47 +10,25 @@
     />
     <title>AI 评教案 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
   </head>
   <body data-root=".." data-page="lesson-review" class="workspace">
     <main id="main-content" class="ws-main">
       <div class="page-head">
         <div>
-          <nav class="breadcrumb" aria-label="面包屑">
-            <a href="home.html">首页</a>
-            <span class="material-symbols-outlined">chevron_right</span>
-            <span>AI 评教案</span>
-          </nav>
-          <span class="eyebrow">F-07 / LESSON PLAN REVIEW</span>
           <h1>AI 评教案</h1>
           <p>
-            提交一份教学设计，按六个维度检查目标、活动与评价是否对齐，并给出可定位到原文的修改建议。
-            评价对象是<strong>教案文本</strong>，不评价真实课堂表现，也不等同教师能力结论。
+            第 3 步：填写课题并粘贴教案（或点下方一键填入示例），获取六维检查与修改建议。
           </p>
         </div>
-        <div class="head-aside">
-          <span class="tag tag-blue">量表：通用六维 · rule-v0</span>
-          <span class="sample">服务器数据</span>
-        </div>
       </div>
 
-      <div class="steps" aria-label="提交步骤">
-        <div class="step-chip active"><b>STEP 01</b>填写学段学科与课题</div>
-        <div class="step-chip"><b>STEP 02</b>粘贴文本或上传文档</div>
-        <div class="step-chip"><b>STEP 03</b>校验内容并确认提交</div>
-        <div class="step-chip"><b>STEP 04</b>查看分维度报告</div>
-      </div>
-
-      <div class="grid-main-side" style="margin-top: 18px">
+      <div class="grid-main-side" style="margin-top: 16px">
         <form id="lessonReviewForm" class="stack" novalidate>
           <section class="panel" aria-labelledby="basic-title">
             <div class="panel-head">
               <div>
-                <span class="eyebrow">01 / 基本信息</span>
-                <h2 id="basic-title">这份教案是什么课</h2>
-                <p class="muted">
-                  学段与学科决定评价视角与术语提示；未填写时报告会标注“依据不足”。
-                </p>
+                <h2 id="basic-title">1. 基本信息</h2>
               </div>
               <span class="tag tag-grey">仅本人可见</span>
             </div>
@@ -89,9 +67,6 @@
                   <option value="科学"></option>
                   <option value="道德与法治"></option>
                 </datalist>
-                <span class="hint"
-                  >可输入自定义学科，正式版由教研员维护选项。</span
-                >
               </div>
               <div class="field">
                 <label class="field-label" for="planTitle"
@@ -105,7 +80,6 @@
                   placeholder="如：《赤壁赋》教学设计"
                   required
                 />
-                <span class="hint">用于历史记录与版本列表展示。</span>
               </div>
             </div>
 
@@ -118,36 +92,29 @@
                 name="lessonTitle"
                 type="text"
                 value="《赤壁赋》第二课时 · 主客问答中的情与理"
-                placeholder="填写本节课名称，例如：第二课时 · 主客问答中的情与理"
+                placeholder="填写本节课名称"
                 required
               />
             </div>
 
             <div class="field" style="margin-top: 14px">
               <label class="field-label" for="concern"
-                >本次最希望检查的问题（选填）</label
+                >希望重点检查的问题（选填）</label
               >
               <textarea
                 id="concern"
                 name="concern"
                 rows="2"
-                placeholder="例如：教学目标是否可观察、可评价？小组活动是否真的服务于目标？"
+                placeholder="例如：教学目标是否可评价？小组活动是否服务于目标？"
               ></textarea>
-              <span class="hint"
-                >填写后，报告会优先围绕这个问题给出检查结果。</span
-              >
             </div>
           </section>
 
           <section class="panel" aria-labelledby="content-title">
             <div class="panel-head">
               <div>
-                <span class="eyebrow">02 / 教案内容</span>
-                <h2 id="content-title">把教案交给平台</h2>
-                <p class="muted">
-                  支持直接粘贴文本，或上传 TXT 文档；DOCX / PDF 请先转为文本。
-                  提交后由后端规则引擎按六维量表即时检查。
-                </p>
+                <h2 id="content-title">2. 教案正文</h2>
+                <p class="muted">粘贴教案文本或上传 TXT 文档。</p>
               </div>
               <div
                 class="panel-actions"
@@ -433,7 +400,7 @@
     </main>
 
     <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261120g"></script>
+    <script src="../assets/js/layout.js?v=20261125b"></script>
     <script src="../assets/js/auth.js?v=20261120"></script>
     <script src="../assets/js/api.js?v=20261120"></script>
     <script src="../assets/js/pages/lesson-review.js?v=20261110b"></script>

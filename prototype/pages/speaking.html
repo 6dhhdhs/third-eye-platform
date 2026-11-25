@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -10,14 +10,14 @@
     />
     <title>AI 说课实训 · 第三只眼</title>
     <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
   </head>
   <body
-    class="bg-surface font-body-md text-body-md text-on-surface antialiased"
+    class="workspace bg-surface font-body-md text-body-md text-on-surface antialiased"
     data-root=".."
     data-page="speaking"
   >
-    <main id="main-content" class="min-h-screen w-full bg-surface pt-16">
+    <main id="main-content" class="ws-main min-h-screen w-full bg-surface">
       <div
         class="mx-auto flex w-full max-w-[1240px] flex-col gap-space-lg px-margin-mobile py-space-xl md:px-margin"
       >
@@ -126,11 +126,37 @@
                 </div>
               </div>
 
+              <!-- 说课提纲 / 讲稿 -->
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label
+                    for="transcriptText"
+                    class="font-label-lg text-label-lg font-semibold text-on-surface"
+                    >说课提纲 / 讲稿文本 <span class="font-normal text-on-surface-variant">（用于五维内容分析）</span></label
+                  >
+                  <button
+                    type="button"
+                    id="fillSpeakingSample"
+                    class="rounded-lg border border-outline-variant bg-surface-container-low px-2.5 py-1 font-label-sm text-label-sm text-primary hover:bg-surface-container"
+                  >
+                    填入示例说课稿
+                  </button>
+                </div>
+                <textarea
+                  id="transcriptText"
+                  name="transcriptText"
+                  rows="5"
+                  maxlength="20000"
+                  class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 font-body-sm text-body-sm leading-relaxed text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
+                  placeholder="粘贴或简写你的说课结构（教材与学情分析、教学目标与重难点、教法学法与环节、评价作业与板书反思），后端将结合视频时长进行五维评价并落库。"
+                ></textarea>
+              </div>
+
               <!-- 上传区 -->
               <div class="flex flex-col gap-2">
                 <span
                   class="font-label-lg text-label-lg font-semibold text-on-surface"
-                  >说课视频 <span class="text-error">*</span></span
+                  >说课视频 <span class="font-normal text-on-surface-variant">（选填，本机提取时长元信息）</span></span
                 >
                 <label
                   id="dropZone"
@@ -313,82 +339,24 @@
             >
               我的说课作品
             </h2>
-            <span class="font-label-sm text-label-sm text-on-surface-variant"
-              >共 2 次提交</span
+            <span
+              id="speakingCount"
+              class="font-label-sm text-label-sm text-on-surface-variant"
+              >正在加载…</span
             >
           </div>
-          <div class="grid gap-space-md md:grid-cols-2">
-            <a
-              href="speaking-report.html"
-              class="group flex min-w-0 gap-space-md rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-space-md shadow-card transition-shadow hover:shadow-floating"
-            >
-              <img
-                src="../assets/img/poster-speaking.svg"
-                alt="说课视频封面"
-                class="h-24 w-36 shrink-0 rounded-xl object-cover"
-              />
-              <div class="flex min-w-0 flex-col gap-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="chip-success">诊断完成</span
-                  ><span class="chip">2026-10-08</span>
-                </div>
-                <h3
-                  class="truncate font-headline-sm text-headline-sm font-bold text-on-surface group-hover:text-primary"
-                >
-                  高中语文《赤壁赋》教学设计与说课实训
-                </h3>
-                <p
-                  class="tabular font-label-sm text-label-sm text-on-surface-variant"
-                >
-                  09:45 · 综合 86.5 分 · 良好进阶档
-                </p>
-                <p
-                  class="mt-auto font-label-md text-label-md font-semibold text-primary"
-                >
-                  查看诊断报告 →
-                </p>
-              </div>
-            </a>
-            <a
-              href="speaking-report.html"
-              class="group flex min-w-0 gap-space-md rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-space-md shadow-card transition-shadow hover:shadow-floating"
-            >
-              <img
-                src="../assets/img/poster-speaking.svg"
-                alt="说课视频封面"
-                class="h-24 w-36 shrink-0 rounded-xl object-cover"
-              />
-              <div class="flex min-w-0 flex-col gap-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="chip-success">诊断完成</span
-                  ><span class="chip">2026-09-26</span>
-                </div>
-                <h3
-                  class="truncate font-headline-sm text-headline-sm font-bold text-on-surface group-hover:text-primary"
-                >
-                  初中语文《岳阳楼记》说课与板书设计
-                </h3>
-                <p
-                  class="tabular font-label-sm text-label-sm text-on-surface-variant"
-                >
-                  08:30 · 综合 79.0 分 · 合格档
-                </p>
-                <p
-                  class="mt-auto font-label-md text-label-md font-semibold text-primary"
-                >
-                  查看诊断报告 →
-                </p>
-              </div>
-            </a>
+          <div id="speakingHistory" class="grid gap-space-md md:grid-cols-2">
+            <p class="font-body-sm text-body-sm text-on-surface-variant">正在加载你的说课记录…</p>
           </div>
         </section>
       </div>
     </main>
 
     <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261120g"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/pages/speaking.js"></script>
+    <script src="../assets/js/layout.js?v=20261125b"></script>
+    <script src="../assets/js/auth.js?v=20261120"></script>
+    <script src="../assets/js/api.js?v=20261120"></script>
+    <script src="../assets/js/pages/speaking.js?v=20261125"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

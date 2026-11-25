@@ -1,250 +1,200 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <title>首页学习工作台 · 第三只眼</title>
+    <title>首页 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
   </head>
   <body data-root=".." data-page="home" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-8">
-        <!-- 顶部：欢迎卡 + 指标 -->
-        <section class="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-12">
-          <div
-            class="relative overflow-hidden rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-card xl:col-span-8"
-          >
-            <div
-              class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-surface-container opacity-60 blur-3xl"
-            ></div>
-            <div
-              class="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center"
-            >
-              <div class="flex max-w-md flex-col">
-                <span class="eyebrow"
-                  >TEACHING OBSERVATION &amp; GROWTH</span
+      <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-8">
+        <!-- 第一层：今日焦点（一进门就知道今天干什么） -->
+        <section class="rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-7 shadow-card">
+          <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div class="max-w-xl">
+              <h1 class="text-[28px] font-bold leading-snug tracking-tight text-primary">
+                你好，<span id="welcomeName">同学</span>
+              </h1>
+              <p id="goalText" class="mt-2 font-body-md text-body-md text-on-surface-variant">
+                正在为你准备今天的学习步骤…
+              </p>
+              <div class="mt-5 flex flex-wrap items-center gap-3">
+                <a
+                  id="continueBtn"
+                  class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-label-lg text-label-lg font-medium text-on-primary shadow-card transition-colors hover:bg-primary/90"
+                  href="course-learn.html"
                 >
-                <h1
-                  class="mt-2 text-[32px] font-bold leading-tight tracking-tight text-[#2C3E50]"
+                  <span id="continueBtnLabel">继续学习</span>
+                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+                <button
+                  id="checkinBtn"
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5 font-label-lg text-label-lg text-primary transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  欢迎回来，<span id="welcomeName">同学</span>
-                </h1>
-                <p
-                  id="goalText"
-                  class="mt-2 font-body-md text-body-md leading-relaxed text-on-surface-variant"
-                >
-                  正在读取今天的学习目标…
-                </p>
-                <div class="flex flex-wrap items-center gap-3 pt-5">
-                  <a
-                    id="continueBtn"
-                    class="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label-lg text-label-lg text-on-primary shadow-card transition-colors hover:bg-primary/90"
-                    href="course-learn.html?course=1&amp;lesson=1"
-                  >
-                    继续学习
-                    <span class="material-symbols-outlined text-[18px]"
-                      >arrow_forward</span
-                    >
-                  </a>
-                  <button
-                    id="checkinBtn"
-                    type="button"
-                    class="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-5 py-2.5 font-label-lg text-label-lg text-primary transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    加载中…
-                  </button>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-start gap-6 sm:gap-8 lg:justify-end">
-                <div class="flex flex-col items-center gap-2">
-                  <div class="relative flex h-20 w-20 items-center justify-center">
-                    <svg class="h-full w-full -rotate-90" viewBox="0 0 72 72">
-                      <circle class="text-surface-container-high" cx="36" cy="36" fill="none" r="28" stroke="currentColor" stroke-width="5"></circle>
-                      <circle id="ringStreak" class="text-primary" cx="36" cy="36" fill="none" r="28" stroke="currentColor" stroke-dasharray="176" stroke-dashoffset="176" stroke-linecap="round" stroke-width="5"></circle>
-                    </svg>
-                    <div class="absolute flex flex-col items-center justify-center">
-                      <span id="gaugeStreakValue" class="font-headline-md text-headline-md font-semibold leading-none text-primary">0</span>
-                      <span class="mt-0.5 font-label-sm text-label-sm text-on-surface-variant">天</span>
-                    </div>
-                  </div>
-                  <span class="font-label-md text-label-md text-on-surface-variant">连续打卡</span>
-                </div>
-
-                <div class="flex flex-col items-center gap-2">
-                  <div class="relative flex h-20 w-20 items-center justify-center">
-                    <svg class="h-full w-full -rotate-90" viewBox="0 0 72 72">
-                      <circle class="text-surface-container-high" cx="36" cy="36" fill="none" r="28" stroke="currentColor" stroke-width="5"></circle>
-                      <circle id="ringAnnotations" class="text-surface-tint" cx="36" cy="36" fill="none" r="28" stroke="currentColor" stroke-dasharray="176" stroke-dashoffset="176" stroke-linecap="round" stroke-width="5"></circle>
-                    </svg>
-                    <div class="absolute flex flex-col items-center justify-center">
-                      <span id="gaugeAnnotationsValue" class="font-headline-md text-headline-md font-semibold leading-none text-primary">0</span>
-                      <span class="mt-0.5 font-label-sm text-label-sm text-on-surface-variant">条</span>
-                    </div>
-                  </div>
-                  <span class="font-label-md text-label-md text-on-surface-variant">观察标注</span>
-                </div>
-
-                <div class="flex flex-col items-center gap-2">
-                  <div class="relative flex h-20 w-20 items-center justify-center">
-                    <svg class="h-full w-full -rotate-90" viewBox="0 0 72 72">
-                      <circle class="text-surface-container-high" cx="36" cy="36" fill="none" r="28" stroke="currentColor" stroke-width="5"></circle>
-                      <circle id="ringReviews" class="text-accent" cx="36" cy="36" fill="none" r="28" stroke="currentColor" stroke-dasharray="176" stroke-dashoffset="176" stroke-linecap="round" stroke-width="5"></circle>
-                    </svg>
-                    <div class="absolute flex flex-col items-center justify-center">
-                      <span id="gaugeReviewsValue" class="font-headline-md text-headline-md font-semibold leading-none text-accent">0</span>
-                      <span class="mt-0.5 font-label-sm text-label-sm text-on-surface-variant">份</span>
-                    </div>
-                  </div>
-                  <span class="font-label-md text-label-md text-on-surface-variant">完成评课</span>
-                </div>
+                  今日打卡
+                </button>
               </div>
             </div>
-          </div>
 
-          <div class="grid grid-cols-2 gap-4 xl:col-span-4 xl:grid-cols-1">
-            <a
-              href="courses.html"
-              class="flex items-center justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-floating"
-            >
-              <div class="flex items-center gap-4">
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-container text-primary">
-                  <span class="material-symbols-outlined text-[24px]">fact_check</span>
-                </div>
-                <div class="flex flex-col">
-                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">已学课程</span>
-                  <div class="mt-0.5 flex items-baseline gap-1">
-                    <span id="metricCourses" class="font-headline-lg text-headline-lg font-semibold text-primary">0</span>
-                    <span class="font-label-md text-label-md text-on-surface-variant">门</span>
-                  </div>
-                </div>
+            <!-- 精简数据条：替代原来的多个重复圆环与卡片 -->
+            <div class="grid grid-cols-3 divide-x divide-outline-variant/60 rounded-xl bg-surface-container-low px-2 py-4 lg:min-w-[320px]">
+              <div class="flex flex-col items-center px-4">
+                <span id="gaugeStreakValue" class="tabular text-[22px] font-bold text-primary">0</span>
+                <span class="mt-1 font-label-sm text-on-surface-variant">连续打卡(天)</span>
               </div>
-              <span class="material-symbols-outlined text-[22px] text-outline-variant">chevron_right</span>
-            </a>
-
-            <a
-              href="lesson-review.html"
-              class="flex items-center justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-floating"
-            >
-              <div class="flex items-center gap-4">
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-tertiary-fixed/50 text-tertiary">
-                  <span class="material-symbols-outlined text-[24px]">description</span>
-                </div>
-                <div class="flex flex-col">
-                  <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">教案评价</span>
-                  <div class="mt-0.5 flex items-baseline gap-1">
-                    <span id="metricPlans" class="font-headline-lg text-headline-lg font-semibold text-primary">0</span>
-                    <span class="font-label-md text-label-md text-on-surface-variant">份</span>
-                  </div>
-                </div>
+              <div class="flex flex-col items-center px-4">
+                <span id="gaugeAnnotationsValue" class="tabular text-[22px] font-bold text-primary">0</span>
+                <span class="mt-1 font-label-sm text-on-surface-variant">观察标注(条)</span>
               </div>
-              <span class="material-symbols-outlined text-[22px] text-outline-variant">chevron_right</span>
-            </a>
+              <div class="flex flex-col items-center px-4">
+                <span id="metricPlans" class="tabular text-[22px] font-bold text-accent">0</span>
+                <span class="mt-1 font-label-sm text-on-surface-variant">已评教案(份)</span>
+              </div>
+            </div>
           </div>
         </section>
 
-        <!-- 主体：任务 + 右栏 -->
-        <div class="grid grid-cols-1 items-start gap-8 xl:grid-cols-12">
-          <div class="flex flex-col gap-8 xl:col-span-8">
-            <section class="flex flex-col gap-6 rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-card">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                  <span class="material-symbols-outlined text-[22px] text-primary">pending_actions</span>
-                  <h2 class="font-headline-sm text-headline-sm font-semibold text-primary">今日任务</h2>
-                </div>
-                <span id="taskCount" class="font-label-md text-label-md text-on-surface-variant">—</span>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left">
-                  <thead>
-                    <tr class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
-                      <th class="pb-3 font-medium">任务</th>
-                      <th class="pb-3 font-medium">类型</th>
-                      <th class="pb-3 font-medium">进度</th>
-                      <th class="pb-3 text-right font-medium">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody id="taskRows" class="divide-y divide-surface-container/70"></tbody>
-                </table>
-              </div>
-            </section>
+        <!-- 第二层：三步学习主线（明确告诉用户从哪开始、按什么顺序做） -->
+        <section class="flex flex-col gap-4" aria-labelledby="path-title">
+          <div class="flex items-baseline justify-between">
+            <h2 id="path-title" class="text-[18px] font-bold text-primary">按顺序开始训练</h2>
+            <span class="font-label-sm text-on-surface-variant">三步完成一次完整教学能力训练</span>
           </div>
 
-          <div class="flex flex-col gap-8 xl:col-span-4">
-            <section class="flex flex-col gap-5 rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-card">
-              <div class="flex items-center justify-between">
-                <span id="calendarTitle" class="font-headline-sm text-headline-sm font-semibold text-primary">最近 7 天</span>
-                <span class="material-symbols-outlined text-[18px] text-on-surface-variant">calendar_month</span>
-              </div>
-              <div id="weekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
-              <div class="flex items-center justify-between border-t border-surface-container/70 pt-3 font-label-sm text-label-sm text-on-surface-variant">
-                <div class="flex items-center gap-1.5">
-                  <span class="h-2 w-2 rounded-full bg-primary"></span>
-                  <span>累计打卡 <b id="totalDays" class="text-primary">0</b> 天</span>
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <!-- 步骤 1 -->
+            <article class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex h-7 items-center rounded-lg bg-primary/10 px-2.5 font-label-sm font-semibold text-primary">第 1 步</span>
+                  <span id="step1Status" class="font-label-sm text-outline">未开始</span>
                 </div>
-                <span class="font-medium text-accent">连续 <b id="streakInline">0</b> 天</span>
+                <h3 class="mt-4 text-[17px] font-bold text-on-surface">先学理论课程</h3>
+                <p id="step1Desc" class="mt-1.5 font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
+                  花 5 分钟看一节微课，掌握课堂观察与教学设计方法。
+                </p>
               </div>
-            </section>
+              <div class="mt-5 pt-4 border-t border-surface-container">
+                <a
+                  id="step1Link"
+                  href="courses.html"
+                  class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-low py-2.5 font-label-md font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
+                >
+                  去学课程
+                  <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </a>
+              </div>
+            </article>
 
-            <section class="flex flex-col gap-6 rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-card">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[20px] text-primary">donut_large</span>
-                  <h2 class="font-headline-sm text-headline-sm font-semibold text-primary">能力分布</h2>
+            <!-- 步骤 2 -->
+            <article class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex h-7 items-center rounded-lg bg-accent/10 px-2.5 font-label-sm font-semibold text-accent">第 2 步</span>
+                  <span id="step2Status" class="font-label-sm text-outline">待练习</span>
                 </div>
-                <span class="font-label-sm text-label-sm text-on-surface-variant">最近报告</span>
+                <h3 class="mt-4 text-[17px] font-bold text-on-surface">练课堂观察与评课</h3>
+                <p id="step2Desc" class="mt-1.5 font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
+                  看课例打时间戳标注，撰写评课并生成三维能力报告。
+                </p>
               </div>
-              <div class="flex flex-col items-center gap-6 sm:flex-row sm:justify-around">
-                <div class="relative flex h-32 w-32 shrink-0 items-center justify-center">
-                  <svg class="h-full w-full -rotate-90" viewBox="0 0 100 100">
-                    <circle class="text-surface-container" cx="50" cy="50" fill="none" r="38" stroke="currentColor" stroke-width="8"></circle>
-                    <circle id="abilityRing" class="text-primary" cx="50" cy="50" fill="none" r="38" stroke="currentColor" stroke-dasharray="239" stroke-dashoffset="239" stroke-linecap="round" stroke-width="8"></circle>
-                  </svg>
-                  <div class="absolute flex flex-col items-center justify-center text-center">
-                    <span class="font-label-sm text-label-sm text-on-surface-variant">综合</span>
-                    <span id="abilityScore" class="font-headline-md text-headline-md font-semibold leading-tight text-primary">—</span>
-                  </div>
-                </div>
-                <div id="abilityLegend" class="flex w-full max-w-[180px] flex-col gap-3">
-                  <div class="flex items-center justify-between">
-                    <span class="font-body-sm text-body-sm text-on-surface-variant">尚无报告</span>
-                    <a class="text-link text-label-sm" href="observe.html">去观察 ↗</a>
-                  </div>
-                </div>
+              <div class="mt-5 pt-4 border-t border-surface-container">
+                <a
+                  id="step2Link"
+                  href="observe.html"
+                  class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-low py-2.5 font-label-md font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
+                >
+                  进入观察工作台
+                  <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                </a>
               </div>
-              <p class="text-center font-label-sm text-label-sm text-outline">演示数据 · 分值不代表教师资格结论</p>
-            </section>
+            </article>
 
-            <div class="flex flex-col gap-3 rounded-2xl bg-surface-container-low p-5">
-              <div class="flex items-center gap-2 text-primary">
-                <span class="material-symbols-outlined text-[18px]">assistant</span>
-                <span class="font-headline-sm text-headline-sm font-semibold">实习小助手</span>
+            <!-- 步骤 3 -->
+            <article class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex h-7 items-center rounded-lg bg-tertiary/10 px-2.5 font-label-sm font-semibold text-tertiary">第 3 步</span>
+                  <span id="step3Status" class="font-label-sm text-outline">随时可用</span>
+                </div>
+                <h3 class="mt-4 text-[17px] font-bold text-on-surface">AI 评教案与说课</h3>
+                <p id="step3Desc" class="mt-1.5 font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
+                  粘贴教案或说课稿，快速定位缺项并获取修改建议。
+                </p>
               </div>
-              <p id="assistantText" class="font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
-                正在读取你的最近任务…
-              </p>
-              <a
-                href="observe.html"
-                class="mt-1 w-full rounded-xl bg-surface-container-lowest py-2 text-center font-label-md text-label-md font-medium text-primary shadow-card transition-colors hover:bg-surface-container"
-                >前往观察工作台</a
-              >
+              <div class="mt-5 flex gap-2 pt-4 border-t border-surface-container">
+                <a
+                  id="step3Link"
+                  href="lesson-review.html"
+                  class="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-surface-container-low py-2.5 font-label-md font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
+                >
+                  评教案
+                </a>
+                <a
+                  href="speaking.html"
+                  class="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest py-2.5 font-label-md font-medium text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary"
+                >
+                  练说课
+                </a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 第三层：左进行中任务 + 右简洁打卡与能力 -->
+        <section class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+          <div class="rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card xl:col-span-8">
+            <div class="mb-4 flex items-center justify-between">
+              <h2 class="text-[17px] font-bold text-primary">进行中的学习</h2>
+              <span id="taskCount" class="font-label-sm text-outline">—</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="border-b border-surface-container font-label-sm text-outline">
+                    <th class="pb-3 font-medium">内容</th>
+                    <th class="pb-3 font-medium">模块</th>
+                    <th class="pb-3 font-medium">进度</th>
+                    <th class="pb-3 text-right font-medium">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="taskRows" class="divide-y divide-surface-container/70"></tbody>
+              </table>
             </div>
           </div>
-        </div>
 
-        <p class="text-center font-label-sm text-label-sm text-outline">
-          任务、课例、打卡与成长记录均实时取自服务器；教案评价维度与权重依据 PRD
-          v1.2 建议稿，反馈仅用于形成性训练。
-        </p>
+          <div class="flex flex-col gap-5 xl:col-span-4">
+            <div class="rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card">
+              <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-[16px] font-bold text-primary">最近 7 天打卡</h2>
+                <span class="font-label-sm text-accent">累计 <b id="totalDays">0</b> 天</span>
+              </div>
+              <div id="weekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
+            </div>
+
+            <div class="rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card">
+              <div class="mb-4 flex items-center justify-between">
+                <h2 class="text-[16px] font-bold text-primary">最近观察能力</h2>
+                <a href="observe-report.html" class="font-label-sm text-primary hover:underline">详情 →</a>
+              </div>
+              <div id="abilityLegend" class="flex flex-col gap-3">
+                <p class="font-body-sm text-on-surface-variant">完成一次评课后在这里查看三维能力。</p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
-    <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261120g"></script>
-    <script src="../assets/js/auth.js?v=20261120"></script>
-    <script src="../assets/js/api.js?v=20261120"></script>
-    <script src="../assets/js/checkin.js?v=20261120"></script>
-    <script src="../assets/js/pages/home.js?v=20261120"></script>
+
+    <script src="../assets/js/ui.js?v=20261125"></script>
+    <script src="../assets/js/layout.js?v=20261125b"></script>
+    <script src="../assets/js/auth.js?v=20261125"></script>
+    <script src="../assets/js/api.js?v=20261125"></script>
+    <script src="../assets/js/checkin.js?v=20261125"></script>
+    <script src="../assets/js/pages/home.js?v=20261125"></script>
   </body>
 </html>

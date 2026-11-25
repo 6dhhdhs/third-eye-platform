@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -10,7 +10,7 @@
     />
     <title>观察能力报告 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
   </head>
   <body data-root=".." data-page="observe-report" class="workspace">
     <main id="main-content" class="ws-main">
@@ -141,10 +141,49 @@
                 </div>
               </section>
 
+              <section class="panel" aria-labelledby="kappa-title">
+                <div class="panel-head">
+                  <div>
+                    <span class="eyebrow">02 / 多观察者一致性</span>
+                    <h2 id="kappa-title">Cohen&rsquo;s Kappa 一致性分析</h2>
+                    <p class="muted">
+                      基于同一课例多人 xAPI 时间戳标注（15 秒时间窗），衡量观察者之间的事件识别一致性。
+                    </p>
+                  </div>
+                  <span class="tag tag-blue" id="kappaLevelTag">计算中</span>
+                </div>
+                <div class="stat-row" style="margin-top: 8px">
+                  <div class="stat">
+                    <span>平均 Kappa (κ)</span>
+                    <b><span id="kappaValue">—</span></b>
+                    <em id="kappaLevelText">Landis &amp; Koch 标准</em>
+                  </div>
+                  <div class="stat">
+                    <span>观测一致率 Po</span>
+                    <b><span id="kappaPo">—</span></b>
+                    <em>活跃时间窗对齐比例</em>
+                  </div>
+                  <div class="stat">
+                    <span>随机一致率 Pe</span>
+                    <b><span id="kappaPe">—</span></b>
+                    <em>随机期望重合概率</em>
+                  </div>
+                  <div class="stat">
+                    <span>对比同伴</span>
+                    <b><span id="kappaPeers">0</span><small>人</small></b>
+                    <em>同课例真实标注用户</em>
+                  </div>
+                </div>
+                <p id="kappaSummary" class="hint" style="margin-top: 12px">
+                  正在对齐同课例观察者标注……
+                </p>
+                <div id="kappaPairs" class="rows" style="margin-top: 8px"></div>
+              </section>
+
               <section class="panel" aria-labelledby="evidence-title">
                 <div class="panel-head">
                   <div>
-                    <span class="eyebrow">02 / 证据链</span>
+                    <span class="eyebrow">03 / 证据链</span>
                     <h2 id="evidence-title">我的证据链</h2>
                     <p class="muted">
                       点击时间戳可回到观察工作台对应位置。
@@ -236,7 +275,7 @@
     </main>
 
     <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261120g"></script>
+    <script src="../assets/js/layout.js?v=20261125b"></script>
     <script src="../assets/js/auth.js?v=20261120"></script>
     <script src="../assets/js/api.js?v=20261120"></script>
     <script src="../assets/js/pages/observe-report.js?v=20261110b"></script>

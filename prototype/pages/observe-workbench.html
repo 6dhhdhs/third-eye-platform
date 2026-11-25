@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -10,7 +10,7 @@
     />
     <title>课堂观察工作台 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261120l" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
   </head>
   <body data-root=".." data-page="observe-workbench" class="workspace">
     <main id="main-content" class="ws-main">
@@ -95,9 +95,13 @@
               </button>
             </div>
             <div class="stage-bottom">
-              <span class="material-symbols-outlined">replay_10</span>
-              <span class="material-symbols-outlined">play_circle</span>
-              <div class="stage-track">
+              <button type="button" id="stageReplayBtn" aria-label="后退 10 秒" title="后退 10 秒" style="background:transparent;border:0;color:inherit;cursor:pointer;display:inline-flex;align-items:center;padding:2px">
+                <span class="material-symbols-outlined">replay_10</span>
+              </button>
+              <button type="button" id="stagePlayToggleBtn" aria-label="播放或暂停" title="播放 / 暂停" style="background:transparent;border:0;color:inherit;cursor:pointer;display:inline-flex;align-items:center;padding:2px">
+                <span class="material-symbols-outlined" id="stagePlayToggleIcon">play_circle</span>
+              </button>
+              <div class="stage-track" id="stageTrackBar" role="slider" aria-label="播放进度" tabindex="0" style="cursor:pointer">
                 <span id="videoTrack" style="width: 0%"></span>
               </div>
               <span class="tabular" id="videoClock">00:00 / 00:00</span>
@@ -207,17 +211,28 @@
               </div>
             </div>
 
+            <div class="field" style="margin-top: 10px">
+              <label class="field-label" for="event-interp-input">初步解释（选填）</label>
+              <textarea
+                id="event-interp-input"
+                rows="2"
+                maxlength="1000"
+                placeholder="可选：简述你认为这一教学事件背后的意图、理论依据或学生反应原因。"
+              ></textarea>
+            </div>
+
             <div class="panel-actions">
               <div class="actions-left">
-                <span class="hint">保存后可引用到评课稿，也可删除重写。</span>
+                <span class="hint" id="edit-mode-hint">保存后可引用到评课稿，也可随时编辑或删除重写。</span>
               </div>
-              <div class="actions-right">
+              <div class="actions-right" style="display:flex;gap:8px;align-items:center">
+                <button type="button" id="cancel-edit-btn" class="btn-ghost btn-sm" hidden>取消编辑</button>
                 <button type="button" id="save-event-btn" class="btn-primary">
                   <span
                     class="material-symbols-outlined"
                     style="font-size: 18px"
                     >bookmark_add</span
-                  >保存至事件证据列表
+                  ><span id="save-event-label">保存至事件证据列表</span>
                 </button>
               </div>
             </div>
@@ -489,7 +504,7 @@
     </main>
 
     <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261120g"></script>
+    <script src="../assets/js/layout.js?v=20261125b"></script>
     <script src="../assets/js/auth.js?v=20261120"></script>
     <script src="../assets/js/api.js?v=20261120"></script>
     <script src="../assets/js/pages/observe-workbench.js?v=20261110c"></script>

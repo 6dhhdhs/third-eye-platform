@@ -9,6 +9,8 @@ import {
   baseUsernameFromEmail,
   usernameCandidate,
 } from '../src/utils/username.js'
+import { detectAvatarExtension } from '../src/utils/file-signature.js'
+import { errorHandler } from '../src/middleware/error-handler.js'
 
 const validRegister = {
   nickname: '林思琪',
@@ -97,4 +99,41 @@ test('用户名冲突时追加序号且不超过 50 字符', () => {
   const candidate = usernameCandidate(longBase, 9)
   assert.equal(candidate.length, 50)
   assert.ok(candidate.endsWith('10'))
+})
+
+test('detectAvatarExtension 通过文件头魔数校验真实图片格式', () => {
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])
+  const webp = Buffer.from('RIFF\x00\x00\x00\x00WEBP', 'binary')
+  const fake = Buffer.from('<script>alert(1)</script>')
+
+  assert.equal(detectAvatarExtension(png), '.png')
+  assert.equal(detectAvatarExtension(jpg), '.jpg')
+  assert.equal(detectAvatarExtension(webp), '.webp')
+  assert.equal(detectAvatarExtension(fake), null)
+  assert.equal(detectAvatarExtension(Buffer.alloc(4)), null)
+})
+
+test('errorHandler 将 entity.too.large 转成 413 而非 500', () => {
+  let statusCode = 0
+  let body = null
+  const res = {
+    headersSent: false,
+    status(code) {
+      statusCode = code
+      return this
+    },
+    json(payload) {
+      body = payload
+      return this
+    },
+  }
+  const err = Object.assign(new Error('request entity too large'), {
+    type: 'entity.too.large',
+    status: 413,
+  })
+  errorHandler(err, {}, res, () => {})
+  assert.equal(statusCode, 413)
+  assert.equal(body.ok, false)
+  assert.equal(body.error.code, 'UPLOAD_TOO_LARGE')
 })

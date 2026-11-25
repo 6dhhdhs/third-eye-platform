@@ -83,3 +83,12 @@ export async function getReport(req, res) {
   )
   res.json({ ok: true, data })
 }
+
+/** GET /api/observation-tasks/:id/consistency */
+export async function getConsistency(req, res) {
+  const data = await observationService.getConsistency(
+    req.auth.userId,
+    assertId(req.params.id, '任务 ID'),
+  )
+  res.json({ ok: true, data })
+}

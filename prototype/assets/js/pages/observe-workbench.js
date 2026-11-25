@@ -13,6 +13,8 @@
 
   var task = null;
   var annotations = [];
+  var citedIds = [];
+  var editingAnnotationId = null;
   var currentSecond = 0;
   var playing = false;
   var savingAnnotation = false;
@@ -21,6 +23,10 @@
   var playIcon = playBtn
     ? playBtn.querySelector(".material-symbols-outlined")
     : null;
+  var stageReplayBtn = document.getElementById("stageReplayBtn");
+  var stagePlayToggleBtn = document.getElementById("stagePlayToggleBtn");
+  var stagePlayToggleIcon = document.getElementById("stagePlayToggleIcon");
+  var stageTrackBar = document.getElementById("stageTrackBar");
   var stageVideo = document.getElementById("stageVideo");
   var clockLabel = document.getElementById("videoClock");
   var track = document.getElementById("videoTrack");
@@ -35,6 +41,10 @@
   var suggestionInput = document.getElementById("critique-suggestion");
   var submitCount = document.getElementById("submitCount");
   var submitSections = document.getElementById("submitSections");
+  var interpInput = document.getElementById("event-interp-input");
+  var cancelEditBtn = document.getElementById("cancel-edit-btn");
+  var saveEventLabel = document.getElementById("save-event-label");
+  var editModeHint = document.getElementById("edit-mode-hint");
 
   /* ---------------- 工具 ---------------- */
 
@@ -127,6 +137,9 @@
   function setPlaying(next) {
     playing = next;
     if (playIcon) playIcon.textContent = playing ? "pause" : "play_arrow";
+    if (stagePlayToggleIcon) {
+      stagePlayToggleIcon.textContent = playing ? "pause_circle" : "play_circle";
+    }
     if (!stageVideo) return;
     if (playing) {
       var promise = stageVideo.play();
@@ -161,16 +174,35 @@
     });
   }
 
+  function togglePlayback() {
+    if (!task) return;
+    setPlaying(!playing);
+    if (!playing) return;
+    window.TE.toast(
+      "开始播放",
+      "时间戳会跟随视频推进，可直接在下方打点。",
+      "info",
+    );
+  }
+
   if (playBtn) {
-    playBtn.addEventListener("click", function () {
-      if (!task) return;
-      setPlaying(!playing);
-      if (!playing) return;
-      window.TE.toast(
-        "开始播放",
-        "时间戳会跟随视频推进，可直接在下方打点。",
-        "info",
-      );
+    playBtn.addEventListener("click", togglePlayback);
+  }
+  if (stagePlayToggleBtn) {
+    stagePlayToggleBtn.addEventListener("click", togglePlayback);
+  }
+  if (stageReplayBtn) {
+    stageReplayBtn.addEventListener("click", function () {
+      seekVideo(Math.max(0, currentSecond - 10));
+    });
+  }
+  if (stageTrackBar) {
+    stageTrackBar.addEventListener("click", function (event) {
+      var rect = stageTrackBar.getBoundingClientRect();
+      var duration = playerDuration();
+      if (!rect.width || !duration) return;
+      var ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      seekVideo(ratio * duration);
     });
   }
 
@@ -218,6 +250,106 @@
     );
   }
 
+  function isCited(id) {
+    return citedIds.indexOf(Number(id)) !== -1;
+  }
+
+  function addCited(id) {
+    var num = Number(id);
+    if (citedIds.indexOf(num) === -1) {
+      citedIds.push(num);
+    }
+  }
+
+  function toggleCited(id) {
+    var num = Number(id);
+    var idx = citedIds.indexOf(num);
+    if (idx === -1) citedIds.push(num);
+    else citedIds.splice(idx, 1);
+    renderAnnotations();
+  }
+
+  function pruneCited() {
+    var valid = {};
+    annotations.forEach(function (a) {
+      valid[Number(a.id)] = true;
+    });
+    citedIds = citedIds.filter(function (id) {
+      return Boolean(valid[id]);
+    });
+  }
+
+  function selectCategory(tag) {
+    selectedCategory = tag;
+    pills.forEach(function (other) {
+      var on = other.getAttribute("data-tag") === tag;
+      other.classList.toggle("is-on", on);
+      other.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function startEditAnnotation(annotation) {
+    editingAnnotationId = annotation.id;
+    selectCategory(annotation.eventType);
+    seekVideo(annotation.videoSecond);
+    if (descInput) {
+      descInput.value = annotation.factText || "";
+      if (charCounter) charCounter.textContent = String(descInput.value.length);
+      descInput.focus();
+      descInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (interpInput) interpInput.value = annotation.interpretation || "";
+    if (cancelEditBtn) cancelEditBtn.hidden = false;
+    if (saveEventLabel) saveEventLabel.textContent = "保存标注修改 #" + annotation.id;
+    if (editModeHint) {
+      editModeHint.textContent =
+        "正在编辑标注 #" + annotation.id + "（时间点 " + clock(annotation.videoSecond) + "），修改后点击保存。";
+    }
+  }
+
+  function resetAnnotationForm() {
+    editingAnnotationId = null;
+    if (descInput) descInput.value = "";
+    if (interpInput) interpInput.value = "";
+    if (charCounter) charCounter.textContent = "0";
+    if (cancelEditBtn) cancelEditBtn.hidden = true;
+    if (saveEventLabel) saveEventLabel.textContent = "保存至事件证据列表";
+    if (editModeHint) {
+      editModeHint.textContent = "保存后可引用到评课稿，也可随时编辑或删除重写。";
+    }
+  }
+
+  function removeAnnotation(annotation) {
+    window.TE.confirm({
+      title: "删除这条观察标注？",
+      message:
+        "删除标注 #" +
+        annotation.id +
+        "（" +
+        clock(annotation.videoSecond) +
+        " · " +
+        annotation.eventType +
+        "）后不可恢复，草稿中的对应引用也会移除。",
+      confirmText: "确认删除",
+      danger: true,
+    }).then(function (ok) {
+      if (!ok) return;
+      window.TE_API.del("/api/annotations/" + annotation.id)
+        .then(function () {
+          annotations = annotations.filter(function (item) {
+            return item.id !== annotation.id;
+          });
+          if (editingAnnotationId === annotation.id) resetAnnotationForm();
+          pruneCited();
+          renderAnnotations();
+          window.TE.toast("已删除标注", "标注 #" + annotation.id + " 已从服务器移除。", "info");
+        })
+        .catch(function (error) {
+          window.TE_API.toastError(error, "删除标注失败");
+        });
+    });
+  }
+
   function renderChips() {
     if (!citeChips) return;
     citeChips.innerHTML = "";
@@ -227,11 +359,14 @@
       return;
     }
     annotations.forEach(function (annotation) {
+      var cited = isCited(annotation.id);
       var button = document.createElement("button");
       button.type = "button";
-      button.className = "cite tag tag-blue";
-      button.textContent = "+ 引用 " + clock(annotation.videoSecond);
+      button.className = "cite tag " + (cited ? "tag-green" : "tag-blue");
+      button.textContent =
+        (cited ? "✓ 已引用 " : "+ 引用 ") + clock(annotation.videoSecond);
       button.addEventListener("click", function () {
+        addCited(annotation.id);
         insertCitation(
           "[#" +
             clock(annotation.videoSecond) +
@@ -239,9 +374,10 @@
             annotation.eventType +
             "]",
         );
+        renderAnnotations();
         window.TE.toast(
           "已插入引用",
-          "评课稿中已带上时间戳，可回跳核对。",
+          "评课稿中已带上时间戳，并将该标注计入本次评课证据。",
           "success",
         );
       });
@@ -250,6 +386,7 @@
   }
 
   function buildEvidenceCard(annotation, isFresh) {
+    var cited = isCited(annotation.id);
     var card = document.createElement("article");
     card.className = "evidence" + (isFresh ? " is-fresh" : "");
 
@@ -275,11 +412,44 @@
     tags.appendChild(stamp);
     tags.appendChild(cat);
 
-    var status = document.createElement("span");
-    status.className = "tag tag-grey";
-    status.textContent = "已保存 #" + annotation.id;
+    var headActions = document.createElement("div");
+    headActions.style.display = "flex";
+    headActions.style.alignItems = "center";
+    headActions.style.gap = "6px";
+
+    var citeToggle = document.createElement("button");
+    citeToggle.type = "button";
+    citeToggle.className = "tag " + (cited ? "tag-green" : "tag-grey");
+    citeToggle.style.cursor = "pointer";
+    citeToggle.style.border = "0";
+    citeToggle.textContent = cited ? "✓ 已选为证据" : "选为证据";
+    citeToggle.addEventListener("click", function () {
+      toggleCited(annotation.id);
+    });
+
+    var editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "cite";
+    editBtn.textContent = "编辑";
+    editBtn.addEventListener("click", function () {
+      startEditAnnotation(annotation);
+    });
+
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "cite";
+    delBtn.style.color = "#b42318";
+    delBtn.textContent = "删除";
+    delBtn.addEventListener("click", function () {
+      removeAnnotation(annotation);
+    });
+
+    headActions.appendChild(citeToggle);
+    headActions.appendChild(editBtn);
+    headActions.appendChild(delBtn);
+
     head.appendChild(tags);
-    head.appendChild(status);
+    head.appendChild(headActions);
 
     var body = document.createElement("p");
     body.textContent = annotation.factText;
@@ -289,13 +459,14 @@
     var hint = document.createElement("span");
     hint.textContent = annotation.interpretation
       ? "初步解释：" + annotation.interpretation
-      : "未填写初步解释";
+      : "标注 #" + annotation.id;
     var cite = document.createElement("button");
     cite.type = "button";
     cite.className = "cite";
-    cite.textContent = "引用到评课稿";
+    cite.textContent = cited ? "再次插入时间戳" : "引用到评课稿";
     cite.addEventListener("click", function (event) {
       event.stopPropagation();
+      addCited(annotation.id);
       insertCitation(
         "[#" +
           clock(annotation.videoSecond) +
@@ -303,9 +474,10 @@
           annotation.eventType +
           "]",
       );
+      renderAnnotations();
       window.TE.toast(
         "已插入引用",
-        "评课稿中已带上时间戳，可回跳核对。",
+        "评课稿中已带上时间戳，并将该标注计入本次评课证据。",
         "success",
       );
     });
@@ -320,6 +492,7 @@
 
   function renderAnnotations(freshId) {
     if (!container) return;
+    pruneCited();
     container.innerHTML = "";
     annotations.forEach(function (annotation) {
       container.appendChild(
@@ -332,12 +505,14 @@
         "先在下方填写一条观察事实并保存。</p>";
     }
     if (myCount) myCount.textContent = String(annotations.length);
-    if (submitCount) submitCount.textContent = String(annotations.length);
+    if (submitCount) {
+      submitCount.textContent = citedIds.length + " / " + annotations.length;
+    }
     refreshSubmitSummary();
     renderChips();
   }
 
-  /* ---------------- 新增标注 ---------------- */
+  /* ---------------- 新增 / 编辑标注 ---------------- */
 
   var saveBtn = document.getElementById("save-event-btn");
   var clearBtn = document.getElementById("clear-input-btn");
@@ -345,15 +520,21 @@
   if (clearBtn && descInput) {
     clearBtn.addEventListener("click", function () {
       descInput.value = "";
+      if (interpInput) interpInput.value = "";
       if (charCounter) charCounter.textContent = "0";
       descInput.focus();
     });
+  }
+
+  if (cancelEditBtn) {
+    cancelEditBtn.addEventListener("click", resetAnnotationForm);
   }
 
   if (saveBtn && descInput) {
     saveBtn.addEventListener("click", function () {
       if (!task || savingAnnotation) return;
       var text = descInput.value.trim();
+      var interpretation = interpInput ? interpInput.value.trim() : "";
       if (text.length < 10) {
         window.TE.toast(
           "观察事实太短",
@@ -371,28 +552,41 @@
 
       savingAnnotation = true;
       saveBtn.disabled = true;
-      window.TE_API.post(
-        "/api/observation-tasks/" + task.id + "/annotations",
-        {
-          videoSecond: Math.max(0, Math.round(currentSecond)),
-          eventType: selectedCategory,
-          factText: text,
-          interpretation: "",
-        },
-      )
+      var payload = {
+        videoSecond: Math.max(0, Math.round(currentSecond)),
+        eventType: selectedCategory,
+        factText: text,
+        interpretation: interpretation,
+      };
+
+      var req = editingAnnotationId
+        ? window.TE_API.patch("/api/annotations/" + editingAnnotationId, payload)
+        : window.TE_API.post(
+            "/api/observation-tasks/" + task.id + "/annotations",
+            payload,
+          );
+
+      req
         .then(function (data) {
-          annotations.push(data.annotation);
+          var saved = data.annotation;
+          if (editingAnnotationId) {
+            annotations = annotations.map(function (item) {
+              return item.id === saved.id ? saved : item;
+            });
+          } else {
+            annotations.push(saved);
+          }
           annotations.sort(function (a, b) {
             return a.videoSecond - b.videoSecond || a.id - b.id;
           });
-          renderAnnotations(data.annotation.id);
-          descInput.value = "";
-          if (charCounter) charCounter.textContent = "0";
+          var wasEdit = Boolean(editingAnnotationId);
+          resetAnnotationForm();
+          renderAnnotations(saved.id);
           window.TE.toast(
-            "证据已入库",
+            wasEdit ? "标注已更新" : "证据已入库",
             "标注 #" +
-              data.annotation.id +
-              " 已保存；可引用到评课稿或继续打点。",
+              saved.id +
+              " 已保存；点击「引用到评课稿」即可关联到本次评课。",
             "success",
           );
         })
@@ -409,13 +603,12 @@
   /* ---------------- 草稿与提交 ---------------- */
 
   function currentSections() {
+    pruneCited();
     return {
       factText: factInput ? factInput.value.trim() : "",
       analysisText: analysisInput ? analysisInput.value.trim() : "",
       suggestionText: suggestionInput ? suggestionInput.value.trim() : "",
-      annotationIds: annotations.map(function (item) {
-        return item.id;
-      }),
+      annotationIds: citedIds.slice(),
     };
   }
 
@@ -487,8 +680,8 @@
     }
     if (payload.annotationIds.length === 0) {
       window.TE.toast(
-        "缺少证据",
-        "请先保存至少一条观察标注，提交时会作为可回跳证据。",
+        "尚未引用观察证据",
+        "请在证据列表中点击「引用到评课稿」或「选为证据」，至少关联 1 条标注后再提交。",
         "error",
       );
       return;
@@ -598,6 +791,9 @@
     if (factInput) factInput.value = review.factText || "";
     if (analysisInput) analysisInput.value = review.analysisText || "";
     if (suggestionInput) suggestionInput.value = review.suggestionText || "";
+    if (Array.isArray(review.annotationIds)) {
+      citedIds = review.annotationIds.map(Number);
+    }
     setStatus(
       review.status === "submitted" ? "已提交" : "草稿已保存",
       review.status === "submitted" ? "tag-green" : "tag-sand",
@@ -609,11 +805,15 @@
       .then(function (data) {
         task = data.task;
         annotations = data.annotations || [];
+        citedIds =
+          data.review && Array.isArray(data.review.annotationIds)
+            ? data.review.annotationIds.map(Number)
+            : [];
         renderHeader();
         applyHash();
         renderClock();
-        renderAnnotations();
         fillReview(data.review);
+        renderAnnotations();
       })
       .catch(function (error) {
         window.TE_API.toastError(error, "观察任务加载失败");

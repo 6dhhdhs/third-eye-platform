@@ -62,8 +62,14 @@
     setText("infoRubric", report.rubricVersion || "rule-v0");
     setText(
       "infoMethod",
-      report.simulated ? "规则引擎 · 未调用外部 AI" : "外部模型",
+      report.simulated ? "规则引擎 · 未调用外部 AI" : "AI 模型辅助诊断",
     );
+
+    var reviseHref = "lesson-review.html?revise=" + submission.id;
+    var reviseTop = document.getElementById("reviseBtnTop");
+    var reviseSide = document.getElementById("reviseBtnSide");
+    if (reviseTop) reviseTop.href = reviseHref;
+    if (reviseSide) reviseSide.href = reviseHref;
   }
 
   function renderStats() {

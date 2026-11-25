@@ -25,8 +25,11 @@
 
   function assetUrl(path) {
     if (!path) return "";
-    if (/^https?:/.test(path)) return path;
-    return window.location.protocol + "//" + window.location.hostname + ":3000" + path;
+    if (window.TE_AUTH && window.TE_AUTH.resolveAssetUrl) {
+      return window.TE_AUTH.resolveAssetUrl(path);
+    }
+    if (/^https?:\/\//i.test(path)) return path;
+    return (window.TE_AUTH ? window.TE_AUTH.API_BASE : "") + path;
   }
 
   function showError(message) {
@@ -169,6 +172,69 @@
         avatarRemoveBtn.disabled = false;
       });
   });
+
+  /* ---------------- 修改密码 ---------------- */
+  var passwordForm = document.getElementById("passwordForm");
+  var oldPasswordInput = document.getElementById("oldPassword");
+  var newPasswordInput = document.getElementById("newPassword");
+  var confirmPasswordInput = document.getElementById("confirmNewPassword");
+  var pwdErrorText = document.getElementById("pwdErrorText");
+  var pwdSaveBtn = document.getElementById("pwdSaveBtn");
+
+  function showPwdError(message) {
+    if (!pwdErrorText) return;
+    pwdErrorText.textContent = message;
+    pwdErrorText.hidden = !message;
+  }
+
+  if (passwordForm) {
+    passwordForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var oldPassword = oldPasswordInput ? oldPasswordInput.value : "";
+      var newPassword = newPasswordInput ? newPasswordInput.value : "";
+      var confirmNew = confirmPasswordInput ? confirmPasswordInput.value : "";
+
+      if (!oldPassword) return showPwdError("请输入当前密码。");
+      if (newPassword.length < 8) return showPwdError("新密码至少需要 8 位字符。");
+      if (newPassword === oldPassword) return showPwdError("新密码不能与当前密码相同。");
+      if (newPassword !== confirmNew) return showPwdError("两次输入的新密码不一致。");
+
+      showPwdError("");
+      if (pwdSaveBtn) {
+        pwdSaveBtn.disabled = true;
+        pwdSaveBtn.textContent = "正在更新…";
+      }
+
+      window.TE_API.put("/api/users/me/password", {
+        oldPassword: oldPassword,
+        newPassword: newPassword,
+      })
+        .then(function () {
+          window.TE.toast(
+            "密码已更新",
+            "为保障账号安全，请使用新密码重新登录。",
+            "success",
+          );
+          if (window.TE_AUTH && window.TE_AUTH.clearSession) {
+            window.TE_AUTH.clearSession();
+          }
+          window.setTimeout(function () {
+            window.location.replace("login.html");
+          }, 800);
+        })
+        .catch(function (error) {
+          var message =
+            (error && error.details && (error.details.oldPassword || error.details.newPassword)) ||
+            (error && error.message) ||
+            "密码更新失败，请重试。";
+          showPwdError(message);
+          if (pwdSaveBtn) {
+            pwdSaveBtn.disabled = false;
+            pwdSaveBtn.textContent = "更新密码";
+          }
+        });
+    });
+  }
 
   function boot() {
     var cached = window.TE_AUTH.getUser();

@@ -15,12 +15,16 @@
   var TOKEN_KEY = "te.auth.token";
   var USER_KEY = "te.auth.user";
 
-  var API_BASE = (
-    window.TE_API_BASE ||
-    (window.location.hostname
-      ? window.location.protocol + "//" + window.location.hostname + ":3000"
-      : "http://127.0.0.1:3000")
-  ).replace(/\/$/, "");
+  // 本地 4173 静态服务直连 :3000 后端；Nginx/生产同源反代环境默认复用当前 origin
+  var defaultApiBase =
+    window.location.hostname &&
+    (window.location.port === "4173" || window.location.protocol === "file:")
+      ? "http://" + (window.location.hostname || "127.0.0.1") + ":3000"
+      : window.location.origin && window.location.origin !== "null"
+        ? window.location.origin
+        : "http://127.0.0.1:3000";
+
+  var API_BASE = (window.TE_API_BASE || defaultApiBase).replace(/\/$/, "");
 
   var PUBLIC_PAGES = { index: 1, login: 1, "404": 1 };
   var ROLE_LABELS = {
@@ -141,7 +145,14 @@
 
           if (!response.ok || !json || json.ok !== true) {
             var error = apiError(response, json);
-            if (response.status === 401 && path !== "/api/auth/login") {
+            var isPasswordCheck =
+              path === "/api/auth/login" ||
+              path === "/api/users/me/password" ||
+              error.code === "INVALID_CREDENTIALS";
+            if (
+              (response.status === 401 && !isPasswordCheck) ||
+              error.code === "ACCOUNT_DISABLED"
+            ) {
               clearSession();
             }
             throw error;
@@ -228,6 +239,12 @@
     return Array.from(text)[0];
   }
 
+  function resolveAssetUrl(path) {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    return API_BASE + (path.charAt(0) === "/" ? path : "/" + path);
+  }
+
   function applyUser(user) {
     if (!user || !user.nickname) return;
 
@@ -237,15 +254,7 @@
     }
 
     var initialNodes = document.querySelectorAll("[data-user-initial]");
-    var avatarUrl = user.avatarUrl
-      ? /^https?:/.test(user.avatarUrl)
-        ? user.avatarUrl
-        : window.location.protocol +
-          "//" +
-          window.location.hostname +
-          ":3000" +
-          user.avatarUrl
-      : "";
+    var avatarUrl = user.avatarUrl ? resolveAssetUrl(user.avatarUrl) : "";
     for (var j = 0; j < initialNodes.length; j += 1) {
       initialNodes[j].textContent = avatarUrl ? "" : firstChar(user.nickname);
       if (avatarUrl) {
@@ -373,6 +382,7 @@
 
   window.TE_AUTH = {
     API_BASE: API_BASE,
+    resolveAssetUrl: resolveAssetUrl,
     request: request,
     login: login,
     register: register,

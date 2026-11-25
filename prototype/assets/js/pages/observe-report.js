@@ -10,6 +10,7 @@
   var task = null;
   var review = null;
   var report = null;
+  var consistency = null;
   var annotations = [];
   var referencedIds = [];
 
@@ -173,6 +174,90 @@
     );
   }
 
+  function renderConsistency() {
+    var data = consistency || {};
+    var levelTag = document.getElementById("kappaLevelTag");
+    if (levelTag) {
+      levelTag.textContent = data.level || "待多人协作";
+      levelTag.className =
+        "tag " +
+        (data.available && data.averageKappa >= 0.61
+          ? "tag-green"
+          : data.available
+            ? "tag-blue"
+            : "tag-grey");
+    }
+    setText(
+      "kappaValue",
+      data.averageKappa == null ? "—" : String(data.averageKappa),
+    );
+    setText("kappaLevelText", data.level || "Landis & Koch 标准");
+    setText(
+      "kappaPo",
+      data.averageObservedAgreement == null
+        ? "—"
+        : Math.round(data.averageObservedAgreement * 100) + "%",
+    );
+    setText(
+      "kappaPe",
+      data.averageExpectedAgreement == null
+        ? "—"
+        : Math.round(data.averageExpectedAgreement * 100) + "%",
+    );
+    setText("kappaPeers", String(data.peerCount || 0));
+    setText(
+      "kappaSummary",
+      data.summary ||
+        "同课例多名观察者完成打点后，将自动展示 Cohen's Kappa 一致性系数。",
+    );
+
+    var host = document.getElementById("kappaPairs");
+    if (!host) return;
+    host.innerHTML = "";
+    var pairs = Array.isArray(data.pairs) ? data.pairs : [];
+    pairs.forEach(function (pair) {
+      var row = document.createElement("div");
+      row.className = "row";
+      var main = document.createElement("div");
+      main.className = "row-main";
+      var h3 = document.createElement("h3");
+      h3.textContent =
+        pair.label +
+        " · κ = " +
+        (pair.kappa == null ? "—" : pair.kappa) +
+        "（" +
+        pair.level +
+        "）";
+      var p = document.createElement("p");
+      var detail =
+        "活跃时间窗对齐 " +
+        pair.matchedWindows +
+        " / " +
+        pair.totalWindows +
+        " 个（Po " +
+        (pair.observedAgreement == null
+          ? "—"
+          : Math.round(pair.observedAgreement * 100) + "%") +
+        "）";
+      if (Array.isArray(pair.disagreements) && pair.disagreements.length > 0) {
+        var firstDiff = pair.disagreements[0];
+        detail +=
+          " · 主要分歧示例：" +
+          firstDiff.time +
+          "（本人：" +
+          firstDiff.mine +
+          " / 同伴：" +
+          firstDiff.peer +
+          "）";
+      }
+      p.textContent = detail;
+      main.appendChild(h3);
+      main.appendChild(p);
+      row.appendChild(main);
+      host.appendChild(row);
+    });
+  }
+
   function renderEvidence() {
     var host = document.getElementById("evidenceList");
     if (!host) return;
@@ -302,15 +387,27 @@
         var reportData = results[0];
         var detail = results[1];
         report = reportData.report || null;
+        consistency = reportData.consistency || null;
         annotations = reportData.annotations || [];
         referencedIds = (reportData.annotationIds || []).map(Number);
         task = detail.task || null;
         review = detail.review || null;
 
+        var sourceTag = document.getElementById("reportSourceTag");
+        if (sourceTag && report) {
+          sourceTag.textContent =
+            report.generatedFrom === "ai"
+              ? "AI 模型诊断"
+              : "规则生成 · 演示结果";
+          sourceTag.className =
+            "tag " + (report.generatedFrom === "ai" ? "tag-green" : "tag-sand");
+        }
+
         document.getElementById("reportBody").setAttribute("aria-busy", "false");
         renderHeader();
         renderStats();
         renderDimensions();
+        renderConsistency();
         renderEvidence();
         renderList(
           "strengthList",

@@ -47,7 +47,10 @@ export async function uploadFile(req, res) {
 
 /** POST /api/lesson-plan-submissions/:id/analyze */
 export async function analyze(req, res) {
-  const data = await planService.analyze(req.auth.userId, Number(req.params.id))
+  const data = await planService.analyze(
+    req.auth.userId,
+    assertId(req.params.id, '教案 ID'),
+  )
   res.json({ ok: true, data })
 }
 

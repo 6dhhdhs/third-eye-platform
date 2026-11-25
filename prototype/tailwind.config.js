@@ -4,23 +4,17 @@
  * 说明：颜色 / 圆角 / 间距 / 字号 与新版设计稿一一对应，
  *      修改令牌请同步更新该 DESIGN.md。
  */
-const sansStack = [
-  "Plus Jakarta Sans",
+const puhuitiStack = [
+  "Alibaba PuHuiTi 3",
   "PingFang SC",
   "Hiragino Sans GB",
   "Microsoft YaHei",
-  "Noto Sans SC",
   "system-ui",
   "sans-serif",
 ];
 
-const serifStack = [
-  "Noto Serif SC",
-  "Source Han Serif SC",
-  "Songti SC",
-  "SimSun",
-  "serif",
-];
+const sansStack = puhuitiStack;
+const serifStack = puhuitiStack;
 
 const fontSize = (size, lineHeight, fontWeight, letterSpacing) => [
   size,
