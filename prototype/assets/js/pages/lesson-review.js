@@ -112,6 +112,10 @@
     modeUpload.setAttribute("aria-pressed", String(!paste));
     pastePanel.hidden = !paste;
     uploadPanel.hidden = paste;
+    var activePanel = paste ? pastePanel : uploadPanel;
+    if (activePanel && window.TE_FLUID && window.TE_FLUID.playAnimate) {
+      window.TE_FLUID.playAnimate(activePanel, "fadeIn");
+    }
   }
 
   modePaste.addEventListener("click", function () {
@@ -121,7 +125,7 @@
     setMode("upload");
   });
 
-  /* ---------- 文件校验（后端当前只解析 txt） ---------- */
+  /* ---------- 文件校验（支持 DOCX / PDF / TXT / MD 自动解析正文） ---------- */
   function humanSize(bytes) {
     if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
     return (bytes / 1024 / 1024).toFixed(1) + " MB";
@@ -129,10 +133,10 @@
 
   function acceptFile(file) {
     if (!file) return;
-    if (!/\.txt$/i.test(file.name)) {
+    if (!/\.(docx|pdf|txt|md)$/i.test(file.name)) {
       window.TE.toast(
         "文件类型不支持",
-        "当前后端只解析 TXT；DOCX / PDF 请先转为文本后粘贴。",
+        "支持上传 Word（.docx）、PDF（.pdf）、Markdown（.md）与纯文本（.txt）教案。",
         "error",
       );
       return;

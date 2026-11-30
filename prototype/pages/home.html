@@ -1,18 +1,19 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <title>首页 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
   </head>
   <body data-root=".." data-page="home" class="workspace">
     <main id="main-content" class="ws-main">
       <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-8">
-        <!-- 第一层：今日焦点（一进门就知道今天干什么） -->
-        <section class="rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-7 shadow-card">
+        <!-- 第一层：今日焦点（动态弥散光晕边框 + 一进门就知道今天干什么） -->
+        <section class="te-glow-card rounded-2xl bg-surface-container-lowest p-7 shadow-card">
           <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div class="max-w-xl">
               <h1 class="text-[28px] font-bold leading-snug tracking-tight text-primary">
@@ -24,18 +25,27 @@
               <div class="mt-5 flex flex-wrap items-center gap-3">
                 <a
                   id="continueBtn"
-                  class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-label-lg text-label-lg font-medium text-on-primary shadow-card transition-colors hover:bg-primary/90"
+                  class="te-spring-btn inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-label-lg text-label-lg font-medium text-on-primary shadow-card transition-colors hover:bg-primary/90"
                   href="course-learn.html"
                 >
                   <span id="continueBtnLabel">继续学习</span>
-                  <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  <span class="material-symbols-outlined notranslate text-[18px]" translate="no">arrow_forward</span>
                 </a>
                 <button
                   id="checkinBtn"
                   type="button"
-                  class="inline-flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5 font-label-lg text-label-lg text-primary transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60"
+                  class="te-spring-btn inline-flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5 font-label-lg text-label-lg text-primary transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   今日打卡
+                </button>
+                <button
+                  id="openQuickSheetBtn"
+                  type="button"
+                  onclick="window.TE_FLUID && window.TE_FLUID.openBottomSheet('half')"
+                  class="te-spring-btn inline-flex items-center gap-1.5 rounded-xl border border-outline-variant/80 bg-white px-3.5 py-2.5 font-label-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary"
+                >
+                  <span class="material-symbols-outlined notranslate text-[16px]" translate="no">bottom_sheets</span>
+                  <span>实训速览抽屉</span>
                 </button>
               </div>
             </div>
@@ -65,9 +75,9 @@
             <span class="font-label-sm text-on-surface-variant">三步完成一次完整教学能力训练</span>
           </div>
 
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-3" data-stagger-list>
             <!-- 步骤 1 -->
-            <article class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
+            <article data-tilt-card class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="inline-flex h-7 items-center rounded-lg bg-primary/10 px-2.5 font-label-sm font-semibold text-primary">第 1 步</span>
@@ -91,7 +101,7 @@
             </article>
 
             <!-- 步骤 2 -->
-            <article class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
+            <article data-tilt-card class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="inline-flex h-7 items-center rounded-lg bg-accent/10 px-2.5 font-label-sm font-semibold text-accent">第 2 步</span>
@@ -115,7 +125,7 @@
             </article>
 
             <!-- 步骤 3 -->
-            <article class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
+            <article data-tilt-card class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="inline-flex h-7 items-center rounded-lg bg-tertiary/10 px-2.5 font-label-sm font-semibold text-tertiary">第 3 步</span>
@@ -190,11 +200,12 @@
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261125"></script>
-    <script src="../assets/js/layout.js?v=20261125b"></script>
-    <script src="../assets/js/auth.js?v=20261125"></script>
-    <script src="../assets/js/api.js?v=20261125"></script>
-    <script src="../assets/js/checkin.js?v=20261125"></script>
-    <script src="../assets/js/pages/home.js?v=20261125"></script>
+    <script src="../assets/js/ui.js?v=20261201c"></script>
+    <script src="../assets/js/layout.js?v=20261201c"></script>
+    <script src="../assets/js/auth.js?v=20261201c"></script>
+    <script src="../assets/js/api.js?v=20261201c"></script>
+    <script src="../assets/js/checkin.js?v=20261201c"></script>
+    <script src="../assets/js/fluid-motion.js?v=20261201c" data-te-fluid="1"></script>
+    <script src="../assets/js/pages/home.js?v=20261201c"></script>
   </body>
 </html>

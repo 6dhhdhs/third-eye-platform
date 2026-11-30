@@ -53,7 +53,13 @@
   function setGauge(ringId, valueId, value, target) {
     var ring = document.getElementById(ringId);
     var label = document.getElementById(valueId);
-    if (label) label.textContent = value;
+    if (label) {
+      if (window.TE_FLUID && window.TE_FLUID.animateCountTo) {
+        window.TE_FLUID.animateCountTo(label, Number(value || 0));
+      } else {
+        label.textContent = value;
+      }
+    }
     if (ring) {
       var ratio = Math.max(0, Math.min(1, Number(value) / target));
       ring.setAttribute("stroke-dashoffset", String(Math.round(176 * (1 - ratio))));
@@ -88,7 +94,12 @@
     setGauge("ringReviews", "gaugeReviewsValue", reviews, 5);
 
     setText("metricCourses", Number(growth.coursesStarted || 0));
-    setText("metricPlans", Number(plans.total || growth.lessonPlans || 0));
+    var plansNode = document.getElementById("metricPlans");
+    if (plansNode && window.TE_FLUID && window.TE_FLUID.animateCountTo) {
+      window.TE_FLUID.animateCountTo(plansNode, Number(plans.total || growth.lessonPlans || 0));
+    } else {
+      setText("metricPlans", Number(plans.total || growth.lessonPlans || 0));
+    }
 
     var goal = home.todayGoal || {};
     var goalText = document.getElementById("goalText");

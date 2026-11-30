@@ -247,17 +247,37 @@
     var submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
 
-    window.TE_API.post("/api/speaking-submissions", {
-      topic: topicText,
-      subject: subject ? subject.value : "高中语文",
-      mentor: mentor ? mentor.value.trim() : "",
-      transcriptText: transcript,
-      videoName: selectedFile ? selectedFile.name : "",
-      videoSizeBytes: selectedFile ? selectedFile.size : 0,
-      durationSeconds: videoDurationSeconds,
-    })
+    var reqPromise;
+    if (selectedFile) {
+      var fd = new FormData();
+      fd.append("video", selectedFile);
+      fd.append("topic", topicText);
+      fd.append("subject", subject ? subject.value : "高中语文");
+      fd.append("mentor", mentor ? mentor.value.trim() : "");
+      fd.append("transcriptText", transcript);
+      fd.append("videoName", selectedFile.name);
+      fd.append("videoSizeBytes", String(selectedFile.size || 0));
+      fd.append("durationSeconds", String(videoDurationSeconds || 0));
+      reqPromise = window.TE_API.upload("/api/speaking-submissions", fd);
+    } else {
+      reqPromise = window.TE_API.post("/api/speaking-submissions", {
+        topic: topicText,
+        subject: subject ? subject.value : "高中语文",
+        mentor: mentor ? mentor.value.trim() : "",
+        transcriptText: transcript,
+        videoName: "",
+        videoSizeBytes: 0,
+        durationSeconds: 0,
+      });
+    }
+
+    reqPromise
       .then(function (data) {
-        window.TE.toast("说课已入库并完成五维评价", "正在打开诊断报告页。", "success");
+        window.TE.toast(
+          selectedFile ? "说课视频已上传并完成五维评价" : "说课已入库并完成五维评价",
+          "正在打开诊断报告页。",
+          "success",
+        );
         setTimeout(function () {
           window.location.href = "speaking-report.html?id=" + data.submission.id;
         }, 500);

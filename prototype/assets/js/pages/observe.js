@@ -26,6 +26,16 @@
   }
 
   function coverFor(task) {
+    if (task && task.videoUrl) {
+      var m = /^\/uploads\/videos\/([^/]+)\.(mp4|webm)$/i.exec(task.videoUrl);
+      if (m) {
+        var poster = "/uploads/videos/posters/" + m[1] + ".jpg";
+        if (window.TE_AUTH && window.TE_AUTH.resolveAssetUrl) {
+          return window.TE_AUTH.resolveAssetUrl(poster);
+        }
+        return poster;
+      }
+    }
     return COVERS[task.subject] || FALLBACK_COVER;
   }
 

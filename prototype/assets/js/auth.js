@@ -331,10 +331,32 @@
     }
 
     var cached = getStoredUser();
+    if (page === "admin" && cached && cached.role !== "admin") {
+      window.location.replace("home.html");
+      return;
+    }
+    if (page === "teacher" && cached && cached.role !== "teacher" && cached.role !== "admin") {
+      window.location.replace("home.html");
+      return;
+    }
     if (cached) applyUser(cached);
 
     fetchMe()
       .then(function (user) {
+        if (page === "admin" && user.role !== "admin") {
+          window.TE.toast("无访问权限", "该页面仅限系统管理员访问。", "error");
+          setTimeout(function () {
+            window.location.replace("home.html");
+          }, 500);
+          return;
+        }
+        if (page === "teacher" && user.role !== "teacher" && user.role !== "admin") {
+          window.TE.toast("无访问权限", "该页面仅限指导教师或管理员访问。", "error");
+          setTimeout(function () {
+            window.location.replace("home.html");
+          }, 500);
+          return;
+        }
         applyUser(user);
       })
       .catch(function (error) {

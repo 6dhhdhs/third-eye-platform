@@ -40,7 +40,7 @@ export async function list(req, res) {
 
 export async function create(req, res) {
   const input = validateSpeakingInput(req.body)
-  const data = await speakingService.createSubmission(req.auth.userId, input)
+  const data = await speakingService.createSubmission(req.auth.userId, input, req.file || null)
   res.status(201).json({ ok: true, data })
 }
 

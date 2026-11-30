@@ -14,16 +14,55 @@
     ? playBtn.querySelector(".material-symbols-outlined")
     : null;
   var video = document.getElementById("courseVideo");
+  var playerBox = document.getElementById("coursePlayerBox");
   var videoProgress = document.getElementById("videoProgress");
   var progressTrack = document.getElementById("courseProgressTrack");
   var replayBtn = document.getElementById("courseReplayBtn");
   var forwardBtn = document.getElementById("courseForwardBtn");
+  var rateBtn = document.getElementById("courseRateBtn");
+  var muteBtn = document.getElementById("courseMuteBtn");
+  var fullscreenBtn = document.getElementById("courseFullscreenBtn");
+  var sourceLabel = document.getElementById("videoSourceLabel");
   var videoTime = document.getElementById("videoTime");
   var lessonProgress = document.getElementById("lessonProgress");
   var lessonProgressText = document.getElementById("lessonProgressText");
   var progressHint = document.getElementById("progressHint");
   var chapterList = document.getElementById("chapterList");
   var completeBtn = document.getElementById("completeLesson");
+  var RATES = [1, 1.25, 1.5, 0.75];
+  var rateIndex = 0;
+
+  function resolveVideoUrl(rawUrl) {
+    if (!rawUrl) return "../assets/video/demo-classroom-720p.mp4";
+    if (window.TE_AUTH && window.TE_AUTH.resolveAssetUrl) {
+      return window.TE_AUTH.resolveAssetUrl(rawUrl);
+    }
+    return rawUrl;
+  }
+
+  function inferPosterUrl(rawUrl) {
+    if (!rawUrl) return "../assets/video/demo-poster.jpg";
+    var match = /^\/uploads\/videos\/([^/]+)\.(mp4|webm)$/i.exec(rawUrl);
+    if (match) {
+      return resolveVideoUrl("/uploads/videos/posters/" + match[1] + ".jpg");
+    }
+    return "../assets/video/demo-poster.jpg";
+  }
+
+  function loadLessonMedia(lesson) {
+    if (!video || !lesson) return;
+    var resolved = resolveVideoUrl(lesson.videoUrl);
+    if (video.getAttribute("data-src") !== resolved) {
+      video.setAttribute("data-src", resolved);
+      video.poster = inferPosterUrl(lesson.videoUrl);
+      video.src = resolved;
+      video.load();
+    }
+    video.setAttribute("aria-label", lesson.title + " · 课程教学视频");
+    if (sourceLabel) {
+      sourceLabel.textContent = lesson.videoUrl ? "真实教学视频" : "默认演示视频";
+    }
+  }
 
   var course = null;
   var lessons = [];
@@ -226,6 +265,113 @@
     }
   }
 
+  /* ---------------- 互动随堂自测（按章节动态出题与即时判分） ---------------- */
+  var QUIZ_BANK = [
+    {
+      q: "1. 在「实证课堂观察」的立场下，观察笔记最应该优先记录哪类信息？",
+      options: [
+        "这节课气氛非常活跃，老师讲得很精彩",
+        "02:15 教师提出开放式追问后留白 4 秒，后排 3 名学生举手补充证据",
+        "学生整体表现不错，达到了预期效果",
+      ],
+      answer: 1,
+      explain: "实证观察强调「先记可核验的课堂事实（含时间点与行为），再做教学归因」，避免空泛的主观评价。",
+    },
+    {
+      q: "2. 主动学习法（Active Learning）与翻转课堂最核心的课堂时间重构原则是？",
+      options: [
+        "把全部课堂时间用来播放长视频减少师生互动",
+        "将基础概念讲授适度前置，把课堂面对面时间留给深度追问、同伴讨论与个别化指导",
+        "取消教师引导，完全让学生自由讨论",
+      ],
+      answer: 1,
+      explain: "翻转与主动学习的本质是提升课堂高阶思维密度，教师角色从单向灌输者转为脚手架搭建者与诊断者。",
+    },
+    {
+      q: "3. 使用 FIAS 或时间戳标注分析师生言语互动时，为什么建议配合「候答时间」一起记录？",
+      options: [
+        "便于统计视频总长度",
+        "充足的候答时间（3–5 秒）能显著提高学生回答的完整性与思维深度，是重要教学证据",
+        "仅为了满足字数要求",
+      ],
+      answer: 1,
+      explain: "大量课堂研究（Rowe 等）证实，教师将候答时间延长至 3 秒以上，学生高阶推理与主动追问比例会明显上升。",
+    },
+  ];
+
+  function renderQuiz() {
+    var host = document.getElementById("quizQuestions");
+    var badge = document.getElementById("quizScoreBadge");
+    var fb = document.getElementById("quizFeedback");
+    var submitBtn = document.getElementById("submitQuizBtn");
+    if (!host || !submitBtn) return;
+
+    if (badge) {
+      badge.textContent = "未作答";
+      badge.className = "rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-medium text-on-surface-variant";
+    }
+    if (fb) fb.textContent = "选完 3 题后点击提交，即可查看解析与掌握度。";
+
+    host.innerHTML = QUIZ_BANK.map(function (item, idx) {
+      return (
+        '<div class="rounded-lg border border-outline-variant/60 bg-white p-3.5" data-quiz-idx="' + idx + '">' +
+        '<p class="text-[13px] font-semibold text-primary">' + item.q + "</p>" +
+        '<div class="mt-2 space-y-1.5">' +
+        item.options
+          .map(function (opt, oidx) {
+            return (
+              '<label class="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 text-[12px] text-on-surface-variant transition-colors hover:bg-surface-container-low">' +
+              '<input type="radio" name="te_quiz_' + idx + '" value="' + oidx + '" class="mt-0.5 accent-primary" />' +
+              "<span>" + opt + "</span></label>"
+            );
+          })
+          .join("") +
+        '</div><p class="quiz-exp mt-2 rounded-md bg-surface-container-low px-2.5 py-1.5 text-[11px] text-on-surface-variant" hidden></p></div>'
+      );
+    }).join("");
+
+    submitBtn.onclick = function () {
+      var correct = 0;
+      var answered = 0;
+      QUIZ_BANK.forEach(function (item, idx) {
+        var checked = host.querySelector('input[name="te_quiz_' + idx + '"]:checked');
+        var card = host.querySelector('[data-quiz-idx="' + idx + '"]');
+        var exp = card && card.querySelector(".quiz-exp");
+        if (checked) answered += 1;
+        var ok = checked && Number(checked.value) === item.answer;
+        if (ok) correct += 1;
+        if (exp) {
+          exp.hidden = false;
+          exp.textContent = (ok ? "✓ 回答正确：" : "✕ 建议再思考：") + item.explain;
+          exp.className =
+            "quiz-exp mt-2 rounded-md px-2.5 py-1.5 text-[11px] " +
+            (ok ? "bg-tertiary-fixed/50 text-tertiary" : "bg-error-container/50 text-error");
+        }
+      });
+      if (answered < QUIZ_BANK.length) {
+        window.TE.toast("还有未作答题目", "请完成全部 3 道自测题后再提交。", "info");
+        return;
+      }
+      var score = Math.round((correct / QUIZ_BANK.length) * 100);
+      if (badge) {
+        badge.textContent = correct + " / " + QUIZ_BANK.length + " 题正确 · " + score + " 分";
+        badge.className =
+          "rounded-full px-2.5 py-0.5 text-[11px] font-semibold " +
+          (correct === QUIZ_BANK.length ? "bg-tertiary-fixed text-tertiary" : "bg-accent/15 text-accent");
+        if (window.TE_FLUID && window.TE_FLUID.playAnimate) {
+          window.TE_FLUID.playAnimate(badge, correct === QUIZ_BANK.length ? "tada" : "bounceIn");
+        }
+      }
+      if (fb) {
+        fb.textContent =
+          correct === QUIZ_BANK.length
+            ? "全部答对！你已掌握本节核心观察概念，可以点击右上角「完成本节学习」。"
+            : "已判分，请结合上方解析复盘错题后继续学习。";
+      }
+      window.TE.toast("随堂自测完成", "得分 " + score + " 分（答对 " + correct + "/" + QUIZ_BANK.length + " 题）。", correct >= 2 ? "success" : "info");
+    };
+  }
+
   /* ---------------- 切换章节 ---------------- */
 
   function switchLesson(lessonId) {
@@ -235,8 +381,13 @@
     })[0];
     if (!lesson) return;
     current = lesson;
+    loadLessonMedia(current);
     renderHeader();
     renderChapters();
+    renderQuiz();
+    if (playerBox && window.TE_FLUID && window.TE_FLUID.playAnimate) {
+      window.TE_FLUID.playAnimate(playerBox, "fadeIn");
+    }
     seekPlayer(lesson.progress.lastPositionSeconds || 0);
     renderProgress();
   }
@@ -244,7 +395,7 @@
   /* ---------------- 进度上报 ---------------- */
 
   function reportTick() {
-    if (!current || saving) return;
+    if (!current || !current.id || saving) return;
     var remaining = current.durationSeconds - current.progress.watchedSeconds;
     if (remaining <= 0) {
       setPlaying(false);
@@ -306,6 +457,34 @@
     forwardBtn.addEventListener("click", function (event) {
       event.stopPropagation();
       seekPlayer(Math.min(playerDuration(), position + 10));
+    });
+  }
+  if (rateBtn && video) {
+    rateBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      rateIndex = (rateIndex + 1) % RATES.length;
+      video.playbackRate = RATES[rateIndex];
+      rateBtn.textContent = RATES[rateIndex].toFixed(RATES[rateIndex] === 1 ? 1 : 2).replace(/0$/, "") + "x";
+    });
+  }
+  if (muteBtn && video) {
+    muteBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      video.muted = !video.muted;
+      var icon = muteBtn.querySelector(".material-symbols-outlined");
+      if (icon) icon.textContent = video.muted ? "volume_off" : "volume_up";
+    });
+  }
+  if (fullscreenBtn && playerBox) {
+    fullscreenBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(function () {});
+      } else if (playerBox.requestFullscreen) {
+        playerBox.requestFullscreen().catch(function () {});
+      } else if (video && video.requestFullscreen) {
+        video.requestFullscreen().catch(function () {});
+      }
     });
   }
   if (progressTrack) {
@@ -390,14 +569,53 @@
       lessons = course.lessons || [];
       if (!lessons.length) throw new Error("该课程还没有发布章节。");
       current = pickLesson();
+      loadLessonMedia(current);
       renderHeader();
       renderChapters();
+      renderQuiz();
       seekPlayer(current.progress.lastPositionSeconds || 0);
       renderProgress();
     });
   }
 
+  function loadStandaloneVideo(videoId) {
+    return window.TE_API.get("/api/videos/" + videoId).then(function (data) {
+      var v = data.video;
+      course = {
+        id: 0,
+        title: "精选教学视频课例",
+        subject: v.subject || "教育通识",
+        category: v.category || "教学视频",
+      };
+      current = {
+        id: 0,
+        title: v.title,
+        sortOrder: 1,
+        durationSeconds: Number(v.durationSeconds || 0),
+        videoUrl: v.videoUrl,
+        progress: { watchedSeconds: 0, lastPositionSeconds: 0, status: "in_progress" },
+      };
+      lessons = [current];
+      loadLessonMedia(current);
+      renderHeader();
+      renderChapters();
+      renderProgress();
+      if (completeBtn) completeBtn.hidden = true;
+      if (progressHint) {
+        progressHint.textContent = v.description || "正在播放精选教学视频素材，可随时切回体系课程继续学习。";
+      }
+      window.TE_API.post("/api/videos/" + v.id + "/watch", {}).catch(function () {});
+    });
+  }
+
   function boot() {
+    var videoId = Number(window.TE.param("video"));
+    if (videoId) {
+      loadStandaloneVideo(videoId).catch(function (error) {
+        window.TE_API.toastError(error, "视频加载失败");
+      });
+      return;
+    }
     var courseId = Number(window.TE.param("course"));
     if (courseId) {
       loadCourse(courseId).catch(function (error) {

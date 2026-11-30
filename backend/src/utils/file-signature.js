@@ -30,3 +30,24 @@ export function detectAvatarExtension(buffer) {
   }
   return null
 }
+
+/**
+ * 通过文件头魔数识别视频真实格式（MP4 / WebM），防止伪造扩展名或 MIME。
+ */
+export function detectVideoExtension(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null
+  // ISO Base Media File Format (MP4 / M4V / MOV): bytes 4..7 == 'ftyp'
+  if (buffer.toString('ascii', 4, 8) === 'ftyp') {
+    return '.mp4'
+  }
+  // WebM / Matroska EBML header: 1A 45 DF A3
+  if (
+    buffer[0] === 0x1a &&
+    buffer[1] === 0x45 &&
+    buffer[2] === 0xdf &&
+    buffer[3] === 0xa3
+  ) {
+    return '.webm'
+  }
+  return null
+}

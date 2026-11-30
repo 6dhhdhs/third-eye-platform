@@ -1,7 +1,44 @@
+import { promises as fs } from 'node:fs'
+import path from 'node:path'
 import { pool } from '../db.js'
+import { config } from '../config.js'
 import { AppError, ErrorCodes } from '../utils/AppError.js'
 import { recordStatement } from '../utils/events.js'
+import { detectVideoExtension } from '../utils/file-signature.js'
 import { buildSpeakingReport, SPEAKING_DISCLAIMER } from '../rules/speaking-rule.js'
+
+const SPEAKING_VIDEO_DIR = path.join(config.uploadsDir, 'videos', 'speaking')
+
+async function readMagic(filePath) {
+  const fh = await fs.open(filePath, 'r')
+  try {
+    const buf = Buffer.alloc(32)
+    const { bytesRead } = await fh.read(buf, 0, 32, 0)
+    return buf.subarray(0, bytesRead)
+  } finally {
+    await fh.close()
+  }
+}
+
+async function persistSpeakingVideo(userId, file) {
+  if (!file || !file.path) return null
+  const magic = await readMagic(file.path)
+  const realExt = detectVideoExtension(magic)
+  if (!realExt) {
+    await fs.unlink(file.path).catch(() => {})
+    throw new AppError(415, ErrorCodes.UNSUPPORTED_FILE, '说课视频仅支持真实的 MP4 或 WebM 格式。')
+  }
+  await fs.mkdir(SPEAKING_VIDEO_DIR, { recursive: true })
+  const finalName = `spk-u${userId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}${realExt}`
+  const finalPath = path.join(SPEAKING_VIDEO_DIR, finalName)
+  await fs.rename(file.path, finalPath)
+  const stat = await fs.stat(finalPath)
+  return {
+    videoUrl: `/uploads/videos/speaking/${finalName}`,
+    videoName: (file.originalname || finalName).slice(0, 255),
+    videoSizeBytes: stat.size,
+  }
+}
 
 function parseJson(value, fallback) {
   if (value == null) return fallback
@@ -22,6 +59,7 @@ function toSubmission(row) {
     transcriptText: row.transcript_text ?? '',
     videoName: row.video_name ?? null,
     videoSizeBytes: Number(row.video_size_bytes || 0),
+    videoUrl: row.video_url ?? null,
     durationSeconds: Number(row.duration_seconds || 0),
     status: row.status,
     totalScore: row.total_score == null ? null : Number(row.total_score),
@@ -59,23 +97,29 @@ export async function listSubmissions(userId, limit = 20) {
   return rows.map(toSubmission)
 }
 
-export async function createSubmission(userId, input) {
+export async function createSubmission(userId, input, uploadedFile = null) {
+  const savedVideo = uploadedFile ? await persistSpeakingVideo(userId, uploadedFile) : null
+  const finalVideoName = savedVideo ? savedVideo.videoName : input.videoName || null
+  const finalVideoSize = savedVideo ? savedVideo.videoSizeBytes : input.videoSizeBytes || 0
+  const finalVideoUrl = savedVideo ? savedVideo.videoUrl : null
+
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
     const [result] = await conn.execute(
       `INSERT INTO speaking_submissions
          (user_id, topic, subject, mentor, transcript_text,
-          video_name, video_size_bytes, duration_seconds, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'completed')`,
+          video_name, video_size_bytes, video_url, duration_seconds, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed')`,
       [
         userId,
         input.topic,
         input.subject,
         input.mentor || null,
         input.transcriptText || null,
-        input.videoName || null,
-        input.videoSizeBytes || 0,
+        finalVideoName,
+        finalVideoSize,
+        finalVideoUrl,
         input.durationSeconds || 0,
       ],
     )

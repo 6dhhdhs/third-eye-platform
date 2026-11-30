@@ -1,7 +1,8 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta
@@ -10,7 +11,7 @@
     />
     <title>AI 评教案 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
   </head>
   <body data-root=".." data-page="lesson-review" class="workspace">
     <main id="main-content" class="ws-main">
@@ -114,7 +115,7 @@
             <div class="panel-head">
               <div>
                 <h2 id="content-title">2. 教案正文</h2>
-                <p class="muted">粘贴教案文本或上传 TXT 文档。</p>
+                <p class="muted">粘贴教案文本，或直接上传 Word（.docx）、PDF、Markdown / TXT 文档。</p>
               </div>
               <div
                 class="panel-actions"
@@ -200,17 +201,16 @@
                   点击选择或拖入文档
                 </p>
                 <p class="hint">
-                  当前支持 TXT（UTF-8），单个文件不超过 10MB；DOCX / PDF
-                  请先转为文本。
+                  支持 Word（.docx）、PDF（.pdf）、Markdown（.md）与纯文本（.txt），单个文件不超过 10MB，自动提取正文参与六维诊断。
                 </p>
-                <input id="planFile" type="file" accept=".txt,text/plain" hidden />
+                <input id="planFile" type="file" accept=".docx,.pdf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden />
               </div>
               <div id="fileInfo" hidden class="notice" style="margin-top: 12px">
-                <span class="material-symbols-outlined">description</span>
+                <span class="material-symbols-outlined notranslate" translate="no">description</span>
                 <span>
                   <strong id="fileName">未选择文件</strong>
                   <span class="muted" id="fileMeta"></span><br />
-                  上传后服务器会读取 TXT 正文并用于分析；文件保存在后端 uploads 目录，仅本人可访问。
+                  上传后服务器会自动解析 Word / PDF / TXT 正文并用于六维评价；原文件保存在私有目录，仅本人与指导教师可访问。
                 </span>
               </div>
               <div class="field" style="margin-top: 12px">
@@ -399,11 +399,11 @@
       </p>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261125b"></script>
-    <script src="../assets/js/auth.js?v=20261120"></script>
-    <script src="../assets/js/api.js?v=20261120"></script>
-    <script src="../assets/js/pages/lesson-review.js?v=20261110b"></script>
+    <script src="../assets/js/ui.js?v=20261201c"></script>
+    <script src="../assets/js/layout.js?v=20261201c"></script>
+    <script src="../assets/js/auth.js?v=20261201c"></script>
+    <script src="../assets/js/api.js?v=20261201c"></script>
+    <script src="../assets/js/pages/lesson-review.js?v=20261201c"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

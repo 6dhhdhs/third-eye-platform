@@ -62,7 +62,7 @@
       title: "原型入口",
       items: [
         {
-          file: "index.html",
+          file: "overview.html",
           label: "原型总览",
           desc: "页面地图、跳转规则与设计说明",
         },
@@ -231,17 +231,18 @@
       "</div>" +
       '<div class="flex shrink-0 items-center gap-space-sm md:gap-space-md">' +
       '<div class="relative hidden items-center md:flex">' +
-      '<span class="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-on-surface-variant">search</span>' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pointer-events-none absolute left-3 text-on-surface-variant"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
       '<input id="te-search" type="search" aria-label="搜索课程" class="w-52 rounded-full bg-surface-container-low py-2 pl-9 pr-14 font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/10 lg:w-60" placeholder="搜索课程…" />' +
       '<kbd class="pointer-events-none absolute right-3 rounded bg-surface-container-high px-1.5 py-0.5 font-label-sm text-[10px] text-on-surface-variant">' +
       kbdHint +
       "</kbd>" +
       "</div>" +
-      '<button id="te-notify" type="button" aria-label="通知提醒" class="relative rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">' +
-      '<span class="material-symbols-outlined text-[22px]">notifications</span>' +
+      '<button id="te-notify" type="button" aria-label="消息通知" title="消息通知" class="relative rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+      '<span id="te-notify-dot" hidden class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white"></span>' +
       "</button>" +
       '<button id="te-menu-btn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="te-mobile-nav" class="rounded-lg p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high xl:hidden">' +
-      '<span class="material-symbols-outlined text-[24px]">menu</span>' +
+      '<span class="material-symbols-outlined notranslate text-[24px]" translate="no">menu</span>' +
       "</button>" +
       '<div id="te-head-continue" class="hidden min-w-0 items-center"></div>' +
       "</div>" +
@@ -316,13 +317,93 @@
       }
     });
 
-    header.querySelector("#te-notify").addEventListener("click", function () {
-      window.TE.toast(
-        "暂无新通知",
-        "完成课堂观察或教案评价后，这里会收到能力诊断提醒。",
-        "info",
-      );
+    /* ---------- 真实站内通知抽屉 ---------- */
+    var notifyBtn = header.querySelector("#te-notify");
+    var notifyDot = header.querySelector("#te-notify-dot");
+    var notifOverlay = document.createElement("div");
+    notifOverlay.id = "te-notif-drawer";
+    notifOverlay.className = "fixed inset-0 z-[96] hidden";
+    notifOverlay.innerHTML =
+      '<div class="absolute inset-0 bg-on-surface/25 backdrop-blur-[2px]" data-notif-close></div>' +
+      '<aside role="dialog" aria-modal="true" aria-label="站内消息通知" class="te-drawer-panel absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-outline-variant/60 bg-surface-container-lowest shadow-floating">' +
+      '<div class="flex items-center justify-between border-b border-outline-variant/50 px-5 py-4">' +
+      '<div><h2 class="text-[16px] font-bold text-primary">消息通知</h2><p class="text-[12px] text-outline">教师点评与系统学习提醒实时推送</p></div>' +
+      '<div class="flex items-center gap-2">' +
+      '<button type="button" id="te-notif-readall" class="rounded-lg px-2.5 py-1 text-[12px] font-medium text-primary hover:bg-surface-container-low">全部已读</button>' +
+      '<button type="button" data-notif-close aria-label="关闭通知" class="rounded-lg p-1.5 text-outline hover:bg-surface-container-low hover:text-primary"><span class="material-symbols-outlined notranslate text-[19px]" translate="no">close</span></button>' +
+      "</div></div>" +
+      '<div id="te-notif-list" class="flex-1 space-y-2.5 overflow-y-auto p-4 text-[13px]"></div>' +
+      "</aside>";
+    body.appendChild(notifOverlay);
+
+    function escN(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function refreshNotifications(renderList) {
+      if (!window.TE_AUTH || !window.TE_AUTH.getToken || !window.TE_AUTH.getToken()) return;
+      window.TE_AUTH.request("/api/notifications")
+        .then(function (data) {
+          var unread = Number((data && data.unreadCount) || 0);
+          if (notifyDot) notifyDot.hidden = unread <= 0;
+          if (!renderList) return;
+          var list = notifOverlay.querySelector("#te-notif-list");
+          var items = (data && data.items) || [];
+          if (!items.length) {
+            list.innerHTML =
+              '<div class="rounded-xl border border-dashed border-outline-variant py-12 text-center text-[13px] text-outline">暂无消息通知<br /><span class="text-[11px]">指导教师点评你的作业后，这里会立刻收到提醒。</span></div>';
+            return;
+          }
+          list.innerHTML = items
+            .map(function (n) {
+              return (
+                '<button type="button" data-nid="' + n.id + '" data-nlink="' + escN(n.linkUrl || "") + '" class="w-full rounded-xl border p-3.5 text-left transition-colors hover:bg-surface-container-low ' +
+                (n.isRead ? "border-outline-variant/50 bg-white opacity-75" : "border-primary/25 bg-primary/[0.03]") +
+                '">' +
+                '<div class="flex items-start justify-between gap-2">' +
+                '<span class="font-semibold text-primary">' + (n.isRead ? "" : '<span class="mr-1.5 inline-block h-2 w-2 rounded-full bg-accent"></span>') + escN(n.title) + "</span>" +
+                '<span class="shrink-0 text-[11px] text-outline">' + escN(String(n.createdAt || "").slice(5, 16).replace("T", " ")) + "</span></div>" +
+                '<p class="mt-1 text-[12px] leading-relaxed text-on-surface-variant">' + escN(n.body) + "</p></button>"
+              );
+            })
+            .join("");
+
+          list.querySelectorAll("[data-nid]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-nid");
+              var link = btn.getAttribute("data-nlink");
+              window.TE_AUTH.request("/api/notifications/" + id + "/read", { method: "POST" }).catch(function () {});
+              notifOverlay.classList.add("hidden");
+              if (link) {
+                window.location.href = link.indexOf("/") === -1 ? url("pages/" + link) : link;
+              } else {
+                refreshNotifications(false);
+              }
+            });
+          });
+        })
+        .catch(function () {});
+    }
+
+    notifOverlay.querySelectorAll("[data-notif-close]").forEach(function (el) {
+      el.addEventListener("click", function () { notifOverlay.classList.add("hidden"); });
     });
+    notifOverlay.querySelector("#te-notif-readall").addEventListener("click", function () {
+      if (!window.TE_AUTH) return;
+      window.TE_AUTH.request("/api/notifications/read-all", { method: "POST" })
+        .then(function () {
+          refreshNotifications(true);
+          window.TE.toast("已全部标记已读", "", "info");
+        })
+        .catch(function () {});
+    });
+
+    notifyBtn.addEventListener("click", function () {
+      notifOverlay.classList.remove("hidden");
+      refreshNotifications(true);
+    });
+
+    setTimeout(function () { refreshNotifications(false); }, 600);
   }
 
   /* ---------- 左侧导航（所有内页与首页一致） ---------- */
@@ -351,7 +432,13 @@
         );
       }).join("") +
       '</nav><div class="sidebar-bottom">' +
-      '<button type="button" id="te-open-map" class="sidebar-help" style="width:100%;text-align:left;background:transparent;border:0;cursor:pointer"><span class="material-symbols-outlined">map</span><span class="sidebar-label">全部页面</span></button>' +
+      '<a id="te-teacher-entry" class="sidebar-help" href="' +
+      url("pages/teacher.html") +
+      '" hidden><span class="material-symbols-outlined notranslate" translate="no">school</span><span class="sidebar-label">返回教师工作台</span></a>' +
+      '<a id="te-admin-entry" class="sidebar-help" href="' +
+      url("pages/admin.html") +
+      '" hidden><span class="material-symbols-outlined notranslate" translate="no">admin_panel_settings</span><span class="sidebar-label">返回管理后台</span></a>' +
+      '<button type="button" id="te-open-map" class="sidebar-help" style="width:100%;text-align:left;background:transparent;border:0;cursor:pointer"><span class="material-symbols-outlined notranslate" translate="no">map</span><span class="sidebar-label">全部页面</span></button>' +
       '<div class="sidebar-user">' +
       '<a class="sidebar-user-main" href="' +
       url("pages/profile.html") +
@@ -367,7 +454,17 @@
     (function applyCachedUser(tries) {
       if (window.TE_AUTH && window.TE_AUTH.getUser && window.TE_AUTH.applyUser) {
         var cachedUser = window.TE_AUTH.getUser();
-        if (cachedUser) window.TE_AUTH.applyUser(cachedUser);
+        if (cachedUser) {
+          window.TE_AUTH.applyUser(cachedUser);
+          var adminEntry = sidebar.querySelector("#te-admin-entry");
+          if (adminEntry && cachedUser.role === "admin") {
+            adminEntry.hidden = false;
+          }
+          var teacherEntry = sidebar.querySelector("#te-teacher-entry");
+          if (teacherEntry && (cachedUser.role === "teacher" || cachedUser.role === "admin")) {
+            teacherEntry.hidden = false;
+          }
+        }
         return;
       }
       if ((tries || 0) < 40) {
@@ -631,6 +728,13 @@
     buildPrototypeMap();
     scheduleContinueReminder();
     protectIconLigatures(document);
+
+    if (!window.TE_FLUID && !document.querySelector('script[data-te-fluid]')) {
+      var fluidScript = document.createElement("script");
+      fluidScript.src = url("assets/js/fluid-motion.js?v=20261130");
+      fluidScript.setAttribute("data-te-fluid", "1");
+      document.body.appendChild(fluidScript);
+    }
 
     if (typeof MutationObserver !== "undefined") {
       new MutationObserver(function (mutations) {

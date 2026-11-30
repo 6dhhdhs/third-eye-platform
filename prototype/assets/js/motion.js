@@ -37,7 +37,7 @@
       match[0].indexOf(".") === -1 ? 0 : match[0].split(".")[1].length;
     var prefix = raw.slice(0, match.index);
     var suffix = raw.slice(match.index + match[0].length);
-    var duration = 900;
+    var duration = 460;
     var start = 0;
 
     function frame(now) {

@@ -30,14 +30,23 @@
     var t = toneMap[tone] || toneMap.success;
 
     var node = document.createElement("div");
+    var enterAnim =
+      tone === "error"
+        ? "animate__animated animate__shakeX"
+        : tone === "info"
+          ? "animate__animated animate__fadeInDown"
+          : "animate__animated animate__bounceInRight";
     node.className =
-      "flex max-w-sm items-start gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-floating border border-outline-variant/60 transition-all duration-300 translate-y-[-8px] opacity-0";
+      "flex max-w-sm items-start gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-floating border border-outline-variant/60 transition-opacity duration-300 " +
+      enterAnim;
+
+    var iconHtml =
+      tone === "error" || tone === "info"
+        ? '<span class="material-symbols-outlined notranslate ' + t.color + ' text-[21px]" translate="no">' + t.icon + "</span>"
+        : '<span class="te-check-wrap" aria-hidden="true"><svg class="te-check-svg" viewBox="0 0 24 24"><circle class="te-check-circle" cx="12" cy="12" r="11" /><path class="te-check-path" d="M7 12.5l3.2 3.3L17.2 8.8" /></svg></span>';
+
     node.innerHTML =
-      '<span class="material-symbols-outlined ' +
-      t.color +
-      ' text-[20px]">' +
-      t.icon +
-      "</span>" +
+      iconHtml +
       '<div class="flex flex-col gap-0.5">' +
       '<span class="font-label-lg text-label-lg text-on-surface"></span>' +
       (detail
@@ -48,12 +57,9 @@
     if (detail) node.querySelector("span.font-label-sm").textContent = detail;
 
     host.appendChild(node);
-    requestAnimationFrame(function () {
-      node.classList.remove("translate-y-[-8px]", "opacity-0");
-    });
 
     setTimeout(function () {
-      node.classList.add("translate-y-[-8px]", "opacity-0");
+      node.style.opacity = "0";
       setTimeout(function () {
         node.remove();
       }, 300);
@@ -151,6 +157,17 @@
   function param(name) {
     return new URLSearchParams(window.location.search).get(name);
   }
+
+  /* ---------- 统一绑定 PDF / 打印报告导出 ---------- */
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-print-pdf]") : null;
+    if (!btn) return;
+    e.preventDefault();
+    toast("正在生成打印视图", "请在打印对话框目标打印机中选择「另存为 PDF」即可保存归档。", "info");
+    setTimeout(function () {
+      window.print();
+    }, 180);
+  });
 
   window.TE = { toast: toast, confirm: confirmDialog, param: param };
 })(window, document);

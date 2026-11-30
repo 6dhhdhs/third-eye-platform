@@ -758,25 +758,70 @@
 
   /* ---------------- 加载 ---------------- */
 
+  function resolveStageVideoUrl(rawUrl) {
+    if (!rawUrl) return "../assets/video/demo-classroom-720p.mp4";
+    if (window.TE_AUTH && window.TE_AUTH.resolveAssetUrl) {
+      return window.TE_AUTH.resolveAssetUrl(rawUrl);
+    }
+    return rawUrl;
+  }
+
+  function inferStagePosterUrl(rawUrl) {
+    if (!rawUrl) return "../assets/video/demo-poster.jpg";
+    var match = /^\/uploads\/videos\/([^/]+)\.(mp4|webm)$/i.exec(rawUrl);
+    if (match) {
+      return resolveStageVideoUrl("/uploads/videos/posters/" + match[1] + ".jpg");
+    }
+    return "../assets/video/demo-poster.jpg";
+  }
+
+  var stageRateBtn = document.getElementById("stageRateBtn");
+  var stageMuteBtn = document.getElementById("stageMuteBtn");
+  var STAGE_RATES = [1, 1.25, 1.5, 0.75];
+  var stageRateIdx = 0;
+
+  if (stageRateBtn && stageVideo) {
+    stageRateBtn.addEventListener("click", function () {
+      stageRateIdx = (stageRateIdx + 1) % STAGE_RATES.length;
+      stageVideo.playbackRate = STAGE_RATES[stageRateIdx];
+      stageRateBtn.textContent =
+        STAGE_RATES[stageRateIdx].toFixed(STAGE_RATES[stageRateIdx] === 1 ? 1 : 2).replace(/0$/, "") + "x";
+    });
+  }
+  if (stageMuteBtn && stageVideo) {
+    stageMuteBtn.addEventListener("click", function () {
+      stageVideo.muted = !stageVideo.muted;
+      var icon = stageMuteBtn.querySelector(".material-symbols-outlined");
+      if (icon) icon.textContent = stageVideo.muted ? "volume_off" : "volume_up";
+    });
+  }
+
   function renderHeader() {
     document.getElementById("taskTitle").textContent = task.title;
     if (stageVideo) {
+      var resolved = resolveStageVideoUrl(task.videoUrl);
+      if (stageVideo.getAttribute("data-src") !== resolved) {
+        stageVideo.setAttribute("data-src", resolved);
+        stageVideo.poster = inferStagePosterUrl(task.videoUrl);
+        stageVideo.src = resolved;
+        stageVideo.load();
+      }
       stageVideo.setAttribute(
         "aria-label",
-        task.title + " · 模拟课堂演示视频",
+        task.title + " · 真实课堂观察录像",
       );
     }
     var stagePill = document.getElementById("stageSourcePill");
     if (stagePill) {
-      stagePill.textContent = "演示视频 · 可播放";
+      stagePill.textContent = task.videoUrl ? "真实课例录像 · 可播放" : "演示视频 · 可播放";
     }
     document.getElementById("taskSubject").textContent =
       task.subject + " · " + task.lessonTitle;
     document.getElementById("taskDuration").textContent =
       stageVideo && isFinite(stageVideo.duration) && stageVideo.duration > 0
-        ? "演示片 " + clock(stageVideo.duration)
-        : Math.round(task.durationSeconds / 60) + " 分钟";
-    document.getElementById("taskSource").textContent = "演示片段";
+        ? "课例 " + clock(stageVideo.duration)
+        : clock(task.durationSeconds);
+    document.getElementById("taskSource").textContent = task.videoUrl ? "教学视频素材库" : "演示片段";
     if (task.instructions) {
       document.getElementById("taskInstructions").textContent =
         task.instructions;

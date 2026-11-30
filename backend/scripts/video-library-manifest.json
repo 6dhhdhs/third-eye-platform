@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "active-learning-method",
+    "title": "主动学习教学法：如何让课堂从单向讲授转向深度参与",
+    "subject": "教育通识",
+    "gradeLevel": "全学段",
+    "category": "教学法微课",
+    "description": "系统拆解主动学习法（Active Learning）的核心原则与课堂组织策略，展示同伴讨论、概念检测与支架式提问如何显著提升学生课堂投入度，适合师范生建立以学生为中心的课堂观察视角。",
+    "credit": "Sprouts（Wikimedia Commons · CC BY 3.0）",
+    "videoUrl": "/uploads/videos/active-learning-method.mp4",
+    "posterUrl": "/uploads/videos/posters/active-learning-method.jpg",
+    "durationSeconds": 413,
+    "fileSizeBytes": 12405981
+  },
+  {
+    "slug": "flipped-high-school-classroom",
+    "title": "翻转课堂一线教学实录：中学课堂互动与个别化指导",
+    "subject": "教育通识",
+    "gradeLevel": "高中",
+    "category": "课堂实录",
+    "description": "真实一线中学课堂实景录像与授课教师访谈，记录教师如何将知识讲授前置、把宝贵的课堂时间留给师生深度问答、小组协作与针对性巡视辅导，非常适用于课堂观察与评课打点训练。",
+    "credit": "Why I Flipped My High School（Wikimedia Commons · CC BY 3.0）",
+    "videoUrl": "/uploads/videos/flipped-high-school-classroom.mp4",
+    "posterUrl": "/uploads/videos/posters/flipped-high-school-classroom.jpg",
+    "durationSeconds": 205,
+    "fileSizeBytes": 8142209
+  },
+  {
+    "slug": "metacognition-dunning-kruger",
+    "title": "学习心理学微课：元认知偏差与课堂形成性评价（达克效应）",
+    "subject": "教育通识",
+    "gradeLevel": "中学",
+    "category": "教学法微课",
+    "description": "结合教育心理学经典实验剖析学习者的自我评估偏差，帮助师范生理解为何不能仅凭“听懂了吗”判断学情，以及如何基于可观察行为证据开展精准的形成性评价。",
+    "credit": "Sprouts（Wikimedia Commons · CC BY 3.0）",
+    "videoUrl": "/uploads/videos/metacognition-dunning-kruger.mp4",
+    "posterUrl": "/uploads/videos/posters/metacognition-dunning-kruger.jpg",
+    "durationSeconds": 261,
+    "fileSizeBytes": 8804080
+  },
+  {
+    "slug": "elementary-digital-classroom",
+    "title": "小学数字化课堂实录：地理信息协作与探究式学习",
+    "subject": "信息技术",
+    "gradeLevel": "小学",
+    "category": "课堂实录",
+    "description": "展示小学课堂中信息技术与学科探究深度融合的真实教学片段，呈现教师如何利用可视化数字工具引导学生发现真实问题、开展小组数据采集与协作表达。",
+    "credit": "Mike Jabot（Wikimedia Commons · CC BY 3.0）",
+    "videoUrl": "/uploads/videos/elementary-digital-classroom.mp4",
+    "posterUrl": "/uploads/videos/posters/elementary-digital-classroom.jpg",
+    "durationSeconds": 234,
+    "fileSizeBytes": 6085795
+  },
+  {
+    "slug": "language-classroom-interaction",
+    "title": "语言课堂互动活动示范：情境导入与师生高频问答设计",
+    "subject": "英语",
+    "gradeLevel": "中学",
+    "category": "学科示范课",
+    "description": "聚焦语言类课堂的真实交际互动设计（以现在进行时教学为例），示范如何通过实物动作、追问链条与角色扮演激发学生开口表达，适合配合 FIAS 师生言语互动编码开展分析。",
+    "credit": "English Grammar Teaching Ideas（Wikimedia Commons · CC BY 3.0）",
+    "videoUrl": "/uploads/videos/language-classroom-interaction.mp4",
+    "posterUrl": "/uploads/videos/posters/language-classroom-interaction.jpg",
+    "durationSeconds": 85,
+    "fileSizeBytes": 2399243
+  },
+  {
+    "slug": "chemistry-micro-lesson-fuseschool",
+    "title": "理科概念可视化微课示范：前 20 号元素电子排布精讲",
+    "subject": "理科",
+    "gradeLevel": "初中",
+    "category": "学科示范课",
+    "description": "高质量理科微课讲授范例，完整呈现“知识回顾—图示建模—规律归纳—例题迁移”的四步精讲结构，供师范生学习抽象概念的可视化拆解、语速节奏与说课表达技巧。",
+    "credit": "FuseSchool（Wikimedia Commons · CC BY 3.0）",
+    "videoUrl": "/uploads/videos/chemistry-micro-lesson-fuseschool.mp4",
+    "posterUrl": "/uploads/videos/posters/chemistry-micro-lesson-fuseschool.jpg",
+    "durationSeconds": 238,
+    "fileSizeBytes": 5113410
+  },
+  {
+    "slug": "montessori-inquiry-method",
+    "title": "经典教学法精讲：蒙台梭利自主探究与学习环境创设",
+    "subject": "语文",
+    "gradeLevel": "小学",
+    "category": "教学法微课",
+    "description": "清晰解读蒙台梭利教育法的课堂组织理念，重点探讨教师作为“观察者与引导者”的角色定位、教具支架设计与差异化学习节奏把控，为小学阶段课堂管理与观察提供理论参照。",
+    "credit": "simpleshow foundation（Wikimedia Commons · CC BY-SA 4.0）",
+    "videoUrl": "/uploads/videos/montessori-inquiry-method.mp4",
+    "posterUrl": "/uploads/videos/posters/montessori-inquiry-method.jpg",
+    "durationSeconds": 159,
+    "fileSizeBytes": 5801631
+  }
+]

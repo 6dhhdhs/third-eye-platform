@@ -12,6 +12,7 @@ import {
 } from '../rules/lesson-plan-rule.js'
 import { evaluateLessonPlan } from './ai-evaluator.service.js'
 import { generatePlanRecommendation } from './recommendation.service.js'
+import { extractLessonPlanText } from '../utils/document-parser.js'
 
 const PLAN_UPLOAD_DIR = path.join(config.uploadsDir, 'plans')
 
@@ -181,25 +182,10 @@ export async function attachFile(userId, submissionId, file) {
   }
 
   const originalName = decodeFileName(file.originalname)
-  const ext = path.extname(originalName).toLowerCase()
-  if (ext !== '.txt') {
-    throw new AppError(
-      415,
-      ErrorCodes.UNSUPPORTED_FILE,
-      '当前仅支持 txt 文档，其他格式请直接粘贴正文。',
-    )
-  }
-
-  const textContent = file.buffer.toString('utf8').replace(/^﻿/, '').trim()
-  if ([...textContent].length < 10) {
-    throw new AppError(422, ErrorCodes.PARSE_FAILED, '文件内容过短或无法读取，请改用粘贴。')
-  }
-  if ([...textContent].length > 50000) {
-    throw new AppError(400, ErrorCodes.VALIDATION_ERROR, '教案正文不能超过 50000 个字符。')
-  }
+  const { ext, textContent } = await extractLessonPlanText(file.buffer, originalName)
 
   await fs.mkdir(PLAN_UPLOAD_DIR, { recursive: true })
-  const storedName = `${userId}-${Date.now()}-${randomUUID().slice(0, 8)}.txt`
+  const storedName = `${userId}-${Date.now()}-${randomUUID().slice(0, 8)}${ext}`
   const storedPath = path.join(PLAN_UPLOAD_DIR, storedName)
   await fs.writeFile(storedPath, file.buffer)
 

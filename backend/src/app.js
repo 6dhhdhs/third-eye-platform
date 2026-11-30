@@ -17,6 +17,10 @@ import userRouter from './routes/user.routes.js'
 import profileRouter from './routes/profile.routes.js'
 import recommendationRouter from './routes/recommendation.routes.js'
 import speakingRouter from './routes/speaking.routes.js'
+import videoRouter from './routes/video.routes.js'
+import notificationRouter from './routes/notification.routes.js'
+import teacherRouter from './routes/teacher.routes.js'
+import adminRouter from './routes/admin.routes.js'
 import {
   errorHandler,
   notFoundHandler,
@@ -95,13 +99,29 @@ export function createApp() {
   app.use('/api/profile', profileRouter)
   app.use('/api/recommendations', recommendationRouter)
   app.use('/api/speaking-submissions', speakingRouter)
+  app.use('/api/videos', videoRouter)
+  app.use('/api/notifications', notificationRouter)
+  app.use('/api/teacher', teacherRouter)
+  app.use('/api/admin', adminRouter)
 
-  // 仅公开头像目录（uploads/avatars），私密教案目录（uploads/plans）严禁静态暴露。
-  // 去掉 helmet 默认的 same-origin 资源策略，否则前端在别的端口/域名下取图会被浏览器拦掉。
+  // 仅公开头像目录（uploads/avatars）与教学视频素材目录（uploads/videos），
+  // 私密教案目录（uploads/plans）严禁静态暴露。
+  // 去掉 helmet 默认的 same-origin 资源策略，否则前端在别的端口/域名下加载媒体会被拦截。
   app.use(
     '/uploads/avatars',
     express.static(path.join(config.uploadsDir, 'avatars'), {
       index: false,
+      maxAge: '7d',
+      setHeaders(res) {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+      },
+    }),
+  )
+  app.use(
+    '/uploads/videos',
+    express.static(path.join(config.uploadsDir, 'videos'), {
+      index: false,
+      acceptRanges: true,
       maxAge: '7d',
       setHeaders(res) {
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')

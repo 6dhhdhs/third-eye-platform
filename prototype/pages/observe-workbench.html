@@ -1,7 +1,8 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta
@@ -10,7 +11,7 @@
     />
     <title>课堂观察工作台 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
   </head>
   <body data-root=".." data-page="observe-workbench" class="workspace">
     <main id="main-content" class="ws-main">
@@ -53,16 +54,14 @@
             <video
               id="stageVideo"
               class="stage-media"
-              src="../assets/video/demo-classroom-720p.mp4"
-              poster="../assets/video/demo-poster.jpg"
               preload="metadata"
               playsinline
-              aria-label="课堂录像：模拟课堂演示素材"
+              aria-label="课堂观察实录视频播放器"
             ></video>
             <div class="stage-shade"></div>
             <div class="stage-top">
               <span class="stage-pill"><span class="dot"></span>正在观察</span>
-              <span class="stage-pill" id="stageSourcePill">演示视频</span>
+              <span class="stage-pill" id="stageSourcePill">真实课堂录像</span>
             </div>
             <div
               style="
@@ -105,6 +104,10 @@
                 <span id="videoTrack" style="width: 0%"></span>
               </div>
               <span class="tabular" id="videoClock">00:00 / 00:00</span>
+              <button type="button" id="stageRateBtn" title="切换倍速" style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);border-radius:6px;color:#fff;cursor:pointer;font-size:11px;padding:2px 7px">1.0x</button>
+              <button type="button" id="stageMuteBtn" aria-label="静音或取消静音" title="静音 / 取消静音" style="background:transparent;border:0;color:inherit;cursor:pointer;display:inline-flex;align-items:center;padding:2px">
+                <span class="material-symbols-outlined notranslate" translate="no" style="font-size:19px">volume_up</span>
+              </button>
               <span class="stage-note">当前播放时间将用于新标注</span>
             </div>
           </section>
@@ -490,9 +493,9 @@
           </section>
 
           <div class="notice warn">
-            <span class="material-symbols-outlined">info</span>
+            <span class="material-symbols-outlined notranslate" translate="no">info</span>
             <span>
-              原型说明：课堂录像使用 Mixkit 免费素材拼接的 73 秒演示片（片内已标注「非真实课例」），时间戳取视频真实播放位置；标注、评课稿与报告均保存到服务器。
+              说明：本课例录像来自平台教学视频素材库，时间戳自动读取视频真实播放进度；标注、评课草稿与三维能力报告均实时保存到服务器。
             </span>
           </div>
         </aside>
@@ -503,11 +506,11 @@
       </p>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261125b"></script>
-    <script src="../assets/js/auth.js?v=20261120"></script>
-    <script src="../assets/js/api.js?v=20261120"></script>
-    <script src="../assets/js/pages/observe-workbench.js?v=20261110c"></script>
+    <script src="../assets/js/ui.js?v=20261201c"></script>
+    <script src="../assets/js/layout.js?v=20261201c"></script>
+    <script src="../assets/js/auth.js?v=20261201c"></script>
+    <script src="../assets/js/api.js?v=20261201c"></script>
+    <script src="../assets/js/pages/observe-workbench.js?v=20261201c"></script>
     <script src="../assets/js/motion.js"></script>
   </body>
 </html>

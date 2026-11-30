@@ -1,7 +1,8 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta
@@ -10,7 +11,7 @@
     />
     <title>登录 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
   </head>
   <body
     data-root=".."
@@ -24,17 +25,17 @@
       style="padding: 24px"
     >
       <div
-        class="grid w-full max-w-[1240px] grid-cols-1 overflow-hidden rounded-3xl border border-outline-variant bg-surface-container-lowest shadow-floating lg:grid-cols-12"
+        class="animate__animated animate__fadeIn grid w-full max-w-[1080px] grid-cols-1 overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-floating backdrop-blur-md lg:grid-cols-12"
       >
-        <!-- 品牌区 -->
+        <!-- 品牌区：极简留白 + 柔和毛玻璃透景 -->
         <section
-          class="relative flex flex-col justify-between overflow-hidden border-b border-outline-variant bg-gradient-to-br from-surface-container-low via-surface to-surface-container/60 p-8 text-on-surface sm:p-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:p-12"
+          class="relative flex min-h-[300px] flex-col justify-between overflow-hidden border-b border-outline-variant/60 bg-gradient-to-br from-[#F4F7F9]/85 via-[#FAFBF9]/78 to-[#F3ECE6]/72 p-7 text-on-surface sm:p-9 lg:col-span-6 lg:min-h-[540px] lg:border-b-0 lg:border-r lg:p-11"
           aria-labelledby="brand-title"
         >
-          <div class="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-primary-fixed/40 blur-3xl"></div>
-          <div class="pointer-events-none absolute bottom-10 right-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl"></div>
+          <div class="te-ambient-orb pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-primary-fixed/45 blur-3xl"></div>
+          <div class="te-ambient-orb-slow pointer-events-none absolute bottom-12 right-8 h-80 w-80 rounded-full bg-accent/12 blur-3xl"></div>
 
-          <header class="relative z-10">
+          <header class="relative z-10 animate__animated animate__fadeInDown">
             <div class="flex items-center gap-3">
               <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-lowest p-1.5 shadow-card">
                 <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -51,43 +52,19 @@
             </div>
           </header>
 
-          <article class="relative z-10 my-10 max-w-lg lg:my-0">
-            <div class="mb-4 inline-flex items-center gap-2 rounded-md border border-outline-variant bg-surface-container-lowest px-2.5 py-1 font-label-sm text-label-sm uppercase tracking-widest text-primary shadow-card">
+          <article class="relative z-10 my-16 max-w-md lg:my-0">
+            <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-outline-variant/80 bg-surface-container-lowest/90 px-3.5 py-1 font-label-sm text-[11px] uppercase tracking-[0.18em] text-primary shadow-card backdrop-blur-sm">
               OBSERVE · REASON · ARTICULATE
             </div>
-            <h2 id="brand-title" class="font-headline-lg text-headline-lg font-semibold leading-[1.3] tracking-wide text-primary">
+            <h2 id="brand-title" class="text-[36px] font-bold leading-[1.3] tracking-tight text-primary">
               观察他人的课，<br />打磨自己的教案。
             </h2>
-            <p class="mb-8 mt-4 pr-4 font-body-md text-body-md leading-relaxed text-on-surface-variant">
-              用时间戳证据链和六维评价框架，让教学成长有据可依、修改有迹可循。
-            </p>
-
-            <div class="grid grid-cols-3 gap-3">
-              <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 shadow-card transition-shadow hover:shadow-floating">
-                <div class="font-headline-md text-headline-md font-semibold tracking-tight text-primary">72</div>
-                <div class="mt-1 flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
-                  <span class="h-2 w-2 rounded-full bg-primary"></span><span>观察注意</span>
-                </div>
-              </div>
-              <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 shadow-card transition-shadow hover:shadow-floating">
-                <div class="font-headline-md text-headline-md font-semibold tracking-tight text-surface-tint">0.68</div>
-                <div class="mt-1 flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
-                  <span class="h-2 w-2 rounded-full bg-surface-tint"></span><span>标注一致性</span>
-                </div>
-              </div>
-              <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 shadow-card transition-shadow hover:shadow-floating">
-                <div class="font-headline-md text-headline-md font-semibold tracking-tight text-accent">86.7</div>
-                <div class="mt-1 flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant">
-                  <span class="h-2 w-2 rounded-full bg-accent"></span><span>教案示例分</span>
-                </div>
-              </div>
-            </div>
-            <p class="mt-3 font-label-sm text-label-sm leading-normal text-outline">
-              以上数值为示例数据，仅用于展示报告形态，不代表真实评价结论。
+            <p id="brandSubtitle" class="mt-5 text-[15px] leading-[1.85] text-on-surface-variant">
+              用时间戳证据链和六维评价框架，让每一次课堂观察与教学反思都有据可依、修改有迹可循。
             </p>
           </article>
 
-          <footer class="relative z-10 border-t border-outline-variant/70 pt-4">
+          <footer class="relative z-10 border-t border-outline-variant/60 pt-4">
             <p class="font-label-sm text-label-sm tracking-wide text-outline">
               © 2026 第三只眼 · 国家级教师教育实验教学示范中心技术支持
             </p>
@@ -95,34 +72,38 @@
         </section>
 
         <!-- 表单区 -->
-        <section class="relative flex flex-col justify-between bg-surface-container-lowest p-8 sm:p-10 lg:col-span-6 lg:p-12">
+        <section class="relative flex flex-col justify-between bg-surface-container-lowest/95 p-7 sm:p-8 lg:col-span-6 lg:p-9">
           <div class="flex w-full justify-end">
-            <div class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant">
-              <span class="material-symbols-outlined text-[16px] text-outline">info</span>
+            <div class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-1 font-label-sm text-label-sm text-on-surface-variant">
+              <span class="material-symbols-outlined notranslate text-[15px] text-outline" translate="no">info</span>
               <span>演示环境 · 账号保存在本地 MySQL</span>
             </div>
           </div>
 
-          <div class="mx-auto my-auto w-full max-w-[420px] py-4">
-            <div class="mb-6">
+          <div class="mx-auto my-auto w-full max-w-[420px] py-2">
+            <div class="mb-4">
               <span class="font-label-sm text-label-sm uppercase tracking-widest text-surface-tint">ACCOUNT</span>
               <h2 id="formTitle" class="mt-1 font-headline-lg text-headline-lg font-semibold text-primary">欢迎回来</h2>
               <p id="formSubtitle" class="mt-1 font-label-md text-label-md text-on-surface-variant">
-                登录后继续你的课堂观察与 AI 评课训练。
+                登录后继续你的课堂观察与 AI 评教案训练。
               </p>
             </div>
 
+            <!-- 物理滑动胶囊切换器（登录 ⇄ 注册） -->
             <div
-              class="mb-6 grid grid-cols-2 gap-1 rounded-xl border border-outline-variant bg-surface-container-low p-1"
+              id="authTabs"
+              data-mode="login"
+              class="te-seg-tabs mb-4"
               role="tablist"
               aria-label="登录模式选择"
             >
+              <span class="te-seg-indicator" aria-hidden="true"></span>
               <button
                 id="tabLogin"
                 type="button"
                 role="tab"
                 aria-selected="true"
-                class="is-on rounded-lg py-2 font-label-md text-label-md transition-colors"
+                class="is-on rounded-lg py-2 font-label-md text-label-md"
               >
                 登录
               </button>
@@ -131,7 +112,7 @@
                 type="button"
                 role="tab"
                 aria-selected="false"
-                class="rounded-lg py-2 font-label-md text-label-md text-on-surface-variant transition-colors hover:text-primary"
+                class="rounded-lg py-2 font-label-md text-label-md text-on-surface-variant hover:text-primary"
               >
                 注册
               </button>
@@ -165,19 +146,24 @@
                   />
                   <input id="showPassword" type="checkbox" class="peer sr-only" />
                   <label for="showPassword" class="absolute right-3 cursor-pointer rounded p-0.5 text-outline transition-colors hover:text-primary" aria-label="切换密码明文显示">
-                    <span class="material-symbols-outlined text-[20px]">visibility_off</span>
+                    <span class="material-symbols-outlined notranslate text-[20px]" translate="no">visibility_off</span>
                   </label>
                 </div>
               </div>
 
-              <div id="nicknameField" hidden>
-                <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="nickname">昵称</label>
-                <input id="nickname" name="nickname" type="text" placeholder="怎么称呼你？" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
+              <!-- 液态伸缩字段：切换到「注册」时平滑展开 -->
+              <div id="nicknameField" class="te-collapse-field" aria-hidden="true">
+                <div>
+                  <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="nickname">昵称</label>
+                  <input id="nickname" name="nickname" type="text" placeholder="怎么称呼你？" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
+                </div>
               </div>
 
-              <div id="confirmField" hidden>
-                <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="confirm">确认密码</label>
-                <input id="confirm" name="confirm" type="password" placeholder="再次输入密码" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
+              <div id="confirmField" class="te-collapse-field" aria-hidden="true">
+                <div>
+                  <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="confirm">确认密码</label>
+                  <input id="confirm" name="confirm" type="password" placeholder="再次输入密码" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
+                </div>
               </div>
 
               <div class="flex items-center justify-between pb-1 pt-1">
@@ -195,17 +181,52 @@
               <button
                 id="submitBtn"
                 type="submit"
-                class="flex h-11 w-full items-center justify-center rounded-lg bg-primary font-label-lg text-label-lg font-semibold tracking-wide text-on-primary shadow-card transition-all duration-150 hover:bg-primary/90 hover:shadow-floating focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                class="te-spring-btn flex h-11 w-full items-center justify-center rounded-lg bg-primary font-label-lg text-label-lg font-semibold tracking-wide text-on-primary shadow-card hover:bg-primary/90 hover:shadow-floating focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 登录
               </button>
             </form>
 
-            <div class="mt-6 text-center">
-              <p class="font-label-sm text-label-sm leading-relaxed text-outline">
-                演示账号：<span class="font-medium text-on-surface-variant">linsiqi@example.com</span> /
-                <span class="font-medium text-on-surface-variant">demo1234</span> · 注册后账号写入数据库
-              </p>
+            <div class="mt-4 rounded-xl border border-outline-variant/80 bg-surface-container-low p-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label-sm font-semibold text-primary">快速体验账号</span>
+                <span class="font-label-sm text-outline">按角色自动分流</span>
+              </div>
+              <div class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <button
+                  id="fillStudentDemo"
+                  type="button"
+                  class="te-spring-btn flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-surface"
+                >
+                  <span class="flex flex-col">
+                    <span class="font-label-sm font-semibold text-on-surface">师范生</span>
+                    <span class="font-label-sm text-[10px] text-outline">学习工作台</span>
+                  </span>
+                  <span class="material-symbols-outlined notranslate text-[16px] text-primary" translate="no">person</span>
+                </button>
+                <button
+                  id="fillTeacherDemo"
+                  type="button"
+                  class="te-spring-btn flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-left transition-colors hover:border-tertiary/50 hover:bg-surface"
+                >
+                  <span class="flex flex-col">
+                    <span class="font-label-sm font-semibold text-on-surface">指导教师</span>
+                    <span class="font-label-sm text-[10px] text-outline">评阅工作台</span>
+                  </span>
+                  <span class="material-symbols-outlined notranslate text-[16px] text-tertiary" translate="no">school</span>
+                </button>
+                <button
+                  id="fillAdminDemo"
+                  type="button"
+                  class="te-spring-btn flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-left transition-colors hover:border-accent/50 hover:bg-surface"
+                >
+                  <span class="flex flex-col">
+                    <span class="font-label-sm font-semibold text-on-surface">管理员</span>
+                    <span class="font-label-sm text-[10px] text-outline">管理后台</span>
+                  </span>
+                  <span class="material-symbols-outlined notranslate text-[16px] text-accent" translate="no">admin_panel_settings</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -218,9 +239,10 @@
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261120"></script>
-    <script src="../assets/js/layout.js?v=20261125b"></script>
-    <script src="../assets/js/auth.js"></script>
-    <script src="../assets/js/pages/login.js"></script>
+    <script src="../assets/js/ui.js?v=20261201c"></script>
+    <script src="../assets/js/layout.js?v=20261201c"></script>
+    <script src="../assets/js/auth.js?v=20261201c"></script>
+    <script src="../assets/js/fluid-motion.js?v=20261201c" data-te-fluid="1"></script>
+    <script src="../assets/js/pages/login.js?v=20261201c"></script>
   </body>
 </html>

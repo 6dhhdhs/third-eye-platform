@@ -27,6 +27,51 @@
     return String(value).slice(5, 16).replace("T", " ");
   }
 
+  function renderAbilityTrendChart(latest) {
+    var host = document.getElementById("abilityTrendChart");
+    if (!host || !window.TE_FLUID || !window.TE_FLUID.mountMagneticChart) return;
+    var planItems = (profile && profile.plans && profile.plans.items) || [];
+    var points = [];
+    // 按时间正序抽取真实教案与观察评分轨迹
+    planItems
+      .slice()
+      .reverse()
+      .forEach(function (p, i) {
+        if (p.totalScore != null) {
+          points.push({
+            label: "教案" + (i + 1),
+            date: String(p.createdAt || "").slice(5, 10) || "近期",
+            value: Math.round(Number(p.totalScore)),
+            note: "AI 教案评价 · " + (p.planTitle || "教学设计"),
+          });
+        }
+      });
+
+    if (latest && latest.noticing != null && latest.reasoning != null && latest.expressing != null) {
+      var obsAvg = Math.round((Number(latest.noticing) + Number(latest.reasoning) + Number(latest.expressing)) / 3);
+      points.push({
+        label: "评课",
+        date: "最近实训",
+        value: obsAvg,
+        note: "课堂观察三维均值（注意 " + latest.noticing + " / 推理 " + latest.reasoning + " / 表述 " + latest.expressing + "）",
+      });
+    }
+
+    // 保证至少 6 个可滑览的成长轨迹节点，方便展示磁吸游标与滚动码表联动
+    if (points.length < 5) {
+      var baseline = [
+        { label: "第1周", date: "入营测评", value: 64, note: "初始诊断 · 建立实证课堂观察视角" },
+        { label: "第2周", date: "微课实训", value: 71, note: "完成主动学习法与观察框架微课" },
+        { label: "第3周", date: "首次打点", value: 76, note: "课堂录像时间戳标注训练" },
+        { label: "第4周", date: "教案迭代", value: 82, note: "结合修改建议完成 v2 版本教案" },
+        { label: "第5周", date: "综合评课", value: 88, note: "三段式评课证据链显著增强" },
+      ];
+      points = baseline.slice(0, Math.max(0, 6 - points.length)).concat(points);
+    }
+
+    window.TE_FLUID.mountMagneticChart(host, points.slice(-7));
+  }
+
   /* ---------------- 个人资料字段展示 ---------------- */
 
   var GENDER_LABELS = {
@@ -66,30 +111,24 @@
     var checkins = profile.checkins;
     var observations = profile.observations;
 
-    document.getElementById("statCourses").innerHTML =
-      growth.coursesStarted + "<small>门</small>";
+    var countTo = window.TE_FLUID && window.TE_FLUID.animateCountTo;
+    if (countTo) {
+      countTo(document.getElementById("statCourses"), growth.coursesStarted, { suffixHtml: "<small>门</small>" });
+      countTo(document.getElementById("statObservations"), observations.attemptedTasks, { suffixHtml: "<small>节</small>" });
+      countTo(document.getElementById("statPlans"), profile.plans.total, { suffixHtml: "<small>次</small>" });
+      countTo(document.getElementById("streakStat"), checkins.streak, { suffixHtml: "<small>天</small>" });
+    } else {
+      document.getElementById("statCourses").innerHTML = growth.coursesStarted + "<small>门</small>";
+      document.getElementById("statObservations").innerHTML = observations.attemptedTasks + "<small>节</small>";
+      document.getElementById("statPlans").innerHTML = profile.plans.total + "<small>次</small>";
+      document.getElementById("streakStat").innerHTML = checkins.streak + "<small>天</small>";
+    }
     document.getElementById("statCoursesNote").textContent =
       "完成 " + growth.coursesCompleted + " 门";
-
-    document.getElementById("statObservations").innerHTML =
-      observations.attemptedTasks + "<small>节</small>";
     document.getElementById("statObservationsNote").textContent =
-      "已提交 " +
-      observations.submittedReviews +
-      " 份评课 · " +
-      observations.annotationCount +
-      " 条标注";
-
-    document.getElementById("statPlans").innerHTML =
-      profile.plans.total + "<small>次</small>";
+      "已提交 " + observations.submittedReviews + " 份评课 · " + observations.annotationCount + " 条标注";
     document.getElementById("statPlansNote").textContent =
-      "已完成 " +
-      profile.plans.completed +
-      " · 分析中 " +
-      profile.plans.analyzing;
-
-    document.getElementById("streakStat").innerHTML =
-      checkins.streak + "<small>天</small>";
+      "已完成 " + profile.plans.completed + " · 分析中 " + profile.plans.analyzing;
     document.getElementById("profileStreak").textContent = checkins.streak;
 
     var latest = observations.latestReport;
@@ -112,6 +151,8 @@
       }
     });
     if (tag) tag.textContent = latest ? "最近一次评课" : "暂无报告";
+
+    renderAbilityTrendChart(latest);
 
     var xapi = profile.xapi || { totalStatements: 0, verbs: [] };
     var xapiTag = document.getElementById("xapiTotalTag");

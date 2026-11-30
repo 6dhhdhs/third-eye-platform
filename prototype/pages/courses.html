@@ -1,32 +1,36 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="google" content="notranslate" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <title>理论课程 · 第三只眼</title>
+    <title>课程学习 · 第三只眼</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261125b" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
   </head>
   <body data-root=".." data-page="courses" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-6">
+      <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-7">
         <section class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div class="min-w-0 flex-1">
             <h1 class="text-[26px] font-bold tracking-tight text-primary">课程学习</h1>
             <p class="mt-1 font-body-md text-body-md text-on-surface-variant">
-              第 1 步：选一门微课学习观察与教学设计方法，看满 5 分钟即可打卡。
+              先选一门体系课程，或直接点播下方真实教学视频课例，累计观看满 5 分钟即可打卡。
             </p>
           </div>
           <div class="w-full shrink-0 md:w-72">
             <div class="flex items-center rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2 shadow-card">
-              <span class="material-symbols-outlined mr-2 text-[18px] text-outline">search</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mr-2 shrink-0 text-outline">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <input
                 id="courseSearch"
                 type="search"
                 class="w-full border-0 bg-transparent p-0 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none"
-                placeholder="搜索课程名称…"
-                aria-label="搜索课程"
+                placeholder="搜索课程或教学视频…"
+                aria-label="搜索课程或教学视频"
               />
             </div>
           </div>
@@ -56,20 +60,34 @@
         </section>
 
         <section>
-          <div id="courseGrid" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true"></div>
+          <div id="courseGrid" data-stagger-list class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true"></div>
           <div id="courseEmpty" class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest py-14 text-center" hidden>
-            <span class="material-symbols-outlined text-[32px] text-outline">search_off</span>
+            <span class="material-symbols-outlined notranslate text-[32px] text-outline" translate="no">search_off</span>
             <p class="font-body-md text-on-surface-variant">没有符合条件的课程</p>
             <button id="clearFilters2" type="button" class="rounded-xl bg-surface-container px-4 py-2 font-label-md text-primary">重置筛选</button>
           </div>
         </section>
+
+        <!-- 真实教学视频课例（点击直接跳转播放） -->
+        <section id="videoLibrarySection" class="space-y-4 border-t border-outline-variant/60 pt-6">
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <h2 class="text-[19px] font-bold tracking-tight text-primary">真实教学视频课例</h2>
+              <p class="mt-0.5 text-[13px] text-on-surface-variant">
+                精选课堂实录、教学法微课与学科示范课，悬停可体验 3D 光影，点击「速览」或卡片可直接无缝展开学习。
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2" id="videoCategoryChips" aria-label="按视频类型筛选"></div>
+          </div>
+          <div id="courseVideoGrid" data-stagger-list class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+        </section>
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261125"></script>
-    <script src="../assets/js/layout.js?v=20261125b"></script>
-    <script src="../assets/js/auth.js?v=20261125"></script>
-    <script src="../assets/js/api.js?v=20261125"></script>
-    <script src="../assets/js/pages/courses.js?v=20261125"></script>
+    <script src="../assets/js/ui.js?v=20261201c"></script>
+    <script src="../assets/js/layout.js?v=20261201c"></script>
+    <script src="../assets/js/auth.js?v=20261201c"></script>
+    <script src="../assets/js/api.js?v=20261201c"></script>
+    <script src="../assets/js/pages/courses.js?v=20261201c"></script>
   </body>
 </html>

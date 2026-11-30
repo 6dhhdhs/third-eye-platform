@@ -58,6 +58,16 @@
       })
       .join("");
 
+    var videoBlock = sub.videoUrl
+      ? '<div class="mt-4 overflow-hidden rounded-xl border border-outline-variant/60 bg-[#0F1C24]">' +
+        '<div class="flex items-center justify-between border-b border-white/10 px-4 py-2 text-[12px] text-white/80">' +
+        '<span>本人上传说课实录回放 · ' + esc(sub.videoName || "说课视频") + '</span>' +
+        '<span class="tabular">' + Math.floor((sub.durationSeconds || 0) / 60) + ":" + String((sub.durationSeconds || 0) % 60).padStart(2, "0") + "</span></div>" +
+        '<video controls playsinline preload="metadata" class="aspect-video w-full max-h-[380px] bg-black object-contain" src="' +
+        esc(window.TE_AUTH && window.TE_AUTH.resolveAssetUrl ? window.TE_AUTH.resolveAssetUrl(sub.videoUrl) : sub.videoUrl) +
+        '"></video></div>'
+      : "";
+
     host.hidden = false;
     host.innerHTML =
       '<section class="mb-4 rounded-2xl border border-primary/25 bg-surface-container-lowest p-6 shadow-card">' +
@@ -82,6 +92,7 @@
       '<span class="font-label-sm font-semibold text-primary">' +
       esc(rep.level) +
       "</span></div></div>" +
+      videoBlock +
       '<div class="mt-4 grid gap-3 md:grid-cols-5">' +
       dimsHtml +
       "</div>" +
