@@ -1,248 +1,136 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta
-      name="description"
-      content="第三只眼登录与注册：师范生智能学习、课堂观察与 AI 评教案训练平台。"
-    />
-    <title>登录 · 第三只眼</title>
+    <title>登录 · 信师通（InfoTeach）</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v17" />
   </head>
-  <body
-    data-root=".."
-    data-page="login"
-    data-layout="bare"
-    class="workspace no-sidebar"
-  >
-    <main
-      id="main-content"
-      class="ws-main flex min-h-screen items-center justify-center"
-      style="padding: 24px"
-    >
-      <div
-        class="animate__animated animate__fadeIn grid w-full max-w-[1080px] grid-cols-1 overflow-hidden rounded-3xl border border-white/80 bg-white/90 shadow-floating backdrop-blur-md lg:grid-cols-12"
-      >
-        <!-- 品牌区：极简留白 + 柔和毛玻璃透景 -->
-        <section
-          class="relative flex min-h-[300px] flex-col justify-between overflow-hidden border-b border-outline-variant/60 bg-gradient-to-br from-[#F4F7F9]/85 via-[#FAFBF9]/78 to-[#F3ECE6]/72 p-7 text-on-surface sm:p-9 lg:col-span-6 lg:min-h-[540px] lg:border-b-0 lg:border-r lg:p-11"
-          aria-labelledby="brand-title"
-        >
-          <div class="te-ambient-orb pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-primary-fixed/45 blur-3xl"></div>
-          <div class="te-ambient-orb-slow pointer-events-none absolute bottom-12 right-8 h-80 w-80 rounded-full bg-accent/12 blur-3xl"></div>
+  <body data-root=".." data-page="login" data-layout="bare" class="workspace no-sidebar bg-[#F8F9FB]">
+    <main id="main-content" class="ws-main relative flex min-h-screen items-center justify-center overflow-hidden p-6">
+      <!-- 流动极光背景层 -->
+      <div class="lg-ambient-bg" aria-hidden="true"></div>
 
-          <header class="relative z-10 animate__animated animate__fadeInDown">
-            <div class="flex items-center gap-3">
-              <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-outline-variant bg-surface-container-lowest p-1.5 shadow-card">
-                <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <path d="M12 12H36A10 10 0 0 1 36 32H26M36 32A10 10 0 0 1 36 52H12" stroke="#1F3D4F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <circle cx="37" cy="22" r="4.5" fill="#B26B3F"/>
-                  <path d="M5 2H10V10H2V5A3 3 0 0 1 5 2Z" fill="#1F3D4F"/>
-                  <path d="M53 62H48V54H56V59A3 3 0 0 1 53 62Z" fill="#1F3D4F"/>
-                </svg>
-              </div>
-              <div>
-                <h1 class="font-headline-sm text-headline-sm font-semibold leading-tight tracking-tight text-primary">第三只眼</h1>
-                <p class="font-label-sm text-label-sm font-medium text-on-surface-variant">师范生智能学习与教学能力训练平台</p>
-              </div>
+      <div class="lg-border-beam animate__animated animate__fadeIn relative z-10 grid w-full max-w-[980px] grid-cols-1 overflow-hidden rounded-[28px] border border-white/80 bg-white/75 shadow-floating backdrop-blur-2xl lg:grid-cols-12">
+        <!-- 左侧：冰蓝液态科技宣言 + 柔和慢呼吸氛围光球（极简精简版） -->
+        <section data-float-layer class="xx-tech-grid relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#F4F8FF] via-[#FAFCFF] to-[#EEF5FF] p-10 lg:col-span-6 lg:min-h-[600px] lg:border-r lg:border-blue-900/[0.06] lg:p-14">
+          <div class="te-ambient-orb pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-blue-500/[0.08] blur-3xl"></div>
+          <div class="te-ambient-orb-slow pointer-events-none absolute bottom-10 right-6 h-72 w-72 rounded-full bg-indigo-400/[0.07] blur-3xl"></div>
+
+          <header class="animate__animated animate__fadeInDown relative z-10 flex items-center gap-3">
+            <svg class="h-9 w-9 shrink-0" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="60" height="60" rx="16" fill="#111827" />
+              <path d="M23 22L14 32L23 42" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M41 22L50 32L41 42" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M35.5 18L28.5 46" stroke="#60A5FA" stroke-width="4.4" stroke-linecap="round" />
+            </svg>
+            <div class="flex items-baseline gap-2">
+              <span class="text-[18px] font-bold tracking-tight text-primary">信师通</span>
+              <span class="text-[12px] font-medium tracking-wide text-outline">InfoTeach</span>
             </div>
           </header>
 
-          <article class="relative z-10 my-16 max-w-md lg:my-0">
-            <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-outline-variant/80 bg-surface-container-lowest/90 px-3.5 py-1 font-label-sm text-[11px] uppercase tracking-[0.18em] text-primary shadow-card backdrop-blur-sm">
-              OBSERVE · REASON · ARTICULATE
-            </div>
-            <h2 id="brand-title" class="text-[36px] font-bold leading-[1.3] tracking-tight text-primary">
-              观察他人的课，<br />打磨自己的教案。
-            </h2>
-            <p id="brandSubtitle" class="mt-5 text-[15px] leading-[1.85] text-on-surface-variant">
-              用时间戳证据链和六维评价框架，让每一次课堂观察与教学反思都有据可依、修改有迹可循。
+          <article class="relative z-10 my-12 max-w-[360px] lg:my-0">
+            <span class="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3.5 py-1 text-[11.5px] font-semibold text-accent">
+              <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+              大学生信息技术教资备考
+            </span>
+            <h1 class="mt-6 text-[34px] font-bold leading-[1.24] tracking-[-0.03em] text-primary">
+              轻装备考，<br />一次拿下信息技术教资。
+            </h1>
+            <p id="brandSubtitle" class="mt-5 text-[14.5px] leading-[1.85] text-on-surface-variant">
+              把笔试科三与面试试讲收进一张极简书桌。没有冗余干扰，打开即练、直击拿分点。
             </p>
           </article>
 
-          <footer class="relative z-10 border-t border-outline-variant/60 pt-4">
-            <p class="font-label-sm text-label-sm tracking-wide text-outline">
-              © 2026 第三只眼 · 国家级教师教育实验教学示范中心技术支持
-            </p>
+          <footer class="relative z-10 text-[12px] text-slate-400">
+            初中 / 高中信息技术教师资格证 · © 2026 信师通
           </footer>
         </section>
 
-        <!-- 表单区 -->
-        <section class="relative flex flex-col justify-between bg-surface-container-lowest/95 p-7 sm:p-8 lg:col-span-6 lg:p-9">
-          <div class="flex w-full justify-end">
-            <div class="inline-flex items-center gap-2 rounded-lg border border-outline-variant bg-surface-container-low px-3 py-1 font-label-sm text-label-sm text-on-surface-variant">
-              <span class="material-symbols-outlined notranslate text-[15px] text-outline" translate="no">info</span>
-              <span>演示环境 · 账号保存在本地 MySQL</span>
-            </div>
-          </div>
-
-          <div class="mx-auto my-auto w-full max-w-[420px] py-2">
-            <div class="mb-4">
-              <span class="font-label-sm text-label-sm uppercase tracking-widest text-surface-tint">ACCOUNT</span>
-              <h2 id="formTitle" class="mt-1 font-headline-lg text-headline-lg font-semibold text-primary">欢迎回来</h2>
-              <p id="formSubtitle" class="mt-1 font-label-md text-label-md text-on-surface-variant">
-                登录后继续你的课堂观察与 AI 评教案训练。
-              </p>
+        <!-- 右侧：纯净无噪表单区 + 物理滑动切换器与全套文字动效 -->
+        <section class="flex flex-col justify-center bg-white p-10 lg:col-span-6 lg:p-14">
+          <div class="mx-auto w-full max-w-[360px]">
+            <div class="mb-7">
+              <h2 id="formTitle" class="text-[24px] font-bold tracking-tight text-primary">欢迎回来</h2>
+              <p id="formSubtitle" class="mt-1.5 text-[13.5px] text-outline">登录账号，继续你的教资备考进度。</p>
             </div>
 
             <!-- 物理滑动胶囊切换器（登录 ⇄ 注册） -->
-            <div
-              id="authTabs"
-              data-mode="login"
-              class="te-seg-tabs mb-4"
-              role="tablist"
-              aria-label="登录模式选择"
-            >
+            <div id="authTabs" data-mode="login" class="te-seg-tabs mb-7" role="tablist" aria-label="登录模式选择">
               <span class="te-seg-indicator" aria-hidden="true"></span>
-              <button
-                id="tabLogin"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                class="is-on rounded-lg py-2 font-label-md text-label-md"
-              >
-                登录
-              </button>
-              <button
-                id="tabRegister"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                class="rounded-lg py-2 font-label-md text-label-md text-on-surface-variant hover:text-primary"
-              >
-                注册
-              </button>
+              <button id="tabLogin" type="button" role="tab" aria-selected="true" class="is-on rounded-full py-2 text-[13px]">登录</button>
+              <button id="tabRegister" type="button" role="tab" aria-selected="false" class="rounded-full py-2 text-[13px]">注册账号</button>
             </div>
 
             <form id="authForm" class="flex flex-col gap-4" novalidate>
               <div>
-                <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="email">邮箱</label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  autocomplete="username"
-                  placeholder="name@example.com"
-                  class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10"
-                />
+                <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700" for="email">邮箱</label>
+                <input id="email" name="email" type="email" required autocomplete="username" placeholder="student@infoteach.edu.cn" class="it-input h-11" />
               </div>
 
               <div>
-                <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="password">密码</label>
+                <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700" for="password">密码</label>
                 <div class="relative flex items-center">
-                  <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    placeholder="请输入您的密码"
-                    class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 pr-11 font-body-sm text-body-sm tracking-widest text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10"
-                  />
+                  <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="至少 8 位密码" class="it-input h-11 pr-11" />
                   <input id="showPassword" type="checkbox" class="peer sr-only" />
-                  <label for="showPassword" class="absolute right-3 cursor-pointer rounded p-0.5 text-outline transition-colors hover:text-primary" aria-label="切换密码明文显示">
-                    <span class="material-symbols-outlined notranslate text-[20px]" translate="no">visibility_off</span>
+                  <label for="showPassword" class="absolute right-3.5 cursor-pointer text-slate-400 transition-colors hover:text-primary" aria-label="显示密码">
+                    <span class="material-symbols-outlined notranslate text-[19px]" translate="no">visibility_off</span>
                   </label>
                 </div>
               </div>
 
-              <!-- 液态伸缩字段：切换到「注册」时平滑展开 -->
+              <!-- 液态平滑伸缩字段 -->
               <div id="nicknameField" class="te-collapse-field" aria-hidden="true">
                 <div>
-                  <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="nickname">昵称</label>
-                  <input id="nickname" name="nickname" type="text" placeholder="怎么称呼你？" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
+                  <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700" for="nickname">昵称</label>
+                  <input id="nickname" name="nickname" type="text" placeholder="例如：林思琪" class="it-input h-11" />
                 </div>
               </div>
 
               <div id="confirmField" class="te-collapse-field" aria-hidden="true">
                 <div>
-                  <label class="mb-1.5 block font-label-sm text-label-sm font-medium text-on-surface" for="confirm">确认密码</label>
-                  <input id="confirm" name="confirm" type="password" placeholder="再次输入密码" class="h-11 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3.5 font-body-sm text-body-sm text-on-surface shadow-card transition placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10" />
+                  <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700" for="confirm">确认密码</label>
+                  <input id="confirm" name="confirm" type="password" placeholder="再次输入密码" class="it-input h-11" />
                 </div>
               </div>
 
-              <div class="flex items-center justify-between pb-1 pt-1">
-                <label class="flex cursor-pointer select-none items-center gap-2">
-                  <input id="remember" type="checkbox" checked class="h-4 w-4 cursor-pointer rounded border-outline-variant text-primary focus:ring-1 focus:ring-primary" />
-                  <span class="font-label-sm text-label-sm text-on-surface-variant">记住我</span>
+              <div class="flex items-center justify-between pt-0.5 text-[12.5px] text-outline">
+                <label class="inline-flex cursor-pointer items-center gap-2 text-slate-600">
+                  <input id="remember" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 accent-[#2563EB]" />
+                  <span>7 天免登录</span>
                 </label>
-                <button id="forgot" type="button" class="font-label-sm text-label-sm text-primary transition-colors hover:text-primary/80 hover:underline">
-                  忘记密码？
-                </button>
+                <a id="forgot" href="#" class="font-medium text-accent hover:underline">忘记密码？</a>
               </div>
 
-              <p id="errorText" hidden class="rounded-lg border border-error/20 bg-error-container/50 px-3 py-2 font-label-sm text-label-sm text-error"></p>
+              <p id="errorText" hidden role="alert" class="rounded-xl bg-error-container px-3.5 py-2.5 text-[12.5px] text-error"></p>
 
-              <button
-                id="submitBtn"
-                type="submit"
-                class="te-spring-btn flex h-11 w-full items-center justify-center rounded-lg bg-primary font-label-lg text-label-lg font-semibold tracking-wide text-on-primary shadow-card hover:bg-primary/90 hover:shadow-floating focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-              >
+              <button id="submitBtn" type="submit" class="it-btn-primary te-spring-btn mt-2 h-11 w-full text-[14px]">
                 登录
               </button>
             </form>
 
-            <div class="mt-4 rounded-xl border border-outline-variant/80 bg-surface-container-low p-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-label-sm font-semibold text-primary">快速体验账号</span>
-                <span class="font-label-sm text-outline">按角色自动分流</span>
-              </div>
-              <div class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <button
-                  id="fillStudentDemo"
-                  type="button"
-                  class="te-spring-btn flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-surface"
-                >
-                  <span class="flex flex-col">
-                    <span class="font-label-sm font-semibold text-on-surface">师范生</span>
-                    <span class="font-label-sm text-[10px] text-outline">学习工作台</span>
-                  </span>
-                  <span class="material-symbols-outlined notranslate text-[16px] text-primary" translate="no">person</span>
-                </button>
-                <button
-                  id="fillTeacherDemo"
-                  type="button"
-                  class="te-spring-btn flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-left transition-colors hover:border-tertiary/50 hover:bg-surface"
-                >
-                  <span class="flex flex-col">
-                    <span class="font-label-sm font-semibold text-on-surface">指导教师</span>
-                    <span class="font-label-sm text-[10px] text-outline">评阅工作台</span>
-                  </span>
-                  <span class="material-symbols-outlined notranslate text-[16px] text-tertiary" translate="no">school</span>
-                </button>
-                <button
-                  id="fillAdminDemo"
-                  type="button"
-                  class="te-spring-btn flex items-center justify-between rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-2 text-left transition-colors hover:border-accent/50 hover:bg-surface"
-                >
-                  <span class="flex flex-col">
-                    <span class="font-label-sm font-semibold text-on-surface">管理员</span>
-                    <span class="font-label-sm text-[10px] text-outline">管理后台</span>
-                  </span>
-                  <span class="material-symbols-outlined notranslate text-[16px] text-accent" translate="no">admin_panel_settings</span>
-                </button>
+            <!-- 极简三端一键填充 -->
+            <div class="mt-8 border-t border-slate-100 pt-6">
+              <div class="mb-3 text-[11.5px] font-medium text-slate-400">快速体验三端演示账号</div>
+              <div class="flex flex-wrap gap-2">
+                <button id="fillStudentDemo" type="button" class="it-btn-ghost te-spring-btn flex-1 px-3 py-2 text-[12px]">备考考生</button>
+                <button id="fillTeacherDemo" type="button" class="it-btn-ghost te-spring-btn flex-1 px-3 py-2 text-[12px]">指导教师</button>
+                <button id="fillAdminDemo" type="button" class="it-btn-ghost te-spring-btn flex-1 px-3 py-2 text-[12px]">管理员</button>
               </div>
             </div>
-          </div>
-
-          <div class="pt-4 text-center">
-            <p class="font-label-sm text-label-sm text-outline">
-              登录与注册已连接本地后端 API · 账号保存在 MySQL 数据库中
-            </p>
           </div>
         </section>
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261201c"></script>
-    <script src="../assets/js/layout.js?v=20261201c"></script>
-    <script src="../assets/js/auth.js?v=20261201c"></script>
-    <script src="../assets/js/fluid-motion.js?v=20261201c" data-te-fluid="1"></script>
-    <script src="../assets/js/pages/login.js?v=20261201c"></script>
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/xiaxia-ui.js?v=20261202v17" data-xx-ui="1"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/fluid-motion.js?v=20261202v17" data-te-fluid="1"></script>
+    <script src="../assets/js/pages/login.js?v=20261202v17"></script>
   </body>
 </html>

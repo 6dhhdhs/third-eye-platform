@@ -1,199 +1,150 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <title>指导教师工作台 · 第三只眼</title>
+    <title>指导教师工作台 · 信师通</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v17" />
   </head>
-  <body
-    data-root=".."
-    data-page="teacher"
-    data-layout="bare"
-    class="bg-[#F4F6F4] font-sans text-on-surface antialiased"
-  >
+  <body data-root=".." data-page="teacher" data-layout="bare" class="bg-[#F8F9FB] font-sans text-on-surface antialiased">
     <div class="flex min-h-screen w-full">
-      <!-- 指导教师专属深墨绿学术侧栏 -->
-      <aside
-        class="fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col bg-[#1A3538] text-white shadow-floating"
-        aria-label="指导教师工作台导航"
-      >
-        <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10">
-            <span class="material-symbols-outlined notranslate text-[20px] text-[#E6B88A]" translate="no">school</span>
+      <!-- 指导教师专属深石墨灰侧栏 + 柔和翡翠点缀 -->
+      <aside class="fixed inset-y-0 left-0 z-40 flex w-[236px] flex-col bg-[#14181F] text-white">
+        <div class="flex h-[60px] items-center gap-3 border-b border-white/[0.07] px-5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+            <span class="material-symbols-outlined notranslate text-[19px]" translate="no">school</span>
           </div>
           <div class="min-w-0">
-            <div class="truncate text-[15px] font-bold tracking-wide text-white">第三只眼 · 教师端</div>
-            <div class="truncate text-[11px] text-white/55">Faculty Mentoring Desk</div>
+            <div class="truncate text-[14.5px] font-bold tracking-tight">信师通 · 教师端</div>
+            <div class="truncate text-[11px] text-slate-400">教资指导与考官复核</div>
           </div>
         </div>
 
-        <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-5">
-          <div>
-            <div class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-white/40">班级督学</div>
-            <button type="button" data-tsec="overview" class="t-nav-btn flex w-full items-center gap-3 rounded-xl bg-white/15 px-3 py-2.5 text-left text-[13px] font-medium text-white transition-colors">
-              <span class="material-symbols-outlined notranslate text-[19px]" translate="no">analytics</span>
-              <span>指导概览与学情</span>
-            </button>
-          </div>
-
-          <div>
-            <div class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-white/40">实训作业复核</div>
-            <div class="space-y-1">
-              <button type="button" data-tsec="plans" class="t-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">fact_check</span>
-                <span>教案评价复核</span>
-              </button>
-              <button type="button" data-tsec="reviews" class="t-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">frame_inspect</span>
-                <span>课堂评课复核</span>
-              </button>
-              <button type="button" data-tsec="speaking" class="t-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">record_voice_over</span>
-                <span>说课实训复核</span>
-              </button>
-            </div>
-          </div>
+        <nav class="flex-1 space-y-1 px-3 py-5">
+          <div class="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-500">指导菜单</div>
+          <button type="button" data-tsec="overview" class="t-nav-btn flex w-full items-center gap-3 rounded-xl bg-white/10 px-3.5 py-2.5 text-left text-[13.5px] font-semibold text-white">
+            <span class="material-symbols-outlined notranslate text-[19px] text-emerald-400" translate="no">analytics</span><span>班级备考学情</span>
+          </button>
+          <button type="button" data-tsec="plans" class="t-nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white">
+            <span class="material-symbols-outlined notranslate text-[19px]" translate="no">fact_check</span><span>教案评价复核</span>
+          </button>
+          <button type="button" data-tsec="speaking" class="t-nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white">
+            <span class="material-symbols-outlined notranslate text-[19px]" translate="no">record_voice_over</span><span>模拟试讲复核</span>
+          </button>
         </nav>
 
-        <div class="border-t border-white/10 p-3">
-          <a
-            href="home.html"
-            class="mb-2 flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 text-[12px] text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <span class="flex items-center gap-2">
-              <span class="material-symbols-outlined notranslate text-[16px]" translate="no">open_in_new</span>
-              <span>预览学生学习端</span>
-            </span>
-            <span class="material-symbols-outlined notranslate text-[15px]" translate="no">chevron_right</span>
+        <div class="border-t border-white/[0.07] p-3.5">
+          <a href="home.html" class="mb-2.5 flex items-center justify-between rounded-xl bg-white/[0.05] px-3.5 py-2 text-[12px] text-slate-300 transition hover:bg-white/10 hover:text-white">
+            <span>预览学生备考端</span><span class="material-symbols-outlined notranslate text-[15px]" translate="no">chevron_right</span>
           </a>
-          <div class="flex items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-2.5">
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5">
             <div class="flex min-w-0 items-center gap-2.5">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3A7D6B] text-[12px] font-bold text-white" data-user-initial>师</span>
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-[12px] font-bold text-emerald-300" data-user-initial>师</span>
               <div class="min-w-0">
                 <div class="truncate text-[13px] font-semibold text-white" data-user-name>指导教师</div>
-                <div class="truncate text-[11px] text-[#E6B88A]" data-user-role>指导教师</div>
+                <div class="truncate text-[11px] text-emerald-400">模拟考官</div>
               </div>
             </div>
-            <button type="button" data-logout title="退出登录" aria-label="退出登录" class="rounded-lg p-1.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white">
+            <button type="button" data-logout title="退出登录" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white">
               <span class="material-symbols-outlined notranslate text-[18px]" translate="no">logout</span>
             </button>
           </div>
         </div>
       </aside>
 
-      <!-- 主工作区 -->
-      <div class="flex min-h-screen flex-1 flex-col pl-[248px]">
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-outline-variant/80 bg-white/95 px-7 backdrop-blur-sm">
+      <div class="flex min-h-screen flex-1 flex-col pl-[236px]">
+        <header class="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-slate-900/[0.05] bg-[#F8F9FB]/85 px-8 backdrop-blur-md">
           <div>
-            <h1 id="teacherViewTitle" class="text-[18px] font-bold text-primary">指导概览与学情</h1>
-            <p id="teacherViewDesc" class="text-[12px] text-on-surface-variant">掌握所带师范生实训进度，开展人机协同复核与精准评语反馈</p>
+            <h1 id="teacherViewTitle" class="text-[17px] font-bold tracking-tight text-primary">班级备考学情</h1>
           </div>
-          <div class="flex items-center gap-3">
-            <button
-              type="button"
-              id="teacherRefreshBtn"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-surface-container"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                <polyline points="21 3 21 9 15 9" />
-              </svg>
-              <span>刷新</span>
-            </button>
-          </div>
+          <button type="button" id="teacherRefreshBtn" class="it-btn-ghost px-4 py-1.5 text-[12.5px]">刷新数据</button>
         </header>
 
-        <main id="main-content" class="flex-1 p-7">
-          <!-- 1. 指导概览与学情 -->
-          <section id="tsec-overview" class="t-section space-y-6">
-            <div id="teacherKpis" data-stagger-list class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
-
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/70 bg-white shadow-card">
-              <div class="flex items-center justify-between border-b border-surface-container px-6 py-4">
-                <div>
-                  <h2 class="text-[15px] font-bold text-primary">师范生实训学情总表</h2>
-                  <p class="text-[12px] text-outline">实时统计每位师范生的微课完成、课堂打点、评课、教案与说课进度</p>
+        <main id="main-content" class="flex-1 px-8 py-8">
+          <div class="mx-auto max-w-[1060px]">
+            <section id="tsec-overview" class="it-enter space-y-8">
+              <div>
+                <h2 class="text-[24px] font-bold tracking-[-0.025em] text-primary">班级信息技术教资学情</h2>
+                <p id="teacherViewDesc" class="mt-1 text-[13.5px] text-outline">实时跟踪备考考生刷题、微课与试讲进度，开展 AI 初评 + 教师复核协同指导。</p>
+              </div>
+              <div id="teacherKpis" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
+              <div class="it-card overflow-hidden">
+                <div class="flex items-center justify-between border-b border-slate-100 px-7 py-5">
+                  <h3 class="text-[15.5px] font-bold text-primary">备考考生学情总表</h3>
+                  <button type="button" data-tjump="plans" class="text-[12.5px] font-medium text-accent hover:underline">去批阅教案 →</button>
                 </div>
-                <button type="button" data-tjump="plans" class="text-[12px] font-medium text-primary hover:underline">去批阅教案 →</button>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-[13.5px]">
+                    <thead class="border-b border-slate-100 bg-[#FAFBFC] text-[12px] font-medium text-slate-400">
+                      <tr>
+                        <th class="px-7 py-3.5 font-medium">考生 / 报考学段</th>
+                        <th class="px-5 py-3.5 font-medium">科三刷题 / 正确率</th>
+                        <th class="px-5 py-3.5 font-medium">完成微课</th>
+                        <th class="px-5 py-3.5 font-medium">教案提交</th>
+                        <th class="px-5 py-3.5 font-medium">模拟试讲</th>
+                        <th class="px-7 py-3.5 text-right font-medium">累计打卡</th>
+                      </tr>
+                    </thead>
+                    <tbody id="teacherStudentsBody" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[13px]">
-                  <thead class="bg-surface-container-low text-[12px] text-outline">
-                    <tr>
-                      <th class="px-5 py-3 font-medium">师范生</th>
-                      <th class="px-5 py-3 font-medium">完成微课</th>
-                      <th class="px-5 py-3 font-medium">观察打点 / 评课</th>
-                      <th class="px-5 py-3 font-medium">教案提交</th>
-                      <th class="px-5 py-3 font-medium">说课实训</th>
-                      <th class="px-5 py-3 text-right font-medium">累计打卡</th>
-                    </tr>
-                  </thead>
-                  <tbody id="teacherStudentsBody" class="divide-y divide-surface-container/70"></tbody>
-                </table>
-              </div>
-            </div>
-          </section>
+            </section>
 
-          <!-- 2. 复核列表（教案 / 评课 / 说课共用结构） -->
-          <section id="tsec-reviewList" class="t-section space-y-4" hidden>
-            <div id="teacherSubList" class="space-y-4"></div>
-          </section>
+            <section id="tsec-reviewList" hidden class="it-enter space-y-5">
+              <div id="teacherSubList" class="space-y-4"></div>
+            </section>
+          </div>
         </main>
       </div>
     </div>
 
-    <!-- 教师点评与复核打分弹窗 -->
-    <div id="feedbackModal" class="fixed inset-0 z-[95] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]" hidden>
-      <div role="dialog" aria-modal="true" class="w-full max-w-2xl overflow-hidden rounded-2xl border border-outline-variant bg-white shadow-floating">
-        <div class="flex items-center justify-between border-b border-surface-container px-6 py-4">
+    <!-- 复核打分弹窗 -->
+    <div id="feedbackModal" hidden class="fixed inset-0 z-[95] flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-[3px]">
+      <div role="dialog" aria-modal="true" class="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-floating">
+        <div class="flex items-center justify-between border-b border-slate-100 px-7 py-5">
           <div class="min-w-0">
-            <h2 id="fbModalTitle" class="truncate text-[16px] font-bold text-primary">教师复核与点评</h2>
-            <p id="fbModalMeta" class="truncate text-[12px] text-outline">—</p>
+            <h2 id="fbModalTitle" class="truncate text-[16.5px] font-bold text-primary">考官复核与点评</h2>
+            <p id="fbModalMeta" class="mt-0.5 truncate text-[12.5px] text-outline">—</p>
           </div>
-          <button type="button" id="fbModalClose" aria-label="关闭" class="rounded-lg p-1 text-outline hover:bg-surface-container-low hover:text-primary">
-            <span class="material-symbols-outlined notranslate text-[20px]" translate="no">close</span>
-          </button>
+          <button type="button" id="fbModalClose" class="flex h-8 w-8 items-center justify-center rounded-full text-outline hover:bg-slate-100 hover:text-primary"><span class="material-symbols-outlined notranslate text-[18px]" translate="no">close</span></button>
         </div>
-        <div class="max-h-[75vh] overflow-y-auto px-6 py-5 space-y-4">
-          <div id="fbVideoWrap" hidden class="overflow-hidden rounded-xl bg-black">
-            <video id="fbVideoPlayer" controls playsinline class="aspect-video w-full max-h-[260px] object-contain"></video>
+        <div class="max-h-[75vh] space-y-5 overflow-y-auto px-7 py-6">
+          <div id="fbVideoWrap" hidden class="overflow-hidden rounded-2xl bg-slate-950">
+            <video id="fbVideoPlayer" controls playsinline class="aspect-video max-h-[260px] w-full object-contain"></video>
           </div>
-          <div class="rounded-xl bg-surface-container-low p-4">
-            <div class="mb-1.5 text-[12px] font-semibold text-primary">学生提交内容摘录</div>
-            <pre id="fbContentPreview" class="max-h-48 overflow-y-auto whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-on-surface-variant"></pre>
+          <div class="rounded-2xl bg-[#F8F9FB] p-5">
+            <div class="mb-2 text-[12px] font-semibold text-primary">学生提交内容摘录</div>
+            <pre id="fbContentPreview" class="max-h-44 overflow-y-auto whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-on-surface-variant"></pre>
           </div>
-          <form id="fbForm" class="space-y-3.5" novalidate>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <form id="fbForm" class="space-y-4" novalidate>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label class="mb-1 block text-[12px] font-medium text-primary">教师复核得分（0–100）</label>
-                <input id="fbScore" type="number" min="0" max="100" placeholder="如：88" class="h-10 w-full rounded-lg border border-outline-variant px-3 text-[13px]" />
+                <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700">考官复核得分（0–100）</label>
+                <input id="fbScore" type="number" min="0" max="100" placeholder="如 90" class="it-input h-10 tabular" />
               </div>
-              <div class="sm:col-span-2 flex items-end">
-                <p class="text-[12px] text-outline">提交后将自动保存复核记录，并向该师范生推送一条实时站内点评通知。</p>
-              </div>
+              <div class="flex items-end sm:col-span-2"><p class="text-[12px] text-outline">保存后将自动向该考生推送实时站内点评通知。</p></div>
             </div>
             <div>
-              <label class="mb-1 block text-[12px] font-medium text-primary">指导教师评语 *</label>
-              <textarea id="fbComment" rows="4" required placeholder="请结合学生提交的证据与 AI 初评结果，给出有针对性的表扬肯定与改进建议…" class="w-full rounded-lg border border-outline-variant p-3 text-[13px]"></textarea>
+              <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700">指导评语 *</label>
+              <textarea id="fbComment" rows="4" required placeholder="结合信息技术新课标与 AI 初评，给出针对性提分建议…" class="it-input leading-relaxed"></textarea>
             </div>
-            <p id="fbError" class="rounded-lg bg-error-container/60 px-3 py-2 text-[12px] text-error" hidden></p>
-            <div class="flex justify-end gap-2.5 border-t border-surface-container pt-4">
-              <button type="button" id="fbCancelBtn" class="h-9 rounded-lg border border-outline-variant px-4 text-[13px] text-on-surface-variant hover:bg-surface-container-low">取消</button>
-              <button type="submit" id="fbSubmitBtn" class="h-9 rounded-lg bg-[#1A3538] px-5 text-[13px] font-medium text-white hover:bg-[#24484C]">保存评语并通知学生</button>
+            <div class="flex justify-end gap-2.5 border-t border-slate-100 pt-5">
+              <button type="button" id="fbCancelBtn" class="it-btn-ghost">取消</button>
+              <button type="submit" class="it-btn-primary">保存评语并通知学生</button>
             </div>
           </form>
         </div>
       </div>
     </div>
 
-    <script src="../assets/js/ui.js?v=20261201c"></script>
-    <script src="../assets/js/auth.js?v=20261201c"></script>
-    <script src="../assets/js/api.js?v=20261201c"></script>
-    <script src="../assets/js/fluid-motion.js?v=20261201c" data-te-fluid="1"></script>
-    <script src="../assets/js/pages/teacher.js?v=20261201c"></script>
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/api.js?v=20261202v17"></script>
+    <script src="../assets/js/fluid-motion.js?v=20261202v17" data-te-fluid="1"></script>
+    <script src="../assets/js/pages/teacher.js?v=20261202v17"></script>
   </body>
 </html>

@@ -6,7 +6,7 @@ import { signAccessToken } from '../utils/token.js'
 import { baseUsernameFromEmail, usernameCandidate } from '../utils/username.js'
 
 const PUBLIC_COLUMNS =
-  'id, username, nickname, gender, age, bio, email, role, timezone, avatar_url, created_at'
+  'id, username, nickname, gender, age, bio, email, role, exam_stage, exam_date, timezone, avatar_url, created_at'
 
 const DUPLICATE_ENTRY = 'ER_DUP_ENTRY'
 

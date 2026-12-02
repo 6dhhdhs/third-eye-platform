@@ -14,7 +14,7 @@ export const EVENT_TYPES = Object.freeze([
   '其他',
 ])
 
-export const COURSE_CATEGORIES = Object.freeze(['必修', '专项', '竞赛'])
+export const COURSE_CATEGORIES = Object.freeze(['必修', '专项', '示范课', '竞赛'])
 
 function text(value) {
   return typeof value === 'string' ? value.trim() : ''
@@ -67,7 +67,35 @@ export function validateProfile(body = {}) {
     errors.bio = '个人简介不能超过 200 字。'
   }
 
-  return result(errors, { nickname, gender, age, bio })
+  let examStage
+  if (body.examStage !== undefined) {
+    const stageVal = text(body.examStage)
+    if (stageVal && stageVal !== '高中') {
+      errors.examStage = '本平台专注高中信息技术教师资格证备考，学段固定为高中。'
+    } else {
+      examStage = '高中'
+    }
+  }
+
+  let examDate
+  if (body.examDate !== undefined) {
+    const rawDate = text(body.examDate)
+    if (!rawDate) {
+      examDate = null
+    } else if (!/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+      errors.examDate = '考试日期格式需为 YYYY-MM-DD。'
+    } else {
+      examDate = rawDate
+    }
+  }
+
+  // 支持首页快速更新报考目标（只传 examStage/examDate 时放行 nickname 校验）
+  if (body.nickname === undefined && (body.examStage !== undefined || body.examDate !== undefined)) {
+    delete errors.nickname
+    return result(errors, { examStage, examDate })
+  }
+
+  return result(errors, { nickname, gender, age, bio, examStage, examDate })
 }
 
 /** PUT /api/users/me/password */

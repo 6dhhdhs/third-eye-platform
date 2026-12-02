@@ -11,7 +11,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "migrate": "node scripts/migrate.js",
-    "seed": "node scripts/seed-demo-user.js",
+    "seed": "node scripts/seed-infoteach.js",
     "smoke": "node scripts/smoke-auth.js",
     "smoke:modules": "node scripts/smoke-modules.js",
     "test": "node --test"

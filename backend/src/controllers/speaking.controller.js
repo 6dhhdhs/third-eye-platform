@@ -3,8 +3,9 @@ import { assertId } from '../utils/content-validation.js'
 import { AppError, ErrorCodes } from '../utils/AppError.js'
 
 function validateSpeakingInput(body = {}) {
+  const mode = body.mode === 'structured' ? 'structured' : 'trial'
   const topic = typeof body.topic === 'string' ? body.topic.trim() : ''
-  const subject = typeof body.subject === 'string' ? body.subject.trim() : ''
+  const subject = typeof body.subject === 'string' ? body.subject.trim() : '高中信息技术'
   const mentor = typeof body.mentor === 'string' ? body.mentor.trim() : ''
   const transcriptText =
     typeof body.transcriptText === 'string' ? body.transcriptText.trim() : ''
@@ -23,6 +24,7 @@ function validateSpeakingInput(body = {}) {
   }
 
   return {
+    mode,
     topic,
     subject,
     mentor,

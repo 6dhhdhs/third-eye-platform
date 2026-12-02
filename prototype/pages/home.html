@@ -1,211 +1,229 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <title>首页 · 第三只眼</title>
+    <title>备考首页 · 信师通（InfoTeach）</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v17" />
   </head>
   <body data-root=".." data-page="home" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-8">
-        <!-- 第一层：今日焦点（动态弥散光晕边框 + 一进门就知道今天干什么） -->
-        <section class="te-glow-card rounded-2xl bg-surface-container-lowest p-7 shadow-card">
-          <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-            <div class="max-w-xl">
-              <h1 class="text-[28px] font-bold leading-snug tracking-tight text-primary">
-                你好，<span id="welcomeName">同学</span>
-              </h1>
-              <p id="goalText" class="mt-2 font-body-md text-body-md text-on-surface-variant">
-                正在为你准备今天的学习步骤…
-              </p>
-              <div class="mt-5 flex flex-wrap items-center gap-3">
-                <a
-                  id="continueBtn"
-                  class="te-spring-btn inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-label-lg text-label-lg font-medium text-on-primary shadow-card transition-colors hover:bg-primary/90"
-                  href="course-learn.html"
-                >
-                  <span id="continueBtnLabel">继续学习</span>
-                  <span class="material-symbols-outlined notranslate text-[18px]" translate="no">arrow_forward</span>
-                </a>
-                <button
-                  id="checkinBtn"
-                  type="button"
-                  class="te-spring-btn inline-flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-low px-4 py-2.5 font-label-lg text-label-lg text-primary transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  今日打卡
-                </button>
-                <button
-                  id="openQuickSheetBtn"
-                  type="button"
-                  onclick="window.TE_FLUID && window.TE_FLUID.openBottomSheet('half')"
-                  class="te-spring-btn inline-flex items-center gap-1.5 rounded-xl border border-outline-variant/80 bg-white px-3.5 py-2.5 font-label-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary"
-                >
-                  <span class="material-symbols-outlined notranslate text-[16px]" translate="no">bottom_sheets</span>
-                  <span>实训速览抽屉</span>
-                </button>
+      <div class="mx-auto flex w-full max-w-[1040px] flex-col gap-10">
+        <!-- 1. 去框化呼吸感首屏 + 右侧独立教资倒计时液态玻璃小卡片 -->
+        <section class="it-enter flex flex-col justify-between gap-7 pt-2 lg:flex-row lg:items-center">
+          <div class="max-w-xl flex-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="examStageBadge" class="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1 text-[12px] font-semibold text-accent">高中 · 信息技术教资</span>
+            </div>
+            <h1 class="mt-3.5 text-[32px] font-bold leading-[1.2] tracking-[-0.03em] text-primary">
+              你好，<span id="welcomeName">考生</span>
+            </h1>
+            <p id="goalText" class="mt-2.5 text-[14.5px] leading-relaxed text-on-surface-variant">
+              聚焦高中信息技术教资全流程：每天完成 5 道科一/科二/科三真题、5 分钟微课、教案反思或模拟试讲（四选一）即可打卡。
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <a id="focusActionBtn" href="quiz.html" data-magnetic class="it-btn-primary">
+                <span id="focusActionLabel">开始今日真题练习</span>
+                <span class="material-symbols-outlined notranslate text-[17px]" translate="no">arrow_forward</span>
+              </a>
+              <button id="checkinBtn" type="button" class="xx-hold-btn">
+                长按完成今日打卡
+              </button>
+            </div>
+
+            <!-- 紧凑大字核心指标 -->
+            <div class="mt-6 flex items-center gap-7 border-t border-slate-200/70 pt-5">
+              <div>
+                <div id="statStreak" class="tabular text-[28px] font-bold leading-none tracking-tight text-primary">0</div>
+                <div class="mt-1.5 text-[11.5px] text-outline">连续打卡 (天)</div>
+              </div>
+              <div class="h-8 w-px bg-slate-200/80"></div>
+              <div>
+                <div id="statQuiz" class="tabular text-[28px] font-bold leading-none tracking-tight text-primary">0</div>
+                <div class="mt-1.5 text-[11.5px] text-outline">累计刷题 (道)</div>
+              </div>
+              <div class="h-8 w-px bg-slate-200/80"></div>
+              <div>
+                <div id="statWorks" class="tabular text-[28px] font-bold leading-none tracking-tight text-accent">0</div>
+                <div class="mt-1.5 text-[11.5px] text-outline">教案与试讲 (次)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 独立醒目：教资考期倒计时 / 正计时液态玻璃卡片（Count Down 下浮 / Count Up 上浮） -->
+          <div id="examCountdownCard" class="shrink-0"></div>
+        </section>
+
+        <!-- 2. 智能薄弱点推荐（Border Beam 边缘流光液态玻璃卡） -->
+        <section class="it-card lg-border-beam it-enter it-enter-d1 flex flex-col justify-between gap-5 px-7 py-5 sm:flex-row sm:items-center">
+          <div class="flex items-start gap-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+              <span class="material-symbols-outlined notranslate text-[20px]" translate="no">tips_and_updates</span>
+            </span>
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent">今日薄弱突破</div>
+              <h2 id="focusTitle" class="mt-0.5 text-[16px] font-bold text-primary">正在分析你的全科掌握度…</h2>
+              <p id="focusReason" class="mt-0.5 text-[13.5px] text-on-surface-variant">—</p>
+            </div>
+          </div>
+          <a id="focusLink" href="quiz.html" data-magnetic class="it-btn-accent shrink-0">
+            立即突破 <span class="material-symbols-outlined notranslate text-[16px]" translate="no">arrow_forward</span>
+          </a>
+        </section>
+
+        <!-- 3. 四大备考直达卡片（悬浮分层 03-rm17-01） -->
+        <section class="it-enter it-enter-d2">
+          <div class="mb-4 flex items-baseline justify-between">
+            <h2 class="text-[17px] font-bold tracking-tight text-primary">核心备考模块</h2>
+            <span class="text-[12.5px] text-outline">高中教资笔试科一 / 科二 / 科三与面试全流程一站覆盖</span>
+          </div>
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4" data-stagger-list>
+            <a href="courses.html" data-float-layer class="it-card it-card-hover group flex flex-col justify-between p-6">
+              <div>
+                <div class="flex items-center justify-between" data-layer-depth="1.2">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100/90 text-primary transition-colors group-hover:bg-accent-soft group-hover:text-accent">
+                    <span class="material-symbols-outlined notranslate text-[20px]" translate="no">menu_book</span>
+                  </span>
+                  <span id="badgeCourse" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">高频微课</span>
+                </div>
+                <h3 class="mt-5 text-[16px] font-bold text-primary" data-layer-depth="0.6">考点微课</h3>
+                <p class="mt-1.5 text-[13px] leading-[1.65] text-on-surface-variant">科一、科二、科三高频精讲与高中试讲示范，断点续播。</p>
+              </div>
+              <div class="mt-6 flex items-center gap-1 text-[12.5px] font-semibold text-accent" data-layer-depth="0.8">
+                去看微课 <span class="transition-transform group-hover:translate-x-0.5">→</span>
+              </div>
+            </a>
+
+            <a href="quiz.html" data-float-layer class="it-card it-card-hover group flex flex-col justify-between p-6">
+              <div>
+                <div class="flex items-center justify-between" data-layer-depth="1.2">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100/90 text-primary transition-colors group-hover:bg-accent-soft group-hover:text-accent">
+                    <span class="material-symbols-outlined notranslate text-[20px]" translate="no">quiz</span>
+                  </span>
+                  <span id="badgeWrong" class="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">错题 0 道</span>
+                </div>
+                <h3 class="mt-5 text-[16px] font-bold text-primary" data-layer-depth="0.6">全科刷题</h3>
+                <p class="mt-1.5 text-[13px] leading-[1.65] text-on-surface-variant">科一、科二、科三单选/辨析/简答/案例即练即判，错题自动归集。</p>
+              </div>
+              <div class="mt-6 flex items-center gap-1 text-[12.5px] font-semibold text-accent" data-layer-depth="0.8">
+                去刷 5 题 <span class="transition-transform group-hover:translate-x-0.5">→</span>
+              </div>
+            </a>
+
+            <a href="lesson-review.html" data-float-layer class="it-card it-card-hover group flex flex-col justify-between p-6">
+              <div>
+                <div class="flex items-center justify-between" data-layer-depth="1.2">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100/90 text-primary transition-colors group-hover:bg-accent-soft group-hover:text-accent">
+                    <span class="material-symbols-outlined notranslate text-[20px]" translate="no">fact_check</span>
+                  </span>
+                  <span id="badgePlan" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">已评 0 份</span>
+                </div>
+                <h3 class="mt-5 text-[16px] font-bold text-primary" data-layer-depth="0.6">AI 评教案</h3>
+                <p class="mt-1.5 text-[13px] leading-[1.65] text-on-surface-variant">专攻 35 分教学设计，支持 Word/PDF 六维诊断。</p>
+              </div>
+              <div class="mt-6 flex items-center gap-1 text-[12.5px] font-semibold text-accent" data-layer-depth="0.8">
+                提交教案 <span class="transition-transform group-hover:translate-x-0.5">→</span>
+              </div>
+            </a>
+
+            <a href="speaking.html" data-float-layer class="it-card it-card-hover group flex flex-col justify-between p-6">
+              <div>
+                <div class="flex items-center justify-between" data-layer-depth="1.2">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-100/90 text-primary transition-colors group-hover:bg-accent-soft group-hover:text-accent">
+                    <span class="material-symbols-outlined notranslate text-[20px]" translate="no">record_voice_over</span>
+                  </span>
+                  <span id="badgeSpeaking" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">已练 0 次</span>
+                </div>
+                <h3 class="mt-5 text-[16px] font-bold text-primary" data-layer-depth="0.6">模拟试讲</h3>
+                <p class="mt-1.5 text-[13px] leading-[1.65] text-on-surface-variant">面试真题抽题、10 分钟倒计时与五维表现诊断。</p>
+              </div>
+              <div class="mt-6 flex items-center gap-1 text-[12.5px] font-semibold text-accent" data-layer-depth="0.8">
+                开始试讲 <span class="transition-transform group-hover:translate-x-0.5">→</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- 4. 左：科三四大模块掌握度  右：7 天打卡与续播 -->
+        <section class="it-enter it-enter-d3 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div class="it-card p-7 lg:col-span-7">
+            <div class="mb-6 flex items-center justify-between">
+              <div>
+                <h2 class="text-[16px] font-bold text-primary">全科笔试掌握度（科一 / 科二 / 科三）</h2>
+                <p class="mt-0.5 text-[12.5px] text-outline">按历次全科真题作答正确率实时更新，点击直达专项练习</p>
+              </div>
+              <a href="quiz.html" class="text-[12.5px] font-medium text-accent hover:underline">全科题库 →</a>
+            </div>
+            <div id="moduleBars" class="space-y-5"></div>
+          </div>
+
+          <div class="it-card flex flex-col justify-between p-7 lg:col-span-5">
+            <div>
+              <div class="mb-6 flex items-center justify-between">
+                <div>
+                  <h2 class="text-[16px] font-bold text-primary">最近 7 天打卡</h2>
+                  <p class="mt-0.5 text-[12.5px] text-outline">累计坚持 <b id="totalDays" class="font-semibold text-primary">0</b> 天</p>
+                </div>
+                <a href="profile.html#calendar" class="text-[12.5px] font-medium text-accent hover:underline">完整月历 →</a>
+              </div>
+              <div id="weekStrip" class="xx-week-strip"></div>
+              <div id="weekDayDetail" class="mt-3 flex items-center justify-between rounded-xl bg-slate-50/80 px-3.5 py-2 text-[12px] text-outline">
+                点击或滑动上方日期查看当日打卡状态
               </div>
             </div>
 
-            <!-- 精简数据条：替代原来的多个重复圆环与卡片 -->
-            <div class="grid grid-cols-3 divide-x divide-outline-variant/60 rounded-xl bg-surface-container-low px-2 py-4 lg:min-w-[320px]">
-              <div class="flex flex-col items-center px-4">
-                <span id="gaugeStreakValue" class="tabular text-[22px] font-bold text-primary">0</span>
-                <span class="mt-1 font-label-sm text-on-surface-variant">连续打卡(天)</span>
-              </div>
-              <div class="flex flex-col items-center px-4">
-                <span id="gaugeAnnotationsValue" class="tabular text-[22px] font-bold text-primary">0</span>
-                <span class="mt-1 font-label-sm text-on-surface-variant">观察标注(条)</span>
-              </div>
-              <div class="flex flex-col items-center px-4">
-                <span id="metricPlans" class="tabular text-[22px] font-bold text-accent">0</span>
-                <span class="mt-1 font-label-sm text-on-surface-variant">已评教案(份)</span>
+            <div id="continueCard" class="mt-5 rounded-2xl bg-slate-50/90 p-4" hidden>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-outline">继续上次微课</div>
+              <div class="mt-2 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div id="continueCourseTitle" class="truncate text-[13.5px] font-semibold text-primary">—</div>
+                  <div id="continueLessonTitle" class="mt-0.5 truncate text-[12px] text-outline">—</div>
+                </div>
+                <a id="continueHref" href="courses.html" class="it-btn-primary shrink-0 px-4 py-1.5 text-[12px]">续播</a>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 第二层：三步学习主线（明确告诉用户从哪开始、按什么顺序做） -->
-        <section class="flex flex-col gap-4" aria-labelledby="path-title">
-          <div class="flex items-baseline justify-between">
-            <h2 id="path-title" class="text-[18px] font-bold text-primary">按顺序开始训练</h2>
-            <span class="font-label-sm text-on-surface-variant">三步完成一次完整教学能力训练</span>
-          </div>
-
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-3" data-stagger-list>
-            <!-- 步骤 1 -->
-            <article data-tilt-card class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="inline-flex h-7 items-center rounded-lg bg-primary/10 px-2.5 font-label-sm font-semibold text-primary">第 1 步</span>
-                  <span id="step1Status" class="font-label-sm text-outline">未开始</span>
-                </div>
-                <h3 class="mt-4 text-[17px] font-bold text-on-surface">先学理论课程</h3>
-                <p id="step1Desc" class="mt-1.5 font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
-                  花 5 分钟看一节微课，掌握课堂观察与教学设计方法。
-                </p>
-              </div>
-              <div class="mt-5 pt-4 border-t border-surface-container">
-                <a
-                  id="step1Link"
-                  href="courses.html"
-                  class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-low py-2.5 font-label-md font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
-                >
-                  去学课程
-                  <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </a>
-              </div>
-            </article>
-
-            <!-- 步骤 2 -->
-            <article data-tilt-card class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="inline-flex h-7 items-center rounded-lg bg-accent/10 px-2.5 font-label-sm font-semibold text-accent">第 2 步</span>
-                  <span id="step2Status" class="font-label-sm text-outline">待练习</span>
-                </div>
-                <h3 class="mt-4 text-[17px] font-bold text-on-surface">练课堂观察与评课</h3>
-                <p id="step2Desc" class="mt-1.5 font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
-                  看课例打时间戳标注，撰写评课并生成三维能力报告。
-                </p>
-              </div>
-              <div class="mt-5 pt-4 border-t border-surface-container">
-                <a
-                  id="step2Link"
-                  href="observe.html"
-                  class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-surface-container-low py-2.5 font-label-md font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
-                >
-                  进入观察工作台
-                  <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </a>
-              </div>
-            </article>
-
-            <!-- 步骤 3 -->
-            <article data-tilt-card class="flex flex-col justify-between rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card transition-shadow hover:shadow-floating">
-              <div>
-                <div class="flex items-center justify-between">
-                  <span class="inline-flex h-7 items-center rounded-lg bg-tertiary/10 px-2.5 font-label-sm font-semibold text-tertiary">第 3 步</span>
-                  <span id="step3Status" class="font-label-sm text-outline">随时可用</span>
-                </div>
-                <h3 class="mt-4 text-[17px] font-bold text-on-surface">AI 评教案与说课</h3>
-                <p id="step3Desc" class="mt-1.5 font-body-sm text-body-sm leading-relaxed text-on-surface-variant">
-                  粘贴教案或说课稿，快速定位缺项并获取修改建议。
-                </p>
-              </div>
-              <div class="mt-5 flex gap-2 pt-4 border-t border-surface-container">
-                <a
-                  id="step3Link"
-                  href="lesson-review.html"
-                  class="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-surface-container-low py-2.5 font-label-md font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
-                >
-                  评教案
-                </a>
-                <a
-                  href="speaking.html"
-                  class="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-outline-variant bg-surface-container-lowest py-2.5 font-label-md font-medium text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary"
-                >
-                  练说课
-                </a>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <!-- 第三层：左进行中任务 + 右简洁打卡与能力 -->
-        <section class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          <div class="rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card xl:col-span-8">
-            <div class="mb-4 flex items-center justify-between">
-              <h2 class="text-[17px] font-bold text-primary">进行中的学习</h2>
-              <span id="taskCount" class="font-label-sm text-outline">—</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left">
-                <thead>
-                  <tr class="border-b border-surface-container font-label-sm text-outline">
-                    <th class="pb-3 font-medium">内容</th>
-                    <th class="pb-3 font-medium">模块</th>
-                    <th class="pb-3 font-medium">进度</th>
-                    <th class="pb-3 text-right font-medium">操作</th>
-                  </tr>
-                </thead>
-                <tbody id="taskRows" class="divide-y divide-surface-container/70"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-5 xl:col-span-4">
-            <div class="rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card">
-              <div class="mb-4 flex items-center justify-between">
-                <h2 class="text-[16px] font-bold text-primary">最近 7 天打卡</h2>
-                <span class="font-label-sm text-accent">累计 <b id="totalDays">0</b> 天</span>
-              </div>
-              <div id="weekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
-            </div>
-
-            <div class="rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-card">
-              <div class="mb-4 flex items-center justify-between">
-                <h2 class="text-[16px] font-bold text-primary">最近观察能力</h2>
-                <a href="observe-report.html" class="font-label-sm text-primary hover:underline">详情 →</a>
-              </div>
-              <div id="abilityLegend" class="flex flex-col gap-3">
-                <p class="font-body-sm text-on-surface-variant">完成一次评课后在这里查看三维能力。</p>
-              </div>
-            </div>
-          </div>
+        <!-- 5. 钴蓝液态玻璃定价卡（23-card-pricing 完整交互还原） -->
+        <section id="pricing-section" class="it-enter it-enter-d3 scroll-mt-24">
+          <div id="liquidPricingHost"></div>
         </section>
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261201c"></script>
-    <script src="../assets/js/layout.js?v=20261201c"></script>
-    <script src="../assets/js/auth.js?v=20261201c"></script>
-    <script src="../assets/js/api.js?v=20261201c"></script>
-    <script src="../assets/js/checkin.js?v=20261201c"></script>
-    <script src="../assets/js/fluid-motion.js?v=20261201c" data-te-fluid="1"></script>
-    <script src="../assets/js/pages/home.js?v=20261201c"></script>
+    <!-- 快捷设置报考目标弹窗 -->
+    <div id="examModal" class="fixed inset-0 z-[95] flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-[3px]" hidden>
+      <div role="dialog" aria-modal="true" class="w-full max-w-sm rounded-3xl bg-white p-7 shadow-floating">
+        <h3 class="text-[17px] font-bold text-primary">设置教资备考目标</h3>
+        <p class="mt-1 text-[12.5px] text-outline">设置报考学段与日期后，首页自动计算倒计时。</p>
+        <form id="examTargetForm" class="mt-5 space-y-4">
+          <div>
+            <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700">报考学段（固定聚焦）</label>
+            <select id="modalExamStage" class="it-input h-10">
+              <option value="高中">高中信息技术（全流程：科一/科二/科三+面试）</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700">目标考试日期</label>
+            <input id="modalExamDate" type="date" class="it-input h-10" />
+          </div>
+          <div class="flex justify-end gap-2.5 pt-2">
+            <button type="button" id="closeExamModal" class="it-btn-ghost px-4 py-2 text-[13px]">取消</button>
+            <button type="submit" class="it-btn-primary px-5 py-2 text-[13px]">保存目标</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/xiaxia-ui.js?v=20261202v17" data-xx-ui="1"></script>
+    <script src="../assets/js/layout.js?v=20261202v17"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/api.js?v=20261202v17"></script>
+    <script src="../assets/js/pages/home.js?v=20261202v17"></script>
   </body>
 </html>

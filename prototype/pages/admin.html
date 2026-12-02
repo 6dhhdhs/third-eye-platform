@@ -1,507 +1,154 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <title>后台管理系统 · 第三只眼</title>
+    <title>后台管理 · 信师通</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v17" />
   </head>
-  <body
-    data-root=".."
-    data-page="admin"
-    data-layout="bare"
-    class="bg-[#EEF1F4] font-sans text-on-surface antialiased"
-  >
+  <body data-root=".." data-page="admin" data-layout="bare" class="bg-[#F8F9FB] font-sans text-on-surface antialiased">
     <div class="flex min-h-screen w-full">
-      <!-- 独立深色管理后台侧边栏（与学生端浅色学习空间视觉彻底区分） -->
-      <aside
-        id="adminSidebar"
-        class="fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col bg-[#13232E] text-white shadow-floating"
-        aria-label="后台管理导航"
-      >
-        <!-- 品牌区 -->
-        <div class="flex h-16 items-center gap-3 border-b border-white/10 px-5">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10">
-            <span class="material-symbols-outlined notranslate text-[20px] text-[#E6A774]" translate="no">admin_panel_settings</span>
+      <!-- 深曜石黑精简 4 模块侧栏 + 清透钴蓝点缀 -->
+      <aside class="fixed inset-y-0 left-0 z-40 flex w-[236px] flex-col bg-[#0F172A] text-white">
+        <div class="flex h-[60px] items-center gap-3 border-b border-white/[0.07] px-5">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+            <span class="material-symbols-outlined notranslate text-[19px]" translate="no">admin_panel_settings</span>
           </div>
           <div class="min-w-0">
-            <div class="truncate text-[15px] font-bold tracking-wide text-white">第三只眼 · 管理后台</div>
-            <div class="truncate text-[11px] text-white/55">Admin Console</div>
+            <div class="truncate text-[14.5px] font-bold tracking-tight">信师通 · 管理后台</div>
+            <div class="truncate text-[11px] text-slate-400">轻量 4 项教务运维</div>
           </div>
         </div>
 
-        <!-- 导航分组 -->
-        <nav class="flex-1 space-y-5 overflow-y-auto px-3 py-5" id="adminNav">
-          <div>
-            <div class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-white/40">运行概览</div>
-            <button type="button" data-section="overview" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl bg-white/15 px-3 py-2.5 text-left text-[13px] font-medium text-white transition-colors">
-              <span class="material-symbols-outlined notranslate text-[19px]" translate="no">monitoring</span>
-              <span>数据总览</span>
-            </button>
-          </div>
-
-          <div>
-            <div class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-white/40">业务管理</div>
-            <div class="space-y-1">
-              <button type="button" data-section="users" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">group</span>
-                <span>用户与权限</span>
-              </button>
-              <button type="button" data-section="courses" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">library_books</span>
-                <span>课程与章节</span>
-              </button>
-              <button type="button" data-section="videos" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">video_library</span>
-                <span>视频素材库</span>
-              </button>
-              <button type="button" data-section="observations" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">video_settings</span>
-                <span>观察任务</span>
-              </button>
-              <button type="button" data-section="submissions" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">assignment_turned_in</span>
-                <span>学习内容审阅</span>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <div class="mb-2 px-3 text-[11px] font-semibold tracking-wider text-white/40">监测与运维</div>
-            <div class="space-y-1">
-              <button type="button" data-section="xapi" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">hub</span>
-                <span>xAPI 行为日志</span>
-              </button>
-              <button type="button" data-section="system" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined notranslate text-[19px]" translate="no">dns</span>
-                <span>系统与数据库</span>
-              </button>
-            </div>
-          </div>
+        <nav class="flex-1 space-y-1 px-3 py-5">
+          <div class="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-slate-500">管理模块</div>
+          <button type="button" data-section="overview" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl bg-white/10 px-3.5 py-2.5 text-left text-[13.5px] font-semibold text-white">
+            <span class="material-symbols-outlined notranslate text-[19px] text-blue-400" translate="no">monitoring</span><span>数据总览</span>
+          </button>
+          <button type="button" data-section="resources" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white">
+            <span class="material-symbols-outlined notranslate text-[19px]" translate="no">library_books</span><span>题库与微课</span>
+          </button>
+          <button type="button" data-section="users" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white">
+            <span class="material-symbols-outlined notranslate text-[19px]" translate="no">group</span><span>用户与权限</span>
+          </button>
+          <button type="button" data-section="submissions" class="admin-nav-btn flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[13.5px] font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white">
+            <span class="material-symbols-outlined notranslate text-[19px]" translate="no">assignment_turned_in</span><span>备考内容审阅</span>
+          </button>
         </nav>
 
-        <!-- 底部管理员操作区 -->
-        <div class="border-t border-white/10 p-3">
-          <a
-            href="home.html"
-            class="mb-2 flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 text-[12px] text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <span class="flex items-center gap-2">
-              <span class="material-symbols-outlined notranslate text-[16px]" translate="no">open_in_new</span>
-              <span>预览学生学习端</span>
-            </span>
-            <span class="material-symbols-outlined notranslate text-[15px]" translate="no">chevron_right</span>
+        <div class="border-t border-white/[0.07] p-3.5">
+          <a href="home.html" class="mb-2.5 flex items-center justify-between rounded-xl bg-white/[0.05] px-3.5 py-2 text-[12px] text-slate-300 transition hover:bg-white/10 hover:text-white">
+            <span>预览学生备考端</span><span class="material-symbols-outlined notranslate text-[15px]" translate="no">chevron_right</span>
           </a>
-          <div class="flex items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-2.5">
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5">
             <div class="flex min-w-0 items-center gap-2.5">
-              <span
-                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#B26B3F] text-[12px] font-bold text-white"
-                data-user-initial
-              >管</span>
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-[12px] font-bold text-blue-300" data-user-initial>管</span>
               <div class="min-w-0">
                 <div class="truncate text-[13px] font-semibold text-white" data-user-name>管理员</div>
-                <div class="truncate text-[11px] text-[#E6A774]" data-user-role>管理员</div>
+                <div class="truncate text-[11px] text-blue-400">平台管理员</div>
               </div>
             </div>
-            <button
-              type="button"
-              data-logout
-              title="退出登录"
-              aria-label="退出登录"
-              class="rounded-lg p-1.5 text-white/60 transition-colors hover:bg-white/10 hover:text-white"
-            >
+            <button type="button" data-logout title="退出登录" class="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white">
               <span class="material-symbols-outlined notranslate text-[18px]" translate="no">logout</span>
             </button>
           </div>
         </div>
       </aside>
 
-      <!-- 主工作区 -->
-      <div class="flex min-h-screen flex-1 flex-col pl-[248px]">
-        <!-- 顶部控制栏 -->
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-outline-variant/80 bg-white/95 px-7 backdrop-blur-sm">
-          <div>
-            <h1 id="adminViewTitle" class="text-[18px] font-bold text-primary">数据总览</h1>
-            <p id="adminViewDesc" class="text-[12px] text-on-surface-variant">实时掌握全平台用户、课程、观察实训与 LRS 行为运行状态</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-tertiary-fixed/60 px-3 py-1 text-[12px] font-medium text-tertiary">
-              <span class="h-2 w-2 rounded-full bg-tertiary"></span>
-              <span>MySQL 在线</span>
-            </span>
-            <button
-              type="button"
-              id="adminRefreshBtn"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-low px-3.5 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-surface-container"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                <polyline points="21 3 21 9 15 9" />
-              </svg>
-              <span>刷新</span>
-            </button>
-          </div>
+      <div class="flex min-h-screen flex-1 flex-col pl-[236px]">
+        <header class="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-slate-900/[0.05] bg-[#F8F9FB]/85 px-8 backdrop-blur-md">
+          <h1 id="adminViewTitle" class="text-[17px] font-bold tracking-tight text-primary">数据总览</h1>
+          <button type="button" id="adminRefreshBtn" class="it-btn-ghost px-4 py-1.5 text-[12.5px]">刷新数据</button>
         </header>
 
-        <!-- 动态内容区 -->
-        <main id="main-content" class="flex-1 p-7">
-          <!-- 1. 数据总览 -->
-          <section id="sec-overview" class="admin-section space-y-6">
-            <div id="overviewKpis" data-stagger-list class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
-
-            <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
-              <div class="rounded-2xl border border-outline-variant/70 bg-white p-6 shadow-card xl:col-span-5">
-                <div class="mb-4 flex items-center justify-between">
-                  <h2 class="text-[15px] font-bold text-primary">xAPI 学习行为分布</h2>
-                  <span id="overviewXapiTotal" class="text-[12px] text-outline">—</span>
-                </div>
-                <div id="overviewXapiBars" class="space-y-3"></div>
+        <main id="main-content" class="flex-1 px-8 py-8">
+          <div class="mx-auto max-w-[1060px]">
+            <!-- 1. 数据总览 -->
+            <section id="sec-overview" class="admin-section it-enter space-y-8">
+              <div>
+                <h2 class="text-[24px] font-bold tracking-[-0.025em] text-primary">平台运行数据总览</h2>
+                <p class="mt-1 text-[13.5px] text-outline">信师通（InfoTeach）轻量化教务与题库管理中心</p>
               </div>
-
-              <div class="rounded-2xl border border-outline-variant/70 bg-white p-6 shadow-card xl:col-span-7">
-                <div class="mb-4 flex items-center justify-between">
-                  <h2 class="text-[15px] font-bold text-primary">最新注册用户</h2>
-                  <button type="button" data-jump="users" class="text-[12px] font-medium text-primary hover:underline">管理全部用户 →</button>
+              <div id="overviewKpis" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
+              <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+                <div class="it-card p-7">
+                  <h3 class="mb-4 text-[15.5px] font-bold text-primary">最新注册账号</h3>
+                  <div id="recentUsersList" class="divide-y divide-slate-100 text-[13.5px]"></div>
                 </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left text-[13px]">
-                    <thead>
-                      <tr class="border-b border-surface-container text-[12px] text-outline">
-                        <th class="pb-2.5 font-medium">用户</th>
-                        <th class="pb-2.5 font-medium">邮箱</th>
-                        <th class="pb-2.5 font-medium">角色</th>
-                        <th class="pb-2.5 font-medium">状态</th>
-                        <th class="pb-2.5 text-right font-medium">注册时间</th>
-                      </tr>
-                    </thead>
-                    <tbody id="overviewRecentUsers" class="divide-y divide-surface-container/70"></tbody>
-                  </table>
+                <div class="it-card p-7">
+                  <h3 class="mb-4 text-[15.5px] font-bold text-primary">最新教案与试讲动态</h3>
+                  <div id="recentActivityList" class="divide-y divide-slate-100 text-[13.5px]"></div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              <div class="rounded-2xl border border-outline-variant/70 bg-white p-6 shadow-card">
-                <div class="mb-4 flex items-center justify-between">
-                  <h2 class="text-[15px] font-bold text-primary">最新教案评价提交</h2>
-                  <button type="button" data-jump="submissions" class="text-[12px] font-medium text-primary hover:underline">全部审阅 →</button>
+            <!-- 2. 题库与微课管理 -->
+            <section id="sec-resources" hidden class="admin-section it-enter space-y-7">
+              <div class="it-card p-7">
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 class="text-[16.5px] font-bold text-primary">高中教资全科真题题库（<span id="qCount" class="tabular">0</span> 题）</h2>
+                    <p class="mt-0.5 text-[12.5px] text-outline">统一维护科一《综合素质》、科二《教育知识与能力》、科三《高中信息技术》真题（支持后续批量导入）</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <select id="adminSubjectFilter" class="h-9 rounded-xl border border-slate-900/[0.08] bg-[#F8F9FB] px-3 text-[12.5px] text-primary focus:border-accent focus:bg-white focus:outline-none">
+                      <option value="全部">全部科目</option>
+                      <option value="科一">科一 · 综合素质</option>
+                      <option value="科二">科二 · 教育知识与能力</option>
+                      <option value="科三">科三 · 高中信息技术</option>
+                    </select>
+                    <button id="addQuestionBtn" type="button" class="it-btn-primary px-5 py-2 text-[12.5px]">+ 新增一道真题</button>
+                  </div>
                 </div>
-                <div id="overviewRecentPlans" class="divide-y divide-surface-container/70 text-[13px]"></div>
+                <div id="adminQuestionsList" class="divide-y divide-slate-100 text-[13.5px]"></div>
               </div>
 
-              <div class="rounded-2xl border border-outline-variant/70 bg-white p-6 shadow-card">
-                <div class="mb-4 flex items-center justify-between">
-                  <h2 class="text-[15px] font-bold text-primary">最新课堂评课记录</h2>
-                  <button type="button" data-jump="submissions" class="text-[12px] font-medium text-primary hover:underline">查看详情 →</button>
-                </div>
-                <div id="overviewRecentReviews" class="divide-y divide-surface-container/70 text-[13px]"></div>
+              <div class="it-card p-7">
+                <h2 class="mb-4 text-[16.5px] font-bold text-primary">考点微课列表</h2>
+                <div id="adminCoursesList" class="divide-y divide-slate-100 text-[13.5px]"></div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          <!-- 2. 用户与权限管理 -->
-          <section id="sec-users" class="admin-section space-y-5" hidden>
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-outline-variant/70 bg-white p-4 shadow-card">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <input id="userSearchInput" type="search" placeholder="搜索昵称 / 邮箱 / 用户名…" class="h-9 w-56 rounded-lg border border-outline-variant bg-surface-container-low px-3 text-[13px] focus:border-primary focus:outline-none" />
-                <select id="userRoleFilter" class="h-9 rounded-lg border border-outline-variant bg-surface-container-low px-3 text-[13px] focus:border-primary focus:outline-none">
-                  <option value="">全部角色</option>
-                  <option value="student">师范生</option>
-                  <option value="teacher">指导教师</option>
-                  <option value="admin">管理员</option>
-                </select>
-                <select id="userStatusFilter" class="h-9 rounded-lg border border-outline-variant bg-surface-container-low px-3 text-[13px] focus:border-primary focus:outline-none">
-                  <option value="">全部状态</option>
-                  <option value="active">正常启用</option>
-                  <option value="disabled">已禁用</option>
-                </select>
-                <button type="button" id="userFilterBtn" class="h-9 rounded-lg bg-primary px-4 text-[13px] font-medium text-white hover:bg-primary/90">筛选</button>
-              </div>
-              <button type="button" id="openCreateUserBtn" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#B26B3F] px-4 text-[13px] font-medium text-white shadow-card hover:bg-[#9E5B32]">
-                <span class="material-symbols-outlined notranslate text-[17px]" translate="no">person_add</span>
-                <span>新建用户</span>
-              </button>
-            </div>
-
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/70 bg-white shadow-card">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[13px]">
-                  <thead class="bg-surface-container-low text-[12px] text-outline">
+            <!-- 3. 用户与权限 -->
+            <section id="sec-users" hidden class="admin-section it-enter space-y-5">
+              <div class="it-card overflow-hidden">
+                <table class="w-full text-left text-[13.5px]">
+                  <thead class="border-b border-slate-100 bg-[#FAFBFC] text-[12px] font-medium text-slate-400">
                     <tr>
-                      <th class="px-5 py-3 font-medium">ID / 昵称</th>
-                      <th class="px-5 py-3 font-medium">邮箱 / 用户名</th>
-                      <th class="px-5 py-3 font-medium">角色</th>
-                      <th class="px-5 py-3 font-medium">状态</th>
-                      <th class="px-5 py-3 font-medium">活跃数据</th>
-                      <th class="px-5 py-3 text-right font-medium">操作</th>
+                      <th class="px-7 py-3.5 font-medium">昵称 / 邮箱</th>
+                      <th class="px-5 py-3.5 font-medium">角色 / 学段</th>
+                      <th class="px-5 py-3.5 font-medium">状态</th>
+                      <th class="px-5 py-3.5 font-medium">刷题 / 教案 / 打卡</th>
+                      <th class="px-7 py-3.5 text-right font-medium">操作</th>
                     </tr>
                   </thead>
-                  <tbody id="usersTableBody" class="divide-y divide-surface-container/70"></tbody>
+                  <tbody id="usersTableBody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
-              <div id="usersPager" class="flex items-center justify-between border-t border-surface-container px-5 py-3 text-[12px] text-outline"></div>
-            </div>
-          </section>
+            </section>
 
-          <!-- 3. 课程与章节管理 -->
-          <section id="sec-courses" class="admin-section space-y-5" hidden>
-            <div class="flex items-center justify-between rounded-2xl border border-outline-variant/70 bg-white p-4 shadow-card">
-              <div class="text-[13px] text-on-surface-variant">管理课程上下架、编辑简介，并可展开维护每门课的微课章节。</div>
-              <button type="button" id="openCreateCourseBtn" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-medium text-white hover:bg-primary/90">
-                <span class="material-symbols-outlined notranslate text-[17px]" translate="no">add</span>
-                <span>新建课程</span>
-              </button>
-            </div>
-
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/70 bg-white shadow-card">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[13px]">
-                  <thead class="bg-surface-container-low text-[12px] text-outline">
-                    <tr>
-                      <th class="px-5 py-3 font-medium">课程名称</th>
-                      <th class="px-5 py-3 font-medium">学科 / 类型</th>
-                      <th class="px-5 py-3 font-medium">章节 / 学习人数</th>
-                      <th class="px-5 py-3 font-medium">状态</th>
-                      <th class="px-5 py-3 text-right font-medium">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody id="coursesTableBody" class="divide-y divide-surface-container/70"></tbody>
-                </table>
+            <!-- 4. 备考内容审阅 -->
+            <section id="sec-submissions" hidden class="admin-section it-enter space-y-5">
+              <div class="it-seg">
+                <button type="button" data-sub-type="plans" class="sub-tab it-seg-btn is-active">AI 教案记录</button>
+                <button type="button" data-sub-type="speaking" class="sub-tab it-seg-btn">模拟试讲记录</button>
               </div>
-            </div>
-
-            <!-- 选中课程的章节管理面板 -->
-            <div id="lessonsPanel" class="rounded-2xl border border-primary/25 bg-white p-5 shadow-card" hidden>
-              <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-surface-container pb-3">
-                <div>
-                  <h3 id="lessonsPanelTitle" class="text-[15px] font-bold text-primary">章节管理</h3>
-                  <p class="text-[12px] text-outline">维护本课程下的微课章节顺序、视频时长与录像地址</p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" id="openCreateLessonBtn" class="inline-flex h-8 items-center gap-1 rounded-lg bg-primary px-3 text-[12px] font-medium text-white hover:bg-primary/90">
-                    <span class="material-symbols-outlined notranslate text-[15px]" translate="no">add</span>新增章节
-                  </button>
-                  <button type="button" id="closeLessonsPanelBtn" class="h-8 rounded-lg border border-outline-variant px-3 text-[12px] text-on-surface-variant hover:bg-surface-container-low">收起</button>
-                </div>
+              <div class="it-card overflow-hidden">
+                <div id="adminSubList" class="divide-y divide-slate-100 p-3 text-[13.5px]"></div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[13px]">
-                  <thead>
-                    <tr class="border-b border-surface-container text-[12px] text-outline">
-                      <th class="pb-2 font-medium">排序</th>
-                      <th class="pb-2 font-medium">章节标题</th>
-                      <th class="pb-2 font-medium">时长（秒）</th>
-                      <th class="pb-2 font-medium">视频地址</th>
-                      <th class="pb-2 text-right font-medium">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody id="lessonsTableBody" class="divide-y divide-surface-container/70"></tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <!-- 3.5 教学视频素材库管理 -->
-          <section id="sec-videos" class="admin-section space-y-5" hidden>
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-outline-variant/70 bg-white p-4 shadow-card">
-              <div class="flex flex-wrap items-center gap-2.5">
-                <input
-                  id="adminVideoSearch"
-                  type="search"
-                  placeholder="搜索视频标题、简介或来源…"
-                  class="h-9 w-56 rounded-lg border border-outline-variant px-3 text-[13px] focus:border-primary focus:outline-none"
-                />
-                <select id="adminVideoCategory" class="h-9 rounded-lg border border-outline-variant bg-white px-2.5 text-[13px]">
-                  <option value="">全部分类</option>
-                  <option value="课堂实录">课堂实录</option>
-                  <option value="教学法微课">教学法微课</option>
-                  <option value="学科示范课">学科示范课</option>
-                  <option value="说课示范">说课示范</option>
-                </select>
-                <button type="button" id="adminVideoFilterBtn" class="h-9 rounded-lg border border-outline-variant bg-surface-container-low px-3.5 text-[13px] font-medium text-primary hover:bg-surface-container">
-                  筛选
-                </button>
-              </div>
-              <div class="flex items-center gap-2">
-                <button type="button" id="openUploadVideoBtn" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-medium text-white hover:bg-primary/90">
-                  <span class="material-symbols-outlined notranslate text-[17px]" translate="no">upload</span>
-                  <span>上传本地视频</span>
-                </button>
-                <button type="button" id="openExternalVideoBtn" class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-outline-variant px-3.5 text-[13px] font-medium text-primary hover:bg-surface-container-low">
-                  <span class="material-symbols-outlined notranslate text-[17px]" translate="no">link</span>
-                  <span>登记外部链接</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/70 bg-white shadow-card">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[13px]">
-                  <thead class="bg-surface-container-low text-[12px] text-outline">
-                    <tr>
-                      <th class="px-5 py-3 font-medium">视频素材</th>
-                      <th class="px-5 py-3 font-medium">学科 / 学段 / 分类</th>
-                      <th class="px-5 py-3 font-medium">时长 / 大小</th>
-                      <th class="px-5 py-3 font-medium">状态</th>
-                      <th class="px-5 py-3 text-right font-medium">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody id="adminVideosTableBody" class="divide-y divide-surface-container/70"></tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <!-- 4. 观察任务管理 -->
-          <section id="sec-observations" class="admin-section space-y-5" hidden>
-            <div class="flex items-center justify-between rounded-2xl border border-outline-variant/70 bg-white p-4 shadow-card">
-              <div class="text-[13px] text-on-surface-variant">配置课堂观察任务、关联微课录像，查看各任务参与观察人数与评课提交情况。</div>
-              <button type="button" id="openCreateTaskBtn" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-medium text-white hover:bg-primary/90">
-                <span class="material-symbols-outlined notranslate text-[17px]" translate="no">add</span>
-                <span>新建观察任务</span>
-              </button>
-            </div>
-
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/70 bg-white shadow-card">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[13px]">
-                  <thead class="bg-surface-container-low text-[12px] text-outline">
-                    <tr>
-                      <th class="px-5 py-3 font-medium">任务名称</th>
-                      <th class="px-5 py-3 font-medium">所属课程 / 章节</th>
-                      <th class="px-5 py-3 font-medium">观察人数 / 标注 / 评课</th>
-                      <th class="px-5 py-3 font-medium">状态</th>
-                      <th class="px-5 py-3 text-right font-medium">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tasksTableBody" class="divide-y divide-surface-container/70"></tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <!-- 5. 学习内容审阅 -->
-          <section id="sec-submissions" class="admin-section space-y-5" hidden>
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-outline-variant/70 bg-white p-4 shadow-card">
-              <div class="flex items-center gap-2" id="subTabs">
-                <button type="button" data-sub-type="plans" class="sub-tab-btn rounded-lg bg-primary px-3.5 py-1.5 text-[13px] font-medium text-white">AI 教案评价</button>
-                <button type="button" data-sub-type="reviews" class="sub-tab-btn rounded-lg bg-surface-container-low px-3.5 py-1.5 text-[13px] font-medium text-on-surface-variant hover:bg-surface-container">课堂评课记录</button>
-                <button type="button" data-sub-type="speaking" class="sub-tab-btn rounded-lg bg-surface-container-low px-3.5 py-1.5 text-[13px] font-medium text-on-surface-variant hover:bg-surface-container">AI 说课实训</button>
-              </div>
-              <span id="subSummaryText" class="text-[12px] text-outline">—</span>
-            </div>
-
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/70 bg-white shadow-card">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[13px]">
-                  <thead id="subTableHead" class="bg-surface-container-low text-[12px] text-outline"></thead>
-                  <tbody id="subTableBody" class="divide-y divide-surface-container/70"></tbody>
-                </table>
-              </div>
-              <div id="subPager" class="flex items-center justify-between border-t border-surface-container px-5 py-3 text-[12px] text-outline"></div>
-            </div>
-          </section>
-
-          <!-- 6. xAPI 行为日志 -->
-          <section id="sec-xapi" class="admin-section space-y-5" hidden>
-            <div class="flex flex-wrap items-center gap-2.5 rounded-2xl border border-outline-variant/70 bg-white p-4 shadow-card">
-              <input id="xapiSearchInput" type="search" placeholder="搜索操作者昵称 / 邮箱 / 对象类型…" class="h-9 w-64 rounded-lg border border-outline-variant bg-surface-container-low px-3 text-[13px] focus:border-primary focus:outline-none" />
-              <select id="xapiVerbFilter" class="h-9 rounded-lg border border-outline-variant bg-surface-container-low px-3 text-[13px] focus:border-primary focus:outline-none">
-                <option value="">全部动词 (verb)</option>
-                <option value="experienced">experienced（观看学习）</option>
-                <option value="answered">answered（课堂打点）</option>
-                <option value="submitted">submitted（提交评课/说课）</option>
-                <option value="completed">completed（完成任务/打卡）</option>
-                <option value="responded">responded（教学反思）</option>
-              </select>
-              <button type="button" id="xapiFilterBtn" class="h-9 rounded-lg bg-primary px-4 text-[13px] font-medium text-white hover:bg-primary/90">查询日志</button>
-            </div>
-
-            <div class="overflow-hidden rounded-2xl border border-outline-variant/70 bg-white shadow-card">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-[13px]">
-                  <thead class="bg-surface-container-low text-[12px] text-outline">
-                    <tr>
-                      <th class="px-5 py-3 font-medium">操作者</th>
-                      <th class="px-5 py-3 font-medium">动词 (verb)</th>
-                      <th class="px-5 py-3 font-medium">目标对象</th>
-                      <th class="px-5 py-3 font-medium">结果 / 上下文</th>
-                      <th class="px-5 py-3 text-right font-medium">记录时间 (UTC)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="xapiTableBody" class="divide-y divide-surface-container/70"></tbody>
-                </table>
-              </div>
-              <div id="xapiPager" class="flex items-center justify-between border-t border-surface-container px-5 py-3 text-[12px] text-outline"></div>
-            </div>
-          </section>
-
-          <!-- 7. 系统与数据库状态 -->
-          <section id="sec-system" class="admin-section space-y-6" hidden>
-            <div id="systemInfoCards" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
-
-            <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              <div class="rounded-2xl border border-outline-variant/70 bg-white p-6 shadow-card">
-                <h2 class="mb-4 text-[15px] font-bold text-primary">已执行数据库迁移版本（schema_migrations）</h2>
-                <div id="systemMigrations" class="divide-y divide-surface-container/70 text-[13px]"></div>
-              </div>
-
-              <div class="rounded-2xl border border-outline-variant/70 bg-white p-6 shadow-card">
-                <h2 class="mb-4 text-[15px] font-bold text-primary">核心数据表规模</h2>
-                <div id="systemTables" class="grid grid-cols-2 gap-2.5 text-[13px]"></div>
-              </div>
-            </div>
-          </section>
+            </section>
+          </div>
         </main>
       </div>
     </div>
 
-    <!-- 通用管理表单弹窗 -->
-    <div id="adminModal" class="fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]" hidden>
-      <div role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" class="w-full max-w-lg rounded-2xl border border-outline-variant bg-white shadow-floating">
-        <div class="flex items-center justify-between border-b border-surface-container px-6 py-4">
-          <h2 id="adminModalTitle" class="text-[16px] font-bold text-primary">操作</h2>
-          <button type="button" id="adminModalClose" aria-label="关闭弹窗" class="rounded-lg p-1 text-outline hover:bg-surface-container-low hover:text-primary">
-            <span class="material-symbols-outlined notranslate text-[20px]" translate="no">close</span>
-          </button>
-        </div>
-        <form id="adminModalForm" class="space-y-4 px-6 py-5" novalidate>
-          <div id="adminModalBody" class="space-y-3.5"></div>
-          <p id="adminModalError" class="rounded-lg bg-error-container/60 px-3 py-2 text-[12px] text-error" hidden></p>
-          <div class="flex justify-end gap-2.5 border-t border-surface-container pt-4">
-            <button type="button" id="adminModalCancel" class="h-9 rounded-lg border border-outline-variant px-4 text-[13px] text-on-surface-variant hover:bg-surface-container-low">取消</button>
-            <button type="submit" id="adminModalSubmit" class="h-9 rounded-lg bg-primary px-5 text-[13px] font-medium text-white hover:bg-primary/90">保存</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- 视频在线预览弹窗 -->
-    <div id="adminVideoPreviewModal" class="fixed inset-0 z-[95] flex items-center justify-center bg-black/65 p-4 backdrop-blur-[2px]" hidden>
-      <div role="dialog" aria-modal="true" class="w-full max-w-3xl overflow-hidden rounded-2xl bg-[#13232E] text-white shadow-floating">
-        <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
-          <div class="min-w-0">
-            <h3 id="previewVideoTitle" class="truncate text-[15px] font-bold">视频预览</h3>
-            <p id="previewVideoMeta" class="truncate text-[12px] text-white/60">—</p>
-          </div>
-          <button type="button" id="closeVideoPreviewBtn" aria-label="关闭预览" class="rounded-lg p-1 text-white/70 hover:bg-white/10 hover:text-white">
-            <span class="material-symbols-outlined notranslate text-[20px]" translate="no">close</span>
-          </button>
-        </div>
-        <div class="aspect-video bg-black">
-          <video id="adminPreviewPlayer" class="h-full w-full object-contain" controls playsinline></video>
-        </div>
-      </div>
-    </div>
-
-    <script src="../assets/js/ui.js?v=20261201c"></script>
-    <script src="../assets/js/auth.js?v=20261201c"></script>
-    <script src="../assets/js/api.js?v=20261201c"></script>
-    <script src="../assets/js/fluid-motion.js?v=20261201c" data-te-fluid="1"></script>
-    <script src="../assets/js/pages/admin.js?v=20261201c"></script>
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/api.js?v=20261202v17"></script>
+    <script src="../assets/js/fluid-motion.js?v=20261202v17" data-te-fluid="1"></script>
+    <script src="../assets/js/pages/admin.js?v=20261202v17"></script>
   </body>
 </html>

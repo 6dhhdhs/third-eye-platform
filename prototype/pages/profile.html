@@ -1,171 +1,138 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <title>个人中心 · 第三只眼</title>
+    <title>个人备考档案 · 信师通</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v17" />
   </head>
   <body data-root=".." data-page="profile" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-6">
-        <div class="flex flex-col justify-between gap-4 pb-1 md:flex-row md:items-end">
+      <div class="mx-auto flex w-full max-w-[1040px] flex-col gap-8">
+        <section class="it-enter flex flex-col justify-between gap-4 pt-1 sm:flex-row sm:items-end">
           <div>
-            <h1 class="text-[26px] font-bold tracking-tight text-primary">个人档案</h1>
-            <p class="mt-1 font-body-sm text-on-surface-variant">查看学习打卡、观察能力、教案记录与账号资料。</p>
+            <h1 class="text-[28px] font-bold tracking-[-0.025em] text-primary">个人备考档案</h1>
+            <p class="mt-1.5 text-[14px] text-on-surface-variant">汇总你的刷题掌握度、教案批改、模拟试讲与每日打卡记录。</p>
           </div>
-          <div class="flex shrink-0 items-center gap-2.5">
-            <button type="button" data-print-pdf class="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label-sm text-primary shadow-card transition-colors hover:bg-surface-container-low">
-              <span class="material-symbols-outlined notranslate text-[16px] text-outline" translate="no">picture_as_pdf</span>导出成长档案 PDF
-            </button>
-            <a id="editProfile" href="profile-edit.html" class="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label-sm text-primary shadow-card transition-colors hover:bg-surface-container-low">
-              <span class="material-symbols-outlined notranslate text-[16px] text-outline" translate="no">edit</span>编辑资料
-            </a>
-            <button type="button" data-logout class="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2 font-label-sm text-on-surface-variant shadow-card transition-colors hover:text-error">
-              <span class="material-symbols-outlined notranslate text-[16px]" translate="no">logout</span>退出
-            </button>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="window.print()" class="it-btn-ghost">导出档案 PDF</button>
+            <a href="profile-edit.html" class="it-btn-ghost">编辑资料</a>
+            <button type="button" data-logout class="it-btn-ghost text-slate-500 hover:border-error/30 hover:bg-error-container hover:text-error">退出登录</button>
           </div>
-        </div>
+        </section>
 
-        <section class="te-glow-card flex w-full flex-col justify-between gap-5 rounded-2xl bg-surface-container-lowest p-6 shadow-card lg:flex-row lg:items-center">
-          <div class="flex items-center gap-5">
-            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-[#17212D] to-accent font-headline-md text-headline-md font-semibold text-on-primary shadow-card" data-user-initial aria-hidden="true">?</div>
+        <!-- 全息电子备考通行证（21-diffuse-pass + 23-card-tech + Border Beam） -->
+        <section id="holoPassCard" class="xx-holo-pass lg-border-beam it-enter it-enter-d1 flex flex-col justify-between gap-5 p-7 sm:flex-row sm:items-center">
+          <div class="relative z-10 flex items-center gap-5">
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[22px] font-bold text-white ring-1 ring-white/30 backdrop-blur-md" data-user-initial>?</div>
             <div>
+              <div class="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wider text-sky-200 ring-1 ring-white/25">
+                <span class="h-1.5 w-1.5 rounded-full bg-sky-300"></span>
+                INFOTEACH EXAM PASS · 电子备考通行证
+              </div>
               <div class="flex flex-wrap items-center gap-2.5">
-                <span class="text-[20px] font-bold text-primary" data-user-name>同学</span>
-                <span class="rounded-full bg-primary/10 px-2.5 py-0.5 font-label-sm font-medium text-primary" data-user-role>师范生</span>
+                <span class="text-[22px] font-bold tracking-tight text-white" data-user-name>考生</span>
+                <span id="stageChip" class="rounded-full bg-white/15 px-3 py-0.5 text-[12px] font-semibold text-white ring-1 ring-white/20">高中信息技术</span>
+                <span id="examDateChip" class="rounded-full bg-sky-400/25 px-3 py-0.5 text-[12px] font-medium text-sky-100 ring-1 ring-sky-200/30">未设考期</span>
               </div>
-              <div class="mt-1 flex flex-wrap items-center gap-1.5 font-label-sm text-on-surface-variant">
-                <span data-user-email>—</span><span class="text-outline-variant">·</span><span id="profileMetaInfo">完善资料后展示性别与年龄</span>
-              </div>
-              <p id="profileBio" class="mt-1.5 max-w-2xl font-body-sm leading-relaxed text-on-surface-variant" hidden></p>
+              <div class="mt-1 text-[13px] text-blue-100/80" data-user-email>—</div>
+              <p id="profileBio" class="mt-1.5 text-[13px] text-blue-100/90" hidden></p>
             </div>
           </div>
-          <div class="flex shrink-0 items-center gap-3">
-            <span class="inline-flex items-center gap-1.5 rounded-xl bg-accent/10 px-3 py-1.5 font-label-sm font-medium text-accent"><span class="material-symbols-outlined text-[16px]">calendar_month</span>连续打卡 <b id="profileStreak">0</b> 天</span>
-            <span class="rounded-xl bg-surface-container-low px-3 py-1.5 font-label-sm text-on-surface-variant">本月 <b id="monthTotal" class="text-primary">0</b> 天</span>
-          </div>
-        </section>
-
-        <section class="stat-row grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger-list aria-label="学习概览">
-          <div data-tilt-card class="stat flex flex-col justify-between rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-card">
-            <div class="mb-2 flex items-center justify-between"><span class="font-label-sm text-label-sm font-medium text-on-surface-variant">已学课程</span><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary"><span class="material-symbols-outlined text-[19px]">school</span></span></div>
-            <b id="statCourses" class="font-headline-lg text-headline-lg font-semibold text-primary">—<small>门</small></b>
-            <em id="statCoursesNote" class="mt-2 border-t border-surface-container pt-2 font-label-sm not-italic text-outline">服务器统计</em>
-          </div>
-          <div data-tilt-card class="stat flex flex-col justify-between rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-card">
-            <div class="mb-2 flex items-center justify-between"><span class="font-label-sm text-label-sm font-medium text-on-surface-variant">课堂观察</span><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10 text-accent"><span class="material-symbols-outlined text-[19px]">videocam</span></span></div>
-            <b id="statObservations" class="font-headline-lg text-headline-lg font-semibold text-accent">—<small>节</small></b>
-            <em id="statObservationsNote" class="mt-2 border-t border-surface-container pt-2 font-label-sm not-italic text-outline">服务器统计</em>
-          </div>
-          <div data-tilt-card class="stat flex flex-col justify-between rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-card">
-            <div class="mb-2 flex items-center justify-between"><span class="font-label-sm text-label-sm font-medium text-on-surface-variant">教案评价</span><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-tertiary/10 text-tertiary"><span class="material-symbols-outlined text-[19px]">auto_awesome</span></span></div>
-            <b id="statPlans" class="font-headline-lg text-headline-lg font-semibold text-primary">—<small>次</small></b>
-            <em id="statPlansNote" class="mt-2 border-t border-surface-container pt-2 font-label-sm not-italic text-outline">服务器统计</em>
-          </div>
-          <div data-tilt-card class="stat flex flex-col justify-between rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-card">
-            <div class="mb-2 flex items-center justify-between"><span class="font-label-sm text-label-sm font-medium text-on-surface-variant">连续打卡</span><span class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10 text-accent"><span class="material-symbols-outlined text-[19px]">verified</span></span></div>
-            <b id="streakStat" class="font-headline-lg text-headline-lg font-semibold text-accent">—<small>天</small></b>
-            <em class="mt-2 border-t border-surface-container pt-2 font-label-sm not-italic text-outline">与首页实时同步</em>
-          </div>
-        </section>
-
-        <!-- 磁吸游标折线图 + 滚动码表：教学能力成长趋势 -->
-        <section class="rounded-2xl border border-outline-variant/80 bg-surface-container-lowest p-6 shadow-card" aria-labelledby="trend-title">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-surface-container pb-3">
+          <div class="relative z-10 flex shrink-0 items-center gap-6 border-t border-white/15 pt-4 sm:border-t-0 sm:pt-0">
             <div>
-              <h2 id="trend-title" class="text-[16px] font-bold text-primary">教学能力成长趋势</h2>
-              <p class="text-[12px] text-outline">综合课堂观察评课与教案评价历次得分轨迹</p>
+              <div class="tabular text-[26px] font-bold leading-none text-white"><span id="profileStreak">0</span> <span class="text-[13px] font-medium text-blue-200">天</span></div>
+              <div class="mt-1.5 text-[11.5px] text-blue-200/85">连续打卡</div>
             </div>
-            <span class="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary">磁吸游标 · 滚动码表</span>
+            <div class="h-8 w-px bg-white/20"></div>
+            <div>
+              <div class="tabular text-[26px] font-bold leading-none text-sky-200"><span id="longestStreak">0</span> <span class="text-[13px] font-medium text-blue-200">天</span></div>
+              <div class="mt-1.5 text-[11.5px] text-blue-200/85">历史最长</div>
+            </div>
           </div>
-          <div id="abilityTrendChart" class="min-h-[240px]"></div>
         </section>
 
-        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <section id="calendar" class="flex flex-col rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card lg:col-span-5" aria-labelledby="calendar-title">
-            <div class="flex items-center justify-between border-b border-surface-container pb-3">
+        <!-- 4 项汇总 -->
+        <section class="it-enter it-enter-d2 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="it-card p-6">
+            <div class="text-[12px] text-outline">科三刷题</div>
+            <div id="statQuizCount" class="mt-2 tabular text-[28px] font-bold leading-none text-primary">—</div>
+            <div id="statQuizAcc" class="mt-2 text-[12px] text-slate-500">正确率 —</div>
+          </div>
+          <div class="it-card p-6">
+            <div class="text-[12px] text-outline">已学考点微课</div>
+            <div id="statCourses" class="mt-2 tabular text-[28px] font-bold leading-none text-primary">—</div>
+            <div class="mt-2 text-[12px] text-slate-400">持续积累中</div>
+          </div>
+          <div class="it-card p-6">
+            <div class="text-[12px] text-outline">AI 教案批改</div>
+            <div id="statPlans" class="mt-2 tabular text-[28px] font-bold leading-none text-accent">—</div>
+            <div id="statPlansAvg" class="mt-2 text-[12px] text-slate-500">均分 —</div>
+          </div>
+          <div class="it-card p-6">
+            <div class="text-[12px] text-outline">模拟试讲</div>
+            <div id="statSpeaking" class="mt-2 tabular text-[28px] font-bold leading-none text-tertiary">—</div>
+            <div id="statSpeakingAvg" class="mt-2 text-[12px] text-slate-500">均分 —</div>
+          </div>
+        </section>
+
+        <!-- 日历 + 模块掌握度 -->
+        <section class="it-enter it-enter-d3 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div id="calendar" class="it-card p-7 lg:col-span-5">
+            <div class="mb-5 flex items-center justify-between">
+              <h2 class="text-[16px] font-bold text-primary">每日备考打卡月历</h2>
+              <div class="flex items-center gap-1 rounded-full bg-[#F8F9FB] px-2 py-1">
+                <button id="prevMonth" type="button" class="flex h-6 w-6 items-center justify-center rounded-full text-[14px] text-slate-500 hover:bg-white hover:text-primary">‹</button>
+                <span id="calendarMonth" class="tabular px-2 text-[12.5px] font-semibold text-primary">—</span>
+                <button id="nextMonth" type="button" class="flex h-6 w-6 items-center justify-center rounded-full text-[14px] text-slate-500 hover:bg-white hover:text-primary">›</button>
+              </div>
+            </div>
+            <div id="calendarGrid"></div>
+          </div>
+
+          <div class="it-card p-7 lg:col-span-7">
+            <div class="mb-4 flex items-center justify-between">
               <div>
-                <h2 id="calendar-title" class="text-[16px] font-bold text-primary">每日学习日历</h2>
+                <h2 class="text-[16px] font-bold text-primary">七日备考成长趋势</h2>
+                <p class="mt-0.5 text-[12px] text-outline">滑动曲线可磁吸查看每日综合能力指数</p>
               </div>
-              <div class="flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-low px-2 py-1">
-                <button id="prevMonth" type="button" class="flex h-6 w-6 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container-lowest hover:text-primary" aria-label="上个月"><span class="material-symbols-outlined text-[16px]">chevron_left</span></button>
-                <span id="calendarMonth" class="px-1.5 font-label-sm font-semibold text-primary">—</span>
-                <button id="nextMonth" type="button" class="flex h-6 w-6 items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container-lowest hover:text-primary" aria-label="下个月"><span class="material-symbols-outlined text-[16px]">chevron_right</span></button>
-              </div>
+              <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">描线查数</span>
             </div>
-            <div id="calendarGrid" class="cal mt-3"></div>
-          </section>
-
-          <div class="flex flex-col gap-6 lg:col-span-7">
-            <section class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card" aria-labelledby="ability-title">
-              <div class="mb-4 flex items-center justify-between border-b border-surface-container pb-3">
-                <h2 id="ability-title" class="flex items-center gap-2 font-headline-sm text-headline-sm font-semibold text-primary"><span class="material-symbols-outlined text-[20px] text-accent">donut_large</span>三维概览</h2>
-                <span id="abilityTag" class="rounded-full bg-surface-container px-2.5 py-1 font-label-sm text-label-sm text-on-surface-variant">加载中</span>
-              </div>
-              <div class="flex flex-col gap-4">
-                <div><div class="mb-1 flex items-center justify-between font-label-sm"><span class="text-on-surface-variant">课堂注意</span><b id="dimNoticingValue" class="text-primary">—</b></div><div class="meter h-2 w-full overflow-hidden rounded-full bg-surface-container"><span id="dimNoticingBar" class="block h-full rounded-full bg-primary transition-all" style="width:0%"></span></div></div>
-                <div><div class="mb-1 flex items-center justify-between font-label-sm"><span class="text-on-surface-variant">教学推理</span><b id="dimReasoningValue" class="text-primary">—</b></div><div class="meter h-2 w-full overflow-hidden rounded-full bg-surface-container"><span id="dimReasoningBar" class="block h-full rounded-full bg-surface-tint transition-all" style="width:0%"></span></div></div>
-                <div><div class="mb-1 flex items-center justify-between font-label-sm"><span class="text-on-surface-variant">专业表述</span><b id="dimExpressingValue" class="text-primary">—</b></div><div class="meter h-2 w-full overflow-hidden rounded-full bg-surface-container"><span id="dimExpressingBar" class="block h-full rounded-full bg-accent transition-all" style="width:0%"></span></div></div>
-              </div>
-            </section>
-
-            <section class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card" aria-labelledby="xapi-title">
-              <div class="mb-3 flex items-center justify-between border-b border-surface-container pb-3">
-                <h2 id="xapi-title" class="flex items-center gap-2 font-headline-sm text-headline-sm font-semibold text-primary"><span class="material-symbols-outlined text-[20px] text-primary">hub</span>xAPI 行为轨迹（轻量 LRS）</h2>
-                <span id="xapiTotalTag" class="rounded-full bg-primary/10 px-2.5 py-1 font-label-sm text-label-sm font-medium text-primary">0 条语句</span>
-              </div>
-              <div id="xapiVerbsList" class="flex flex-wrap gap-2">
-                <span class="font-label-sm text-on-surface-variant">完成课程观看、打点标注、评课或打卡后自动沉淀 xAPI 行为语句。</span>
-              </div>
-            </section>
-
-            <section class="rounded-2xl border border-outline-variant bg-surface-container-lowest p-6 shadow-card" aria-labelledby="privacy-title">
-              <h2 id="privacy-title" class="flex items-center gap-2 font-headline-sm text-headline-sm font-semibold text-primary"><span class="material-symbols-outlined text-[20px] text-tertiary">shield</span>隐私与数据隔离机制</h2>
-              <p class="mt-2 font-label-sm leading-relaxed text-on-surface-variant">录课视频默认不公开，可随时删除；课堂观察与教案评价分别记录，不合并成单一能力分。</p>
-              <button id="privacySettings" type="button" class="mt-4 rounded-lg border border-outline-variant bg-surface-container-low px-4 py-2 font-label-sm text-label-sm text-primary transition-colors hover:bg-surface-container">查看隐私设置</button>
-            </section>
-          </div>
-        </div>
-
-        <section class="ws-section rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-card" aria-labelledby="plans-title">
-          <div class="flex items-center justify-between border-b border-surface-container px-6 py-4">
-            <h2 id="plans-title" class="font-headline-sm text-headline-sm font-semibold text-primary">我的教案评价</h2>
-            <a href="lesson-review.html" class="font-label-sm text-label-sm text-primary hover:underline">新建评价 ↗</a>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left">
-              <thead><tr class="border-b border-surface-container font-label-sm text-label-sm uppercase tracking-wider text-outline"><th class="px-6 py-3 font-medium">教案</th><th class="px-6 py-3 font-medium">学段学科</th><th class="px-6 py-3 font-medium">提交时间</th><th class="px-6 py-3 font-medium">版本</th><th class="px-6 py-3 font-medium">状态</th><th class="px-6 py-3 text-right font-medium">操作</th></tr></thead>
-              <tbody id="plansBody" class="divide-y divide-surface-container/70"></tbody>
-            </table>
+            <div id="growthTrendChart" class="mb-6"></div>
+            <h3 class="mb-4 border-t border-slate-100 pt-5 text-[14.5px] font-bold text-primary">全科笔试掌握度（科一 / 科二 / 科三）</h3>
+            <div id="quizModuleBars" class="space-y-4"></div>
           </div>
         </section>
 
-        <section class="ws-section rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-card" aria-labelledby="recent-title">
-          <div class="flex items-center justify-between border-b border-surface-container px-6 py-4">
-            <h2 id="recent-title" class="font-headline-sm text-headline-sm font-semibold text-primary">最近学习记录</h2>
-            <span class="font-label-sm text-label-sm text-outline">课程 / 观察 / 教案分开记录</span>
+        <!-- 教案与试讲历史 -->
+        <section class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div class="it-card p-7">
+            <div class="mb-4 flex items-center justify-between">
+              <h2 class="text-[16px] font-bold text-primary">我的教案记录</h2>
+              <a href="lesson-review.html" class="text-[12.5px] font-medium text-accent hover:underline">新建批改 →</a>
+            </div>
+            <div id="plansList" class="divide-y divide-slate-100 text-[13.5px]"></div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left">
-              <thead><tr class="border-b border-surface-container font-label-sm text-label-sm uppercase tracking-wider text-outline"><th class="px-6 py-3 font-medium">类型</th><th class="px-6 py-3 font-medium">记录</th><th class="px-6 py-3 font-medium">时间</th><th class="px-6 py-3 font-medium">结果</th><th class="px-6 py-3 text-right font-medium">操作</th></tr></thead>
-              <tbody id="recentBody" class="divide-y divide-surface-container/70"></tbody>
-            </table>
+
+          <div class="it-card p-7">
+            <div class="mb-4 flex items-center justify-between">
+              <h2 class="text-[16px] font-bold text-primary">我的试讲记录</h2>
+              <a href="speaking.html" class="text-[12.5px] font-medium text-accent hover:underline">再去试讲 →</a>
+            </div>
+            <div id="speakingList" class="divide-y divide-slate-100 text-[13.5px]"></div>
           </div>
         </section>
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261201c"></script>
-    <script src="../assets/js/layout.js?v=20261201c"></script>
-    <script src="../assets/js/auth.js?v=20261201c"></script>
-    <script src="../assets/js/api.js?v=20261201c"></script>
-    <script src="../assets/js/checkin.js?v=20261201c"></script>
-    <script src="../assets/js/fluid-motion.js?v=20261201c" data-te-fluid="1"></script>
-    <script src="../assets/js/pages/profile.js?v=20261201c"></script>
-    <script src="../assets/js/motion.js"></script>
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/xiaxia-ui.js?v=20261202v17" data-xx-ui="1"></script>
+    <script src="../assets/js/layout.js?v=20261202v17"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/api.js?v=20261202v17"></script>
+    <script src="../assets/js/pages/profile.js?v=20261202v17"></script>
   </body>
 </html>

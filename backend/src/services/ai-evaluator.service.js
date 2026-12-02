@@ -1,5 +1,4 @@
 import { config } from '../config.js'
-import { buildObservationReport } from '../rules/observation-rule.js'
 import { buildLessonPlanReport, DIMENSIONS } from '../rules/lesson-plan-rule.js'
 
 function isAiConfigured() {
@@ -13,7 +12,6 @@ function clampNullableScore(value) {
   return Math.max(0, Math.min(100, Math.round(num)))
 }
 
-/** 调用 OpenAI 兼容 Chat Completions 接口，带严格超时与 JSON 解析 */
 async function callChatJson({ systemPrompt, userPrompt, fetchImpl = fetch }) {
   const endpoint = `${config.ai.apiBase.replace(/\/$/, '')}/chat/completions`
   const controller = new AbortController()
@@ -38,14 +36,10 @@ async function callChatJson({ systemPrompt, userPrompt, fetchImpl = fetch }) {
       signal: controller.signal,
     })
 
-    if (!response.ok) {
-      throw new Error(`AI API 返回状态 ${response.status}`)
-    }
+    if (!response.ok) throw new Error(`AI API 返回状态 ${response.status}`)
     const data = await response.json()
     const rawContent = data?.choices?.[0]?.message?.content
-    if (!rawContent || typeof rawContent !== 'string') {
-      throw new Error('AI 响应内容为空')
-    }
+    if (!rawContent || typeof rawContent !== 'string') throw new Error('AI 响应内容为空')
     const cleaned = rawContent.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim()
     return JSON.parse(cleaned)
   } finally {
@@ -54,78 +48,29 @@ async function callChatJson({ systemPrompt, userPrompt, fetchImpl = fetch }) {
 }
 
 /**
- * 课堂观察三维评估：配置 AI 时优先调用模型，失败自动无感降级回规则引擎。
- */
-export async function evaluateObservation(input, options = {}) {
-  const baseline = buildObservationReport(input)
-  if (!isAiConfigured() && !options.forceAi) {
-    return baseline
-  }
-
-  try {
-    const parsed = await callChatJson({
-      fetchImpl: options.fetchImpl,
-      systemPrompt:
-        '你是教师教育领域的课堂观察评估专家（Professional Vision 理论）。' +
-        '请仅返回 JSON 对象，字段：noticingScore(0-100或null), reasoningScore(0-100或null), ' +
-        'expressingScore(0-100或null), strengths(字符串数组), improvements(字符串数组)。证据不足时分数必须给 null。',
-      userPrompt: JSON.stringify({
-        annotationsCount: (input.annotations || []).length,
-        referencedCount: (input.annotationIds || []).length,
-        factText: input.factText,
-        analysisText: input.analysisText,
-        suggestionText: input.suggestionText,
-      }),
-    })
-
-    return {
-      ...baseline,
-      noticingScore: clampNullableScore(parsed.noticingScore),
-      reasoningScore: clampNullableScore(parsed.reasoningScore),
-      expressingScore: clampNullableScore(parsed.expressingScore),
-      strengths:
-        Array.isArray(parsed.strengths) && parsed.strengths.length > 0
-          ? parsed.strengths.map(String).slice(0, 6)
-          : baseline.strengths,
-      improvements:
-        Array.isArray(parsed.improvements) && parsed.improvements.length > 0
-          ? parsed.improvements.map(String).slice(0, 6)
-          : baseline.improvements,
-      generatedFrom: 'ai',
-      rubricVersion: `ai-${String(config.ai.model || 'llm').slice(0, 16)}`,
-      simulated: false,
-    }
-  } catch (error) {
-    console.warn('[ai-fallback][observation]', error.message)
-    return baseline
-  }
-}
-
-/**
- * 教案六维评估：配置 AI 时优先调用模型，失败自动无感降级回规则引擎。
+ * 信息技术教资 35 分教案六维评估：配置 AI 时优先调用模型，失败自动无感降级本地规则引擎。
  */
 export async function evaluateLessonPlan(input, options = {}) {
   const baseline = buildLessonPlanReport(input)
-  if (!isAiConfigured() && !options.forceAi) {
-    return baseline
-  }
+  if (!isAiConfigured() && !options.forceAi) return baseline
 
   try {
     const parsed = await callChatJson({
       fetchImpl: options.fetchImpl,
       systemPrompt:
-        '你是师范生教案诊断专家。按六个维度评估教案：studentAnalysis(学情分析15%), objectives(教学目标20%), ' +
-        'activities(教学活动25%), assessment(评价设计15%), resources(资源与差异15%), reflection(规范与反思10%)。' +
+        '你是中学《信息技术》教师资格证科目三 35 分教学设计阅卷专家。' +
+        '请按六个维度评估教案：objectives(核心素养与教学目标25%), studentAnalysis(教材与学情分析15%), ' +
+        'activities(教学过程与上机任务25%), keyPoints(教学重难点与突破策略15%), ' +
+        'assessment(学习评价与作业设计10%), reflection(板书设计与规范反思10%)。' +
         '请仅返回 JSON：dimensionScores(对象，键为6个维度key，值为0-100或null), suggestions(数组，每项含dimension, priority(P0/P1/P2), advice, evidence)。',
       userPrompt: String(input.text || '').slice(0, 8000),
     })
 
     const scoreMap = parsed.dimensionScores || {}
     const dimensions = baseline.dimensionResults.map((dim) => {
-      const aiScore =
-        Object.prototype.hasOwnProperty.call(scoreMap, dim.key)
-          ? clampNullableScore(scoreMap[dim.key])
-          : dim.score
+      const aiScore = Object.prototype.hasOwnProperty.call(scoreMap, dim.key)
+        ? clampNullableScore(scoreMap[dim.key])
+        : dim.score
       return { ...dim, score: aiScore }
     })
 
@@ -152,10 +97,11 @@ export async function evaluateLessonPlan(input, options = {}) {
     return {
       ...baseline,
       totalScore,
+      ntceScore35: totalScore == null ? null : Math.round((totalScore * 35) / 100 * 10) / 10,
       dimensionResults: dimensions,
       missingItems: dimensions.filter((d) => d.score === null).map((d) => d.label),
       suggestions,
-      disclaimer: `本报告由 AI 模型（${config.ai.model}）辅助生成，仅作形成性教学练习参考，不替代指导教师人工评定。`,
+      disclaimer: `本报告由 AI 模型（${config.ai.model}）按中学信息技术教资量表辅助生成，仅作备考修改参考。`,
       rubricVersion: `ai-${String(config.ai.model || 'llm').slice(0, 16)}`,
       simulated: false,
     }

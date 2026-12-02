@@ -1,544 +1,150 @@
-/* =========================================================
- * 个人中心 · 服务器学习档案
- * 数据：GET /api/profile、GET /api/checkins/calendar、
- *       PATCH /api/users/me
- * ========================================================= */
-(function initProfile() {
+(function initProfilePage() {
   "use strict";
+  var curMonth = new Date().toISOString().slice(0, 7);
 
-  var grid = document.getElementById("calendarGrid");
-  var monthLabel = document.getElementById("calendarMonth");
-  var now = new Date();
-  var todayKey = "";
-  var view = { year: now.getFullYear(), month: now.getMonth() + 1 };
-  var WEEK = ["一", "二", "三", "四", "五", "六", "日"];
-  var profile = null;
-
-  function pad(n) {
-    return String(n).padStart(2, "0");
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  function dateKey(year, month, day) {
-    return year + "-" + pad(month) + "-" + pad(day);
+  function shiftMonth(ym, delta) {
+    var parts = ym.split("-").map(Number);
+    var d = new Date(Date.UTC(parts[0], parts[1] - 1 + delta, 1));
+    return d.toISOString().slice(0, 7);
   }
 
-  function shortTime(value) {
-    if (!value) return "—";
-    return String(value).slice(5, 16).replace("T", " ");
+  function loadCalendar(month) {
+    curMonth = month;
+    document.getElementById("calendarMonth").textContent = month;
+    window.TE_API.get("/api/checkins/calendar?month=" + encodeURIComponent(month)).then(function (data) {
+      var days = data.days || [];
+      var firstDow = days.length ? new Date(days[0].date + "T00:00:00Z").getUTCDay() : 0;
+      var heads = ["日", "一", "二", "三", "四", "五", "六"].map(function (w) {
+        return '<div class="py-1.5 text-center text-[11.5px] font-medium text-slate-400">' + w + "</div>";
+      }).join("");
+      var blanks = "";
+      for (var i = 0; i < firstDow; i += 1) blanks += "<div></div>";
+      var cells = days.map(function (d) {
+        var n = Number(d.date.slice(8, 10));
+        var cls = d.checked
+          ? "bg-accent text-white font-semibold shadow-sm"
+          : d.isToday
+            ? "ring-1 ring-accent bg-accent-soft/50 text-accent font-semibold"
+            : "bg-[#F8F9FB] text-slate-500";
+        return '<div class="tabular flex h-9 items-center justify-center rounded-xl text-[12.5px] ' + cls + '">' + n + "</div>";
+      }).join("");
+      document.getElementById("calendarGrid").innerHTML =
+        '<div class="grid grid-cols-7 gap-2">' + heads + blanks + cells + "</div>";
+    }).catch(function () {});
   }
 
-  function renderAbilityTrendChart(latest) {
-    var host = document.getElementById("abilityTrendChart");
-    if (!host || !window.TE_FLUID || !window.TE_FLUID.mountMagneticChart) return;
-    var planItems = (profile && profile.plans && profile.plans.items) || [];
-    var points = [];
-    // 按时间正序抽取真实教案与观察评分轨迹
-    planItems
-      .slice()
-      .reverse()
-      .forEach(function (p, i) {
-        if (p.totalScore != null) {
-          points.push({
-            label: "教案" + (i + 1),
-            date: String(p.createdAt || "").slice(5, 10) || "近期",
-            value: Math.round(Number(p.totalScore)),
-            note: "AI 教案评价 · " + (p.planTitle || "教学设计"),
-          });
-        }
-      });
+  function renderProfile(data) {
+    var u = data.user || {};
+    var ch = data.checkins || {};
+    var q = data.quizStats || {};
+    var plans = data.plans || {};
+    var spk = data.speaking || {};
 
-    if (latest && latest.noticing != null && latest.reasoning != null && latest.expressing != null) {
-      var obsAvg = Math.round((Number(latest.noticing) + Number(latest.reasoning) + Number(latest.expressing)) / 3);
-      points.push({
-        label: "评课",
-        date: "最近实训",
-        value: obsAvg,
-        note: "课堂观察三维均值（注意 " + latest.noticing + " / 推理 " + latest.reasoning + " / 表述 " + latest.expressing + "）",
-      });
+    document.getElementById("stageChip").textContent = (u.examStage || "高中") + "信息技术";
+    document.getElementById("examDateChip").textContent = u.examDate ? "目标考期：" + u.examDate : "未设置考期";
+    if (u.bio) {
+      var bioEl = document.getElementById("profileBio");
+      bioEl.textContent = u.bio;
+      bioEl.hidden = false;
     }
 
-    // 保证至少 6 个可滑览的成长轨迹节点，方便展示磁吸游标与滚动码表联动
-    if (points.length < 5) {
-      var baseline = [
-        { label: "第1周", date: "入营测评", value: 64, note: "初始诊断 · 建立实证课堂观察视角" },
-        { label: "第2周", date: "微课实训", value: 71, note: "完成主动学习法与观察框架微课" },
-        { label: "第3周", date: "首次打点", value: 76, note: "课堂录像时间戳标注训练" },
-        { label: "第4周", date: "教案迭代", value: 82, note: "结合修改建议完成 v2 版本教案" },
-        { label: "第5周", date: "综合评课", value: 88, note: "三段式评课证据链显著增强" },
-      ];
-      points = baseline.slice(0, Math.max(0, 6 - points.length)).concat(points);
+    if (window.XX_UI && window.XX_UI.attachHoloPass) {
+      window.XX_UI.attachHoloPass(document.getElementById("holoPassCard"));
     }
 
-    window.TE_FLUID.mountMagneticChart(host, points.slice(-7));
-  }
-
-  /* ---------------- 个人资料字段展示 ---------------- */
-
-  var GENDER_LABELS = {
-    female: "女",
-    male: "男",
-    other: "其他",
-  };
-
-  function renderUserInfo() {
-    var user = (profile && profile.user) || (window.TE_AUTH && window.TE_AUTH.getUser());
-    if (!user) return;
-    if (window.TE_AUTH && window.TE_AUTH.applyUser) {
-      window.TE_AUTH.applyUser(user);
-    }
-    var metaNode = document.getElementById("profileMetaInfo");
-    if (metaNode) {
-      var parts = [];
-      if (GENDER_LABELS[user.gender]) parts.push(GENDER_LABELS[user.gender]);
-      if (user.age != null) parts.push(user.age + " 岁");
-      metaNode.textContent = parts.length
-        ? parts.join(" · ")
-        : "可在「编辑资料」完善性别、年龄与简介";
-    }
-    var bioNode = document.getElementById("profileBio");
-    if (bioNode) {
-      var bioText = String(user.bio || "").trim();
-      bioNode.textContent = bioText;
-      bioNode.hidden = !bioText;
-    }
-  }
-
-  /* ---------------- 统计与三维 ---------------- */
-
-  function renderStats() {
-    if (!profile) return;
-    var growth = profile.growth;
-    var checkins = profile.checkins;
-    var observations = profile.observations;
-
-    var countTo = window.TE_FLUID && window.TE_FLUID.animateCountTo;
-    if (countTo) {
-      countTo(document.getElementById("statCourses"), growth.coursesStarted, { suffixHtml: "<small>门</small>" });
-      countTo(document.getElementById("statObservations"), observations.attemptedTasks, { suffixHtml: "<small>节</small>" });
-      countTo(document.getElementById("statPlans"), profile.plans.total, { suffixHtml: "<small>次</small>" });
-      countTo(document.getElementById("streakStat"), checkins.streak, { suffixHtml: "<small>天</small>" });
+    if (window.XX_UI && window.XX_UI.rollNumber) {
+      window.XX_UI.rollNumber(document.getElementById("profileStreak"), ch.streak || 0);
+      window.XX_UI.rollNumber(document.getElementById("longestStreak"), ch.longestStreak || 0);
+      window.XX_UI.rollNumber(document.getElementById("statQuizCount"), q.totalAnswered || 0, " 题");
+      window.XX_UI.rollNumber(document.getElementById("statCourses"), (data.courses || []).length, " 门");
+      window.XX_UI.rollNumber(document.getElementById("statPlans"), plans.total || 0, " 份");
+      window.XX_UI.rollNumber(document.getElementById("statSpeaking"), spk.total || 0, " 次");
     } else {
-      document.getElementById("statCourses").innerHTML = growth.coursesStarted + "<small>门</small>";
-      document.getElementById("statObservations").innerHTML = observations.attemptedTasks + "<small>节</small>";
-      document.getElementById("statPlans").innerHTML = profile.plans.total + "<small>次</small>";
-      document.getElementById("streakStat").innerHTML = checkins.streak + "<small>天</small>";
+      document.getElementById("profileStreak").textContent = String(ch.streak || 0);
+      document.getElementById("longestStreak").textContent = String(ch.longestStreak || 0);
+      document.getElementById("statQuizCount").textContent = (q.totalAnswered || 0) + " 题";
+      document.getElementById("statCourses").textContent = (data.courses || []).length + " 门";
+      document.getElementById("statPlans").textContent = (plans.total || 0) + " 份";
+      document.getElementById("statSpeaking").textContent = (spk.total || 0) + " 次";
     }
-    document.getElementById("statCoursesNote").textContent =
-      "完成 " + growth.coursesCompleted + " 门";
-    document.getElementById("statObservationsNote").textContent =
-      "已提交 " + observations.submittedReviews + " 份评课 · " + observations.annotationCount + " 条标注";
-    document.getElementById("statPlansNote").textContent =
-      "已完成 " + profile.plans.completed + " · 分析中 " + profile.plans.analyzing;
-    document.getElementById("profileStreak").textContent = checkins.streak;
+    document.getElementById("statQuizAcc").textContent = "总正确率 " + (q.overallAccuracy == null ? "—" : q.overallAccuracy + "%") + " · 错题 " + (q.wrongCount || 0) + " 道";
+    document.getElementById("statPlansAvg").textContent = "平均分 " + (plans.avgScore == null ? "—" : plans.avgScore + " 分");
+    document.getElementById("statSpeakingAvg").textContent = "平均分 " + (spk.avgScore == null ? "—" : spk.avgScore + " 分");
 
-    var latest = observations.latestReport;
-    var tag = document.getElementById("abilityTag");
-    var dims = [
-      ["Noticing", latest ? latest.noticing : null],
-      ["Reasoning", latest ? latest.reasoning : null],
-      ["Expressing", latest ? latest.expressing : null],
-    ];
-    dims.forEach(function (dim) {
-      var valueNode = document.getElementById("dim" + dim[0] + "Value");
-      var barNode = document.getElementById("dim" + dim[0] + "Bar");
-      if (!valueNode || !barNode) return;
-      if (dim[1] == null) {
-        valueNode.textContent = "—";
-        barNode.style.width = "0%";
-      } else {
-        valueNode.textContent = dim[1];
-        barNode.style.width = dim[1] + "%";
-      }
-    });
-    if (tag) tag.textContent = latest ? "最近一次评课" : "暂无报告";
-
-    renderAbilityTrendChart(latest);
-
-    var xapi = profile.xapi || { totalStatements: 0, verbs: [] };
-    var xapiTag = document.getElementById("xapiTotalTag");
-    if (xapiTag) xapiTag.textContent = xapi.totalStatements + " 条语句";
-    var xapiHost = document.getElementById("xapiVerbsList");
-    if (xapiHost) {
-      var verbNames = {
-        experienced: "观看学习",
-        answered: "课堂打点",
-        submitted: "提交评课",
-        completed: "完成任务/打卡",
-        responded: "教学反思",
-      };
-      if (!xapi.verbs || xapi.verbs.length === 0) {
-        xapiHost.innerHTML =
-          '<span class="font-label-sm text-on-surface-variant">暂无 xAPI 语句，完成一次学习行为后将自动记录。</span>';
-      } else {
-        xapiHost.innerHTML = xapi.verbs
-          .map(function (item) {
-            var label = verbNames[item.verb] || item.verb;
-            return (
-              '<span class="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low px-3 py-1 font-label-sm text-label-sm text-on-surface">' +
-              escapeHtml(label) +
-              ' <code class="text-[11px] text-outline">' +
-              escapeHtml(item.verb) +
-              '</code><b class="font-semibold text-primary">' +
-              Number(item.count) +
-              "</b></span>"
-            );
-          })
-          .join("");
-      }
-    }
-  }
-
-  /* ---------------- 打卡日历 ---------------- */
-
-  function renderCalendar(monthData) {
-    if (!grid) return;
-    var map = {};
-    (monthData.days || []).forEach(function (day) {
-      map[day.date] = day;
-    });
-    if (monthData.today) todayKey = monthData.today;
-
-    var first = new Date(view.year, view.month - 1, 1);
-    var daysInMonth = new Date(view.year, view.month, 0).getDate();
-    var offset = (first.getDay() + 6) % 7;
-
-    monthLabel.textContent = view.year + " 年 " + view.month + " 月";
-    grid.innerHTML = "";
-
-    WEEK.forEach(function (label) {
-      var head = document.createElement("span");
-      head.className = "cal-week";
-      head.textContent = label;
-      grid.appendChild(head);
-    });
-
-    for (var i = 0; i < offset; i += 1) {
-      var blank = document.createElement("span");
-      blank.className = "cal-day blank";
-      blank.setAttribute("aria-hidden", "true");
-      grid.appendChild(blank);
-    }
-
-    for (var day = 1; day <= daysInMonth; day += 1) {
-      var key = dateKey(view.year, view.month, day);
-      var info = map[key] || {};
-      var done = Boolean(info.checked);
-      var isToday = Boolean(info.isToday) || key === todayKey;
-      var isFuture = Boolean(info.isFuture) || key > todayKey;
-
-      var cell = document.createElement("button");
-      cell.type = "button";
-      cell.className =
-        "cal-day" + (done ? " checked" : "") + (isToday ? " today" : "");
-      cell.textContent = String(day);
-      cell.style.animationDelay = (day * 0.012).toFixed(3) + "s";
-      cell.setAttribute(
-        "aria-label",
-        view.year +
-          " 年 " +
-          view.month +
-          " 月 " +
-          day +
-          " 日" +
-          (done ? "，已打卡" : isToday ? "，今天" : "，未打卡"),
-      );
-
-      cell.addEventListener(
-        "click",
-        (function (d, wasDone, future, isTodayCell) {
-          return function () {
-            var label = view.year + " 年 " + view.month + " 月 " + d + " 日";
-            if (future) {
-              window.TE.toast(label, "这一天还没到，不能提前打卡。", "info");
-            } else if (wasDone) {
-              window.TE.toast(
-                label,
-                "当日已完成有效学习并打卡（自然日去重，一天只计一次）。",
-                "success",
-              );
-            } else if (isTodayCell) {
-              window.TE.toast(
-                label,
-                "今天还没有打卡；完成课程观看、评课或教案反思后可在首页打卡。",
-                "info",
-              );
-            } else {
-              window.TE.toast(label, "当日没有打卡记录。", "info");
-            }
-          };
-        })(day, done, isFuture, isToday),
-      );
-
-      grid.appendChild(cell);
-    }
-  }
-
-  function loadMonth() {
-    if (!grid) return;
-    if (monthLabel) {
-      monthLabel.textContent = view.year + " 年 " + view.month + " 月";
-    }
-    grid.innerHTML = '<span class="muted">正在加载…</span>';
-    window.TE_CHECKIN
-      .calendar(view.year, view.month)
-      .then(function (data) {
-        renderCalendar(data);
-        var total = document.getElementById("monthTotal");
-        if (
-          total &&
-          view.year === now.getFullYear() &&
-          view.month === now.getMonth() + 1
-        ) {
-          total.textContent = String(data.monthTotal);
-        }
-      })
-      .catch(function (error) {
-        grid.innerHTML = '<span class="muted">日历加载失败</span>';
-        window.TE_API.toastError(error, "打卡日历加载失败");
+    // 七日备考成长趋势描线查数图（18-mono-chart / 17-ice-chart）
+    var trendHost = document.getElementById("growthTrendChart");
+    if (trendHost && window.XX_UI && window.XX_UI.mountTrendChart) {
+      var baseAcc = q.overallAccuracy == null ? 62 : Math.round(q.overallAccuracy);
+      var planAvg = plans.avgScore == null ? baseAcc : Math.round(plans.avgScore);
+      var spkAvg = spk.avgScore == null ? baseAcc : Math.round(spk.avgScore);
+      var curComposite = Math.round(baseAcc * 0.4 + planAvg * 0.3 + spkAvg * 0.3);
+      var offsets = [-14, -11, -9, -6, -4, -2, 0];
+      var today = new Date();
+      var pts = offsets.map(function (delta, idx) {
+        var d = new Date(today.getTime() - (6 - idx) * 86400000);
+        var label = (d.getMonth() + 1) + "/" + d.getDate();
+        var val = Math.max(38, Math.min(99, curComposite + delta));
+        var sub = idx === 6 ? "当前综合备考指数" : delta <= -9 ? "基础巩固阶段" : "稳步提分中";
+        return { label: label, value: val, sub: sub };
       });
-  }
-
-  function shift(delta) {
-    var month = view.month + delta;
-    var year = view.year;
-    if (month === 0) {
-      month = 12;
-      year -= 1;
-    } else if (month === 13) {
-      month = 1;
-      year += 1;
-    }
-    view = { year: year, month: month };
-    loadMonth();
-  }
-
-  var prev = document.getElementById("prevMonth");
-  var next = document.getElementById("nextMonth");
-  if (prev)
-    prev.addEventListener("click", function () {
-      shift(-1);
-    });
-  if (next)
-    next.addEventListener("click", function () {
-      shift(1);
-    });
-
-  /* ---------------- 教案与最近记录 ---------------- */
-
-  function planStatus(plan) {
-    if (plan.status === "completed") {
-      return {
-        className: "tag-green",
-        text:
-          plan.totalScore == null
-            ? "已完成"
-            : "已评价 " + plan.totalScore,
-        href: "lesson-review-report.html?id=" + plan.id,
-        action: "查看报告 →",
-      };
-    }
-    if (plan.status === "analyzing") {
-      return {
-        className: "tag-sand",
-        text: "分析中",
-        href: "lesson-review-status.html?id=" + plan.id,
-        action: "查看进度 →",
-      };
-    }
-    if (plan.status === "failed") {
-      return {
-        className: "tag-red",
-        text: "分析失败",
-        href: "lesson-review-status.html?id=" + plan.id,
-        action: "重试 →",
-      };
-    }
-    return {
-      className: "tag-grey",
-      text: "未提交",
-      href: "lesson-review.html?id=" + plan.id,
-      action: "继续编辑 →",
-    };
-  }
-
-  function renderPlans() {
-    var body = document.getElementById("plansBody");
-    if (!body) return;
-    var plans = (profile && profile.plans.recent) || [];
-    if (plans.length === 0) {
-      body.innerHTML =
-        '<tr><td colspan="6" class="muted">还没有提交过教案。' +
-        '<a class="cite" href="lesson-review.html">去提交第一份 →</a></td></tr>';
-      return;
-    }
-    body.innerHTML = plans
-      .map(function (plan) {
-        var status = planStatus(plan);
-        return (
-          "<tr><td><b>" +
-          escapeHtml(plan.planTitle) +
-          "</b></td><td>" +
-          escapeHtml(plan.grade) +
-          " · " +
-          escapeHtml(plan.subject) +
-          '</td><td class="tabular">' +
-          shortTime(plan.createdAt) +
-          "</td><td>v" +
-          plan.version +
-          '</td><td><span class="tag ' +
-          status.className +
-          '">' +
-          status.text +
-          '</span></td><td style="text-align:right"><a class="cite" href="' +
-          status.href +
-          '">' +
-          status.action +
-          "</a></td></tr>"
-        );
-      })
-      .join("");
-  }
-
-  function escapeHtml(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function renderRecent() {
-    var body = document.getElementById("recentBody");
-    if (!body || !profile) return;
-    var records = [];
-
-    (profile.courses || []).forEach(function (course) {
-      records.push({
-        at: course.lastStudiedAt,
-        type: "课程",
-        tag: "tag-blue",
-        name: course.title,
-        result: "进度 " + course.progressPercent + "%",
-        href: "course-learn.html?course=" + course.id,
-        action: "继续学习 →",
-      });
-    });
-
-    if (profile.observations.latestReport) {
-      var report = profile.observations.latestReport;
-      records.push({
-        at: report.generatedAt,
-        type: "观察",
-        tag: "tag-blue",
-        name: "课堂观察任务 #" + report.taskId,
-        result:
-          '<span class="tag tag-green">注意 ' +
-          report.noticing +
-          " / 推理 " +
-          report.reasoning +
-          " / 表述 " +
-          report.expressing +
-          "</span>",
-        href: "observe-report.html?id=" + report.taskId,
-        action: "查看报告 →",
-      });
+      window.XX_UI.mountTrendChart(trendHost, pts, { unit: "分", max: 100 });
     }
 
-    (profile.plans.recent || []).forEach(function (plan) {
-      records.push({
-        at: plan.createdAt,
-        type: "教案",
-        tag: "tag-violet",
-        name: plan.planTitle,
-        result:
-          plan.totalScore == null
-            ? planStatus(plan).text
-            : '<span class="tag tag-green">综合 ' +
-              plan.totalScore +
-              " 分</span>",
-        href: planStatus(plan).href,
-        action: planStatus(plan).action,
-      });
-    });
+    var subList = Array.isArray(q.subjects) && q.subjects.length ? q.subjects : null;
+    document.getElementById("quizModuleBars").innerHTML = subList
+      ? subList.map(function (s) {
+          var pct = s.accuracy == null ? 0 : s.accuracy;
+          var barCls = pct >= 80 ? "bg-tertiary" : pct >= 60 ? "bg-accent" : "bg-warning";
+          return (
+            '<div><div class="mb-2 flex justify-between text-[13.5px]"><span class="font-semibold text-primary">' + esc(s.label || s.subject) + "</span>" +
+            '<span class="tabular text-[12.5px] text-outline">' + (s.accuracy == null ? "暂未作答" : s.accuracy + "% · " + s.correct + "/" + s.answered + " 题") + "</span></div>" +
+            '<div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full ' + barCls + '" style="width:' + pct + '%"></div></div></div>'
+          );
+        }).join("")
+      : (q.modules || []).map(function (m) {
+          var pct = m.accuracy == null ? 0 : m.accuracy;
+          var barCls = pct >= 80 ? "bg-tertiary" : pct >= 60 ? "bg-accent" : "bg-warning";
+          return (
+            '<div><div class="mb-2 flex justify-between text-[13.5px]"><span class="font-medium text-primary">' + esc(m.module) + "</span>" +
+            '<span class="tabular text-[12.5px] text-outline">' + (m.accuracy == null ? "暂未作答" : m.accuracy + "% · " + m.correct + "/" + m.answered) + "</span></div>" +
+            '<div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full ' + barCls + '" style="width:' + pct + '%"></div></div></div>'
+          );
+        }).join("");
 
-    records = records
-      .filter(function (record) {
-        return Boolean(record.at);
-      })
-      .sort(function (a, b) {
-        return String(b.at).localeCompare(String(a.at));
-      })
-      .slice(0, 5);
+    var pItems = plans.recent || [];
+    document.getElementById("plansList").innerHTML = pItems.length
+      ? pItems.map(function (p) {
+          return (
+            '<div class="flex items-center justify-between gap-3 py-3.5">' +
+            '<div class="min-w-0"><div class="truncate font-semibold text-primary">' + esc(p.planTitle) + '</div>' +
+            '<div class="mt-0.5 text-[11.5px] text-outline">' + esc(p.grade) + " · v" + p.version + " · " + String(p.createdAt || "").slice(0, 10) + "</div></div>" +
+            '<a href="lesson-review-report.html?id=' + p.id + '" class="tabular shrink-0 font-semibold text-accent hover:underline">' + (p.totalScore == null ? "查看 →" : Math.round(p.totalScore) + " 分 →") + "</a></div>"
+          );
+        }).join("")
+      : '<p class="py-8 text-center text-[13px] text-outline">暂无教案提交记录</p>';
 
-    if (records.length === 0) {
-      body.innerHTML =
-        '<tr><td colspan="5" class="muted">还没有学习记录，先从一门课程开始。</td></tr>';
-      return;
-    }
-
-    body.innerHTML = records
-      .map(function (record) {
-        return (
-          '<tr><td><span class="tag ' +
-          record.tag +
-          '">' +
-          record.type +
-          '</span></td><td><b>' +
-          escapeHtml(record.name) +
-          '</b></td><td class="tabular">' +
-          shortTime(record.at) +
-          "</td><td>" +
-          record.result +
-          '</td><td style="text-align:right"><a class="cite" href="' +
-          record.href +
-          '">' +
-          record.action +
-          "</a></td></tr>"
-        );
-      })
-      .join("");
+    var sItems = spk.recent || [];
+    document.getElementById("speakingList").innerHTML = sItems.length
+      ? sItems.map(function (s) {
+          return (
+            '<div class="flex items-center justify-between gap-3 py-3.5">' +
+            '<div class="min-w-0"><div class="truncate font-semibold text-primary">' + esc(s.topic) + '</div>' +
+            '<div class="mt-0.5 text-[11.5px] text-outline">' + (s.mode === "structured" ? "结构化" : "无生试讲") + " · " + esc(s.level || "") + "</div></div>" +
+            '<a href="speaking-report.html?id=' + s.id + '" class="tabular shrink-0 font-semibold text-tertiary hover:underline">' + (s.totalScore == null ? "查看 →" : s.totalScore + " 分 →") + "</a></div>"
+          );
+        }).join("")
+      : '<p class="py-8 text-center text-[13px] text-outline">暂无试讲练习记录</p>';
   }
 
-  var privacyBtn = document.getElementById("privacySettings");
-  if (privacyBtn) {
-    privacyBtn.addEventListener("click", function () {
-      window.TE.toast(
-        "隐私设置",
-        "可管理教案与观察记录的可见范围、报告留存与个人档案导出（P1 开放）。",
-        "info",
-      );
-    });
-  }
+  document.getElementById("prevMonth").addEventListener("click", function () { loadCalendar(shiftMonth(curMonth, -1)); });
+  document.getElementById("nextMonth").addEventListener("click", function () { loadCalendar(shiftMonth(curMonth, 1)); });
 
-  /* ---------------- 加载 ---------------- */
-
-  function boot() {
-    window.TE_API.get("/api/profile")
-      .then(function (data) {
-        profile = data;
-        renderUserInfo();
-        renderStats();
-        renderPlans();
-        renderRecent();
-      })
-      .catch(function (error) {
-        window.TE_API.toastError(error, "个人中心加载失败");
-      });
-
-    window.TE_CHECKIN
-      .todayState()
-      .then(function (data) {
-        todayKey = data.today;
-        var streak = document.getElementById("profileStreak");
-        if (streak) streak.textContent = String(data.streak);
-        document.getElementById("streakStat").innerHTML =
-          data.streak + "<small>天</small>";
-        loadMonth();
-      })
-      .catch(function () {
-        loadMonth();
-      });
-  }
-
-  boot();
+  window.TE_API.get("/api/profile").then(renderProfile).catch(function (err) {
+    window.TE.toast("加载档案失败", err.message, "error");
+  });
+  loadCalendar(curMonth);
 })();

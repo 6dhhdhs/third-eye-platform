@@ -3,7 +3,7 @@ import path from 'node:path'
 import { pool } from '../db.js'
 import { config } from '../config.js'
 import { AppError, ErrorCodes } from '../utils/AppError.js'
-import { recordStatement } from '../utils/events.js'
+import { recordLearningEvent } from '../utils/events.js'
 import { detectVideoExtension } from '../utils/file-signature.js'
 import { buildSpeakingReport, SPEAKING_DISCLAIMER } from '../rules/speaking-rule.js'
 
@@ -26,7 +26,7 @@ async function persistSpeakingVideo(userId, file) {
   const realExt = detectVideoExtension(magic)
   if (!realExt) {
     await fs.unlink(file.path).catch(() => {})
-    throw new AppError(415, ErrorCodes.UNSUPPORTED_FILE, '说课视频仅支持真实的 MP4 或 WebM 格式。')
+    throw new AppError(415, ErrorCodes.UNSUPPORTED_FILE, '试讲视频仅支持真实的 MP4 或 WebM 格式。')
   }
   await fs.mkdir(SPEAKING_VIDEO_DIR, { recursive: true })
   const finalName = `spk-u${userId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}${realExt}`
@@ -53,6 +53,7 @@ function parseJson(value, fallback) {
 function toSubmission(row) {
   return {
     id: Number(row.id),
+    mode: row.mode || 'trial',
     topic: row.topic,
     subject: row.subject,
     mentor: row.mentor ?? null,
@@ -102,17 +103,19 @@ export async function createSubmission(userId, input, uploadedFile = null) {
   const finalVideoName = savedVideo ? savedVideo.videoName : input.videoName || null
   const finalVideoSize = savedVideo ? savedVideo.videoSizeBytes : input.videoSizeBytes || 0
   const finalVideoUrl = savedVideo ? savedVideo.videoUrl : null
+  const mode = input.mode === 'structured' ? 'structured' : 'trial'
 
   const conn = await pool.getConnection()
   try {
     await conn.beginTransaction()
     const [result] = await conn.execute(
       `INSERT INTO speaking_submissions
-         (user_id, topic, subject, mentor, transcript_text,
+         (user_id, mode, topic, subject, mentor, transcript_text,
           video_name, video_size_bytes, video_url, duration_seconds, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed')`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed')`,
       [
         userId,
+        mode,
         input.topic,
         input.subject,
         input.mentor || null,
@@ -124,7 +127,7 @@ export async function createSubmission(userId, input, uploadedFile = null) {
       ],
     )
     const submissionId = Number(result.insertId)
-    const report = buildSpeakingReport(input)
+    const report = buildSpeakingReport({ ...input, mode })
 
     await conn.execute(
       `INSERT INTO speaking_reports
@@ -141,13 +144,12 @@ export async function createSubmission(userId, input, uploadedFile = null) {
       ],
     )
 
-    await recordStatement(conn, {
-      actorId: userId,
-      verb: 'submitted',
-      objectType: 'speaking',
-      objectId: submissionId,
-      result: { score: report.totalScore, level: report.level },
-      context: { subject: input.subject, durationSeconds: input.durationSeconds || 0 },
+    await recordLearningEvent(conn, {
+      userId,
+      kind: 'speaking_submit',
+      refType: 'speaking',
+      refId: submissionId,
+      detail: { mode, durationSeconds: input.durationSeconds || 0, totalScore: report.totalScore },
     })
 
     await conn.commit()
@@ -171,12 +173,28 @@ export async function getSubmissionDetail(userId, submissionId) {
     [submissionId, userId],
   )
   if (rows.length === 0) {
-    throw new AppError(404, ErrorCodes.NOT_FOUND, '说课实训记录不存在。')
+    throw new AppError(404, ErrorCodes.NOT_FOUND, '模拟试讲记录不存在。')
   }
+  const [fbRows] = await pool.execute(
+    `SELECT tf.score, tf.comment, tf.updated_at, u.nickname AS teacher_name
+       FROM teacher_feedbacks tf
+       JOIN users u ON u.id = tf.teacher_id
+      WHERE tf.target_type = 'speaking' AND tf.target_id = ?
+      LIMIT 1`,
+    [submissionId],
+  )
   const row = rows[0]
   return {
     submission: toSubmission(row),
     report: toReport(row),
+    teacherFeedback: fbRows[0]
+      ? {
+          score: fbRows[0].score == null ? null : Number(fbRows[0].score),
+          comment: fbRows[0].comment,
+          teacherName: fbRows[0].teacher_name,
+          updatedAt: fbRows[0].updated_at,
+        }
+      : null,
     simulated: true,
   }
 }

@@ -1,0 +1,138 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <title>全科真题刷题与错题本 · 信师通</title>
+    <link rel="icon" href="../assets/img/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v18" />
+  </head>
+  <body data-root=".." data-page="quiz" class="workspace">
+    <main id="main-content" class="ws-main">
+      <div class="mx-auto flex w-full max-w-[1040px] flex-col gap-7">
+        <!-- 头部与刷题/错题分段切换 -->
+        <section class="it-enter flex flex-col justify-between gap-5 pt-1 sm:flex-row sm:items-end">
+          <div>
+            <h1 class="text-[28px] font-bold tracking-[-0.025em] text-primary">全科真题刷题</h1>
+            <p class="mt-1.5 text-[14px] text-on-surface-variant">
+              聚焦高中信息技术教资笔试全流程（科一 · 科二 · 科三），单选自动判分、主观题对照得分要点，完成 ≥ 5 题即可打卡。
+            </p>
+          </div>
+          <div class="it-seg shrink-0 self-start sm:self-auto">
+            <button id="tabPractice" type="button" class="it-seg-btn is-active">专项刷题</button>
+            <button id="tabWrongBook" type="button" class="it-seg-btn">
+              我的错题本 (<span id="wrongBadgeCount">0</span>)
+            </button>
+          </div>
+        </section>
+
+        <!-- 科一 / 科二 / 科三 科目切换总览卡 -->
+        <section id="subjectTabsGrid" class="it-enter it-enter-d1 grid grid-cols-1 gap-4 md:grid-cols-3" role="tablist" aria-label="切换备考科目"></section>
+
+        <!-- 当前科目考纲模块掌握度 -->
+        <section id="moduleStatsGrid" class="it-enter it-enter-d1 grid grid-cols-2 gap-4 lg:grid-cols-4"></section>
+
+        <!-- 专项刷题视图 -->
+        <section id="practicePanel" class="it-enter it-enter-d2 space-y-6">
+          <div class="it-card flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+            <div class="flex flex-wrap items-center gap-4 text-[13px]">
+              <div class="flex items-center gap-2">
+                <span class="text-outline">当前科目</span>
+                <span id="activeSubjectChip" class="rounded-full bg-accent-soft px-3 py-1 text-[12.5px] font-semibold text-accent">科三 · 高中信息技术</span>
+              </div>
+              <label class="flex items-center gap-2">
+                <span class="text-outline">考纲模块</span>
+                <select id="filterModule" class="h-9 rounded-xl border border-slate-900/[0.08] bg-[#F8F9FB] px-3 text-[13px] text-primary focus:border-accent focus:bg-white focus:outline-none">
+                  <option value="全部">全部模块</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-2">
+                <span class="text-outline">题型</span>
+                <select id="filterType" class="h-9 rounded-xl border border-slate-900/[0.08] bg-[#F8F9FB] px-3 text-[13px] text-primary focus:border-accent focus:bg-white focus:outline-none">
+                  <option value="全部">全部题型</option>
+                  <option value="single">单项选择题</option>
+                  <option value="judge">辨析题</option>
+                  <option value="short">简答题</option>
+                  <option value="case">材料 / 案例分析</option>
+                  <option value="essay">写作立意题</option>
+                </select>
+              </label>
+            </div>
+            <button id="reloadQuizBtn" type="button" class="it-btn-primary px-5 py-2 text-[13px]">
+              <span class="material-symbols-outlined notranslate text-[16px]" translate="no">refresh</span>抽取试题
+            </button>
+          </div>
+
+          <!-- 交卷结果 banner -->
+          <div id="resultBanner" hidden class="it-card flex flex-wrap items-center justify-between gap-4 border-accent/20 bg-accent-soft/60 px-7 py-5">
+            <div>
+              <div class="text-[11.5px] font-semibold uppercase tracking-wider text-accent">本次作答已完成</div>
+              <div id="resultSummary" class="mt-1 text-[20px] font-bold text-primary">—</div>
+              <p class="mt-1 text-[12.5px] text-on-surface-variant">做错题目已自动收录至「我的错题本」，辨析/简答/案例/写作题可对照得分要点标记掌握。</p>
+            </div>
+            <button id="retryQuizBtn" type="button" class="it-btn-accent">再来一组</button>
+          </div>
+
+          <!-- 三阶段细线进度条 -->
+          <div id="quizThinProgress" class="it-card px-6 py-3.5">
+            <div class="mb-2 flex items-center justify-between text-[12px]">
+              <span class="font-semibold text-primary">本组作答进度</span>
+              <span id="quizProgressPct" class="tabular font-semibold text-accent">0% · 0 / 0 题</span>
+            </div>
+            <div class="xx-thin-progress">
+              <div class="xx-thin-seg"><span id="qProgSeg0"></span></div>
+              <div class="xx-thin-seg"><span id="qProgSeg1"></span></div>
+              <div class="xx-thin-seg"><span id="qProgSeg2"></span></div>
+            </div>
+          </div>
+
+          <div id="questionList" class="space-y-5"></div>
+
+          <div id="submitBar" hidden class="it-card flex items-center justify-between px-7 py-4">
+            <span id="answeredHint" class="text-[13.5px] text-on-surface-variant">已完成 0 / 0 题</span>
+            <button id="submitQuizBtn" type="button" data-magnetic class="it-btn-primary px-7 py-2.5 text-[14px]">
+              提交并查看解析
+            </button>
+          </div>
+        </section>
+
+        <!-- 我的错题本视图（支持按科一/科二/科三筛选 + 堆叠闪卡速刷） -->
+        <section id="wrongPanel" hidden class="space-y-5">
+          <div class="it-card flex flex-wrap items-center justify-between gap-3 px-6 py-3.5">
+            <div class="flex flex-wrap items-center gap-2 text-[12.5px]" id="wrongSubjectFilters">
+              <button type="button" data-wrong-sub="全部" class="rounded-full bg-primary px-3.5 py-1 font-semibold text-white">全部科目</button>
+              <button type="button" data-wrong-sub="科一" class="rounded-full bg-slate-100 px-3.5 py-1 font-medium text-slate-600 hover:bg-slate-200">科一 · 综合素质</button>
+              <button type="button" data-wrong-sub="科二" class="rounded-full bg-slate-100 px-3.5 py-1 font-medium text-slate-600 hover:bg-slate-200">科二 · 教育知识与能力</button>
+              <button type="button" data-wrong-sub="科三" class="rounded-full bg-slate-100 px-3.5 py-1 font-medium text-slate-600 hover:bg-slate-200">科三 · 高中信息技术</button>
+            </div>
+            <span id="wrongFilterSummary" class="text-[12px] text-outline">—</span>
+          </div>
+
+          <div id="wrongFlashcardWrap" hidden class="it-card p-6 sm:p-7">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-[16px] font-bold text-primary">错题堆叠闪卡速刷</h2>
+                <p class="mt-0.5 text-[12px] text-outline">点击卡片翻转答案与得分要点，特别适合背诵科二简答/辨析与科一法条</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="wrongFlipBtn" type="button" class="it-btn-ghost px-3.5 py-1.5 text-[12px]">展开 / 收起解析</button>
+                <button id="wrongSwapBtn" type="button" data-magnetic class="it-btn-accent px-4 py-1.5 text-[12px]">切下一张 →</button>
+              </div>
+            </div>
+            <div id="wrongCardSwapHost" class="xx-swap-stage min-h-[210px]"></div>
+          </div>
+          <div id="wrongList" class="space-y-5"></div>
+        </section>
+      </div>
+    </main>
+
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/xiaxia-ui.js?v=20261202v17" data-xx-ui="1"></script>
+    <script src="../assets/js/layout.js?v=20261202v17"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/api.js?v=20261202v17"></script>
+    <script src="../assets/js/pages/quiz.js?v=20261202v18"></script>
+  </body>
+</html>

@@ -15,11 +15,19 @@ const AVATAR_TYPES = {
 }
 
 /** PATCH /api/users/me */
-export async function updateProfile(userId, { nickname, gender, age, bio }) {
-  await pool.execute(
-    'UPDATE users SET nickname = ?, gender = ?, age = ?, bio = ? WHERE id = ?',
-    [nickname, gender || 'undisclosed', age ?? null, bio || null, userId],
-  )
+export async function updateProfile(userId, { nickname, gender, age, bio, examStage, examDate }) {
+  const fields = []
+  const params = []
+  if (nickname !== undefined) { fields.push('nickname = ?'); params.push(nickname) }
+  if (gender !== undefined) { fields.push('gender = ?'); params.push(gender || 'undisclosed') }
+  if (age !== undefined) { fields.push('age = ?'); params.push(age ?? null) }
+  if (bio !== undefined) { fields.push('bio = ?'); params.push(bio || null) }
+  if (examStage !== undefined) { fields.push('exam_stage = ?'); params.push(examStage || '高中') }
+  if (examDate !== undefined) { fields.push('exam_date = ?'); params.push(examDate || null) }
+  if (fields.length > 0) {
+    params.push(userId)
+    await pool.execute(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`, params)
+  }
   return getUserById(userId)
 }
 

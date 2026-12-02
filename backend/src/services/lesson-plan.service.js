@@ -11,7 +11,6 @@ import {
   LESSON_PLAN_RUBRIC_VERSION,
 } from '../rules/lesson-plan-rule.js'
 import { evaluateLessonPlan } from './ai-evaluator.service.js'
-import { generatePlanRecommendation } from './recommendation.service.js'
 import { extractLessonPlanText } from '../utils/document-parser.js'
 
 const PLAN_UPLOAD_DIR = path.join(config.uploadsDir, 'plans')
@@ -55,6 +54,7 @@ function toReport(row) {
     submissionId: Number(row.submission_id),
     status: row.report_status,
     totalScore: row.total_score == null ? null : Number(row.total_score),
+    ntceScore35: row.total_score == null ? null : Math.round((Number(row.total_score) * 35) / 100 * 10) / 10,
     dimensionResults: parseJson(row.dimension_results, []),
     textEvidence: parseJson(row.text_evidence, []),
     missingItems: parseJson(row.missing_items, []),
@@ -235,7 +235,7 @@ export async function analyze(userId, submissionId) {
   // 原子状态流转，防止并发请求同时进入分析事务
   const [claim] = await pool.execute(
     `UPDATE lesson_plan_submissions
-        SET status = 'analyzing', error_message = NULL, submitted_at = UTC_TIMESTAMP()
+        SET status = 'analyzing', error_message = NULL
       WHERE id = ? AND user_id = ? AND status IN ('pending', 'failed')`,
     [submissionId, userId],
   )
@@ -281,12 +281,6 @@ export async function analyze(userId, submissionId) {
         WHERE id = ? AND user_id = ?`,
       [submissionId, userId],
     )
-
-    await generatePlanRecommendation(conn, {
-      userId,
-      submissionId: Number(submissionId),
-      report,
-    })
 
     await recordLearningEvent(conn, {
       userId,
@@ -382,9 +376,26 @@ export async function getSubmission(userId, submissionId) {
     submission.draftText = row.text_content ?? ''
   }
   const report = toReport(row)
+  const [fbRows] = await pool.execute(
+    `SELECT tf.score, tf.comment, tf.updated_at, u.nickname AS teacher_name
+       FROM teacher_feedbacks tf
+       JOIN users u ON u.id = tf.teacher_id
+      WHERE tf.target_type = 'lesson_plan' AND tf.target_id = ?
+      LIMIT 1`,
+    [submissionId],
+  )
+  const teacherFeedback = fbRows[0]
+    ? {
+        score: fbRows[0].score == null ? null : Number(fbRows[0].score),
+        comment: fbRows[0].comment,
+        teacherName: fbRows[0].teacher_name,
+        updatedAt: fbRows[0].updated_at,
+      }
+    : null
   return {
     submission,
     report,
+    teacherFeedback,
     simulated: report ? report.simulated : true,
   }
 }
@@ -398,6 +409,7 @@ export async function getReport(userId, submissionId) {
   return {
     submission: detail.submission,
     report: detail.report,
+    teacherFeedback: detail.teacherFeedback,
     simulated: detail.report.simulated,
   }
 }

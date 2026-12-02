@@ -28,7 +28,7 @@
 
   var PUBLIC_PAGES = { index: 1, login: 1, "404": 1 };
   var ROLE_LABELS = {
-    student: "师范生",
+    student: "备考考生",
     teacher: "指导教师",
     admin: "管理员",
   };

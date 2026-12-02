@@ -6,63 +6,91 @@
 (function (window, document) {
   "use strict";
 
-  /* ---------- 轻提示 ---------- */
+  /* ---------- 首屏立即恢复日间/暗夜液态玻璃主题（防切换闪烁） ---------- */
+  try {
+    if (window.localStorage && localStorage.getItem("infoteach_theme") === "dark") {
+      document.documentElement.classList.add("lg-dark");
+    }
+  } catch (e) {}
+
+  function setTheme(mode) {
+    var isDark = mode === "dark";
+    document.documentElement.classList.toggle("lg-dark", isDark);
+    try {
+      localStorage.setItem("infoteach_theme", isDark ? "dark" : "light");
+    } catch (e) {}
+    document.querySelectorAll("[data-lg-theme-toggle]").forEach(function (el) {
+      el.setAttribute("aria-checked", String(isDark));
+      el.classList.toggle("is-dark", isDark);
+    });
+    window.dispatchEvent(new CustomEvent("infoteach:theme", { detail: { dark: isDark } }));
+  }
+
+  function getTheme() {
+    return document.documentElement.classList.contains("lg-dark") ? "dark" : "light";
+  }
+
+  function toggleTheme() {
+    var next = getTheme() === "dark" ? "light" : "dark";
+    setTheme(next);
+    return next;
+  }
+
+  /* ---------- 流体通知岛轻提示（08-rm16-01 + 17-ice-toast） ---------- */
   function toast(title, detail, tone) {
     var host = document.getElementById("te-toast-host");
     if (!host) {
       host = document.createElement("div");
       host.id = "te-toast-host";
-      host.className = "fixed right-4 top-20 z-[80] flex flex-col gap-2";
+      host.className = "xx-island-host";
       host.setAttribute("aria-live", "polite");
       host.setAttribute("aria-atomic", "true");
       document.body.appendChild(host);
     }
 
     var toneMap = {
-      success: {
-        icon: "verified",
-        color: "text-tertiary",
-        bg: "bg-tertiary/10",
-      },
-      info: { icon: "info", color: "text-primary", bg: "bg-primary/10" },
-      error: { icon: "error", color: "text-error", bg: "bg-error/10" },
+      success: { icon: "verified", color: "text-emerald-400" },
+      info: { icon: "auto_awesome", color: "text-sky-400" },
+      error: { icon: "error", color: "text-rose-400" },
     };
     var t = toneMap[tone] || toneMap.success;
 
     var node = document.createElement("div");
-    var enterAnim =
-      tone === "error"
-        ? "animate__animated animate__shakeX"
-        : tone === "info"
-          ? "animate__animated animate__fadeInDown"
-          : "animate__animated animate__bounceInRight";
     node.className =
-      "flex max-w-sm items-start gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-floating border border-outline-variant/60 transition-opacity duration-300 " +
-      enterAnim;
+      "xx-island-toast" +
+      (tone === "error" ? " is-error animate__animated animate__shakeX" : "");
 
     var iconHtml =
       tone === "error" || tone === "info"
-        ? '<span class="material-symbols-outlined notranslate ' + t.color + ' text-[21px]" translate="no">' + t.icon + "</span>"
+        ? '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10"><span class="material-symbols-outlined notranslate ' +
+          t.color +
+          ' text-[17px]" translate="no">' +
+          t.icon +
+          "</span></span>"
         : '<span class="te-check-wrap" aria-hidden="true"><svg class="te-check-svg" viewBox="0 0 24 24"><circle class="te-check-circle" cx="12" cy="12" r="11" /><path class="te-check-path" d="M7 12.5l3.2 3.3L17.2 8.8" /></svg></span>';
 
     node.innerHTML =
       iconHtml +
-      '<div class="flex flex-col gap-0.5">' +
-      '<span class="font-label-lg text-label-lg text-on-surface"></span>' +
-      (detail
-        ? '<span class="font-label-sm text-label-sm text-on-surface-variant"></span>'
-        : "") +
-      "</div>";
-    node.querySelector("span.font-label-lg").textContent = title;
-    if (detail) node.querySelector("span.font-label-sm").textContent = detail;
+      '<div class="min-w-0 flex-1">' +
+      '<div class="xx-island-title"></div>' +
+      (detail ? '<div class="xx-island-detail"></div>' : "") +
+      "</div>" +
+      '<span class="xx-island-bar" aria-hidden="true"></span>';
 
+    node.querySelector(".xx-island-title").textContent = title;
+    if (detail) node.querySelector(".xx-island-detail").textContent = detail;
+
+    // 最多同时保留 3 条，保持通知岛清爽
+    while (host.children.length >= 3) {
+      host.firstElementChild.remove();
+    }
     host.appendChild(node);
 
     setTimeout(function () {
-      node.style.opacity = "0";
+      node.classList.add("is-leaving");
       setTimeout(function () {
         node.remove();
-      }, 300);
+      }, 240);
     }, 3200);
 
     return node;
@@ -169,5 +197,12 @@
     }, 180);
   });
 
-  window.TE = { toast: toast, confirm: confirmDialog, param: param };
+  window.TE = {
+    toast: toast,
+    confirm: confirmDialog,
+    param: param,
+    setTheme: setTheme,
+    getTheme: getTheme,
+    toggleTheme: toggleTheme,
+  };
 })(window, document);

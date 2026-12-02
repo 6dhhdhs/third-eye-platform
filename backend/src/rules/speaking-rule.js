@@ -1,71 +1,97 @@
 /**
- * AI 说课实训 · 五维规则评价引擎
+ * 信师通 · 信息技术教资面试（10 分钟无生试讲 / 结构化问答）五维评价引擎
  *
- * 权重：教材与学情分析 25 / 教学目标与重难点 25 / 教学过程与方法 20 /
- *       学习评价与反思 15 / 语言表达与呈现 15。
+ * 权重：导入与目标呈现 20 / 学科知识准确性 25 / 任务驱动与互动 25 /
+ *       板书与时间控制 15 / 教态表达与总结 15
+ * 关键规则：10 分钟无生试讲黄金区间 420–600 秒（7–10 分钟）；> 600 秒触发考场超时红线预警！
  */
 
-export const SPEAKING_RUBRIC_VERSION = 'speaking-rule-v1'
+export const SPEAKING_RUBRIC_VERSION = 'it-interview-v1'
 export const SPEAKING_DISCLAIMER =
-  '本报告由规则引擎基于说课提纲与视频时长元数据生成，供形成性练习参考，不替代学科教师人工评定。'
+  '本报告基于试讲逐字稿与视频时长（7–10 分钟面试标准）生成，供教资面试演练参考，暂不含语音转写。'
 
 export const SPEAKING_DIMENSIONS = Object.freeze([
   {
-    key: 'materialAndStudents',
-    label: '教材与学情分析',
-    weight: 25,
-    keywords: ['教材', '单元', '地位', '学情', '认知', '基础', '已有经验'],
-  },
-  {
-    key: 'objectives',
-    label: '教学目标与重难点',
-    weight: 25,
-    keywords: ['教学目标', '核心素养', '重点', '难点', '突破', '课标'],
-  },
-  {
-    key: 'processAndMethods',
-    label: '教学过程与方法',
+    key: 'openingAndGoals',
+    label: '导入与目标呈现',
     weight: 20,
-    keywords: ['导入', '环节', '教法', '学法', '小组', '探究', '支架', '互动'],
+    keywords: ['导入', '同学们', '目标', '情境', '问题', '核心素养', '计算思维', '评委'],
   },
   {
-    key: 'assessment',
-    label: '学习评价与反思',
-    weight: 15,
-    keywords: ['评价', '作业', '检测', '量规', '反思', '板书', '反馈'],
+    key: 'subjectAccuracy',
+    label: '学科知识准确性',
+    weight: 25,
+    keywords: ['语法', '算法', '循环', '缩进', '变量', '函数', 'IP', '加密', '数据库', '流程图', 'range', '网络'],
   },
   {
-    key: 'delivery',
-    label: '语言表达与呈现',
+    key: 'taskAndInteraction',
+    label: '任务驱动与互动设计',
+    weight: 25,
+    keywords: ['上机', '任务', '分层', '小组', '巡视', '提问', '同学', '调试', '报错', '练习'],
+  },
+  {
+    key: 'boardAndTiming',
+    label: '板书与时间控制',
     weight: 15,
-    keywords: ['说课', '过渡', '节奏', '板书', '演示', '总结', '时间'],
+    keywords: ['板书', '黑板', '大屏幕', '流程图', '分钟', '节奏', '步骤'],
+  },
+  {
+    key: 'deliveryAndClosure',
+    label: '教态表达与总结',
+    weight: 15,
+    keywords: ['总结', '回顾', '互评', '作业', '课后', '试讲', '谢谢', '思考'],
   },
 ])
 
 function levelOf(score) {
   if (score == null) return '证据不足'
-  if (score >= 88) return '优秀示范档'
-  if (score >= 76) return '良好进阶档'
-  if (score >= 60) return '合格达标档'
-  return '待加强档'
+  if (score >= 88) return '高分通过档'
+  if (score >= 76) return '稳妥合格档'
+  if (score >= 64) return '边缘待提升'
+  return '建议重练'
 }
 
-export function buildSpeakingReport({ topic = '', transcriptText = '', durationSeconds = 0 }) {
+export function buildSpeakingReport({
+  topic = '',
+  transcriptText = '',
+  durationSeconds = 0,
+  mode = 'trial',
+}) {
   const fullText = `${topic}\n${transcriptText}`.trim()
   const duration = Math.max(0, Number(durationSeconds) || 0)
 
+  let timingStatus = 'no_video'
+  if (duration > 0) {
+    if (mode === 'structured') {
+      timingStatus = duration <= 300 && duration >= 60 ? 'optimal' : duration > 300 ? 'overtime' : 'short'
+    } else {
+      if (duration >= 420 && duration <= 600) timingStatus = 'optimal'
+      else if (duration > 600) timingStatus = 'overtime'
+      else if (duration < 360) timingStatus = 'short'
+      else timingStatus = 'acceptable'
+    }
+  }
+
   const dimensions = SPEAKING_DIMENSIONS.map((dim) => {
     const hits = dim.keywords.filter((kw) => fullText.includes(kw))
-    let score = 60
+    let score = 62
     if (hits.length >= 3) score = 92
     else if (hits.length === 2) score = 82
-    else if (hits.length === 1) score = 70
-    else if ([...String(transcriptText || '')].length < 20) score = 62
+    else if (hits.length === 1) score = 72
+    else if ([...String(transcriptText || '')].length < 20) score = 60
 
-    // 语言表达与呈现结合说课时长（5-20 分钟为标准说课区间）微调
-    if (dim.key === 'delivery' && duration > 0) {
-      if (duration >= 300 && duration <= 1200) score = Math.min(100, score + 8)
-      else if (duration < 180) score = Math.max(50, score - 10)
+    let extraNote = ''
+    if (dim.key === 'boardAndTiming' && duration > 0) {
+      if (timingStatus === 'optimal') {
+        score = Math.min(100, score + 8)
+        extraNote = '；时长落在教资面试黄金区间，节奏精准。'
+      } else if (timingStatus === 'overtime') {
+        score = Math.max(48, score - 12)
+        extraNote = '；【超时预警】超出 10 分钟考场红线，真实面试易被考官打断！'
+      } else if (timingStatus === 'short') {
+        score = Math.max(52, score - 10)
+        extraNote = '；时长偏短，建议补充机房上机任务演示与巩固小结。'
+      }
     }
 
     return {
@@ -75,9 +101,9 @@ export function buildSpeakingReport({ topic = '', transcriptText = '', durationS
       score,
       hitKeywords: hits,
       note:
-        hits.length > 0
-          ? `识别到要点：${hits.join('、')}`
-          : '提纲中较少显式覆盖该维度关键词，建议口头说课时补充阐述。',
+        (hits.length > 0
+          ? `识别到面试亮点词：${hits.join('、')}`
+          : '讲稿中该维度显式要点较少，建议补充口语化指令与教学过渡') + extraNote,
     }
   })
 
@@ -92,20 +118,27 @@ export function buildSpeakingReport({ topic = '', transcriptText = '', durationS
     .map((d) => ({
       dimension: d.label,
       priority: d.score < 70 ? 'P0' : 'P1',
-      advice: `加强「${d.label}」部分的说理深度，结合具体课例说明“为什么这样设计”。`,
+      advice: `优化「${d.label}」表现：建议在无生试讲中模拟真实师生对话并突出信息技术上机操作环节。`,
     }))
 
-  if (duration > 0 && duration < 300) {
+  if (timingStatus === 'overtime') {
     suggestions.unshift({
-      dimension: '语言表达与呈现',
+      dimension: '板书与时间控制',
+      priority: 'P0',
+      advice: `当前试讲时长 ${Math.round((duration / 60) * 10) / 10} 分钟，已超过教资面试 10 分钟红线！考场超时会被考官直接叫停，建议压缩导入至 1.5 分钟、精讲核心代码。`,
+    })
+  } else if (timingStatus === 'short') {
+    suggestions.unshift({
+      dimension: '板书与时间控制',
       priority: 'P1',
-      advice: `当前视频时长 ${Math.round(duration / 60 * 10) / 10} 分钟，略短于 5–20 分钟的标准说课时长，建议充实教学过程说理。`,
+      advice: `当前试讲时长仅 ${Math.round((duration / 60) * 10) / 10} 分钟（建议 7–10 分钟），建议充实分层上机任务指令与学生作品互评模拟环节。`,
     })
   }
 
   return {
     totalScore,
     level,
+    timingStatus,
     dimensions,
     suggestions,
     rubricVersion: SPEAKING_RUBRIC_VERSION,

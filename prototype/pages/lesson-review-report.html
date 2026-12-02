@@ -1,282 +1,115 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="google" content="notranslate" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta
-      name="description"
-      content="教案评价报告：六维结果、原文依据、关键缺项与带优先级的修改建议。"
-    />
-    <title>教案评价报告 · 第三只眼</title>
+    <title>教案批改报告 · 信师通</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v17" />
   </head>
   <body data-root=".." data-page="lesson-review-report" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="page-head">
-        <div>
-          <nav class="breadcrumb" aria-label="面包屑">
-            <a href="home.html">首页</a>
-            <span class="material-symbols-outlined">chevron_right</span>
-            <a href="lesson-review.html">AI 评教案</a>
-            <span class="material-symbols-outlined">chevron_right</span>
-            <span>评价报告</span>
-          </nav>
-          <span class="eyebrow">P-13 / LESSON PLAN REVIEW REPORT</span>
-          <h1 id="reportTitle">正在加载评价报告…</h1>
-          <p id="reportMeta">—</p>
-        </div>
-        <div class="head-aside">
-          <span class="sample">规则引擎 · 演示结果</span>
-          <a class="btn-ghost btn-sm" href="lesson-review.html">
-            <span class="material-symbols-outlined">history</span>历史版本
-          </a>
-          <button type="button" id="exportBtn" class="btn-ghost btn-sm">
-            <span class="material-symbols-outlined notranslate" translate="no">download</span>导出文本
-          </button>
-          <button type="button" data-print-pdf class="btn-ghost btn-sm">
-            <span class="material-symbols-outlined notranslate" translate="no">picture_as_pdf</span>导出 PDF
-          </button>
-          <a id="reviseBtnTop" class="btn-primary" href="lesson-review.html">
-            根据建议修改
-            <span class="material-symbols-outlined" style="font-size: 18px"
-              >edit</span
-            >
-          </a>
-        </div>
-      </div>
-
-      <div class="notice warn" role="note">
-        <span class="material-symbols-outlined">info</span>
-        <span id="reportDisclaimer">
-          本报告由规则引擎生成，用于教学练习参考，不代表真实 AI 评价结论，也不是正式考核结论。
-        </span>
-      </div>
-
-      <div class="stat-row" style="margin-top: 16px">
-        <div class="stat">
-          <span>综合得分 / 规则估算</span>
-          <b><span id="totalScore">—</span><small>/ 100</small></b>
-          <em id="totalScoreNote">按六维加权计算</em>
-        </div>
-        <div class="stat">
-          <span>维度覆盖</span>
-          <b><span id="dimsCovered">—</span><small>/ 6</small></b>
-          <em id="dimsCoveredNote">均有可用证据</em>
-        </div>
-        <div class="stat">
-          <span>原文依据</span>
-          <b><span id="evidenceCount">—</span><small>处</small></b>
-          <em>均可回溯到教案段落</em>
-        </div>
-        <div class="stat">
-          <span>修改建议</span>
-          <b><span id="suggestionCount">—</span><small>条</small></b>
-          <em id="suggestionNote">按优先级排序</em>
-        </div>
-      </div>
-
-      <div class="grid-main-side" style="margin-top: 18px">
-        <div class="stack">
-          <section class="panel" aria-labelledby="dims-title">
-            <div class="panel-head">
-              <div>
-                <span class="eyebrow">01 / 分维度结果</span>
-                <h2 id="dims-title">六个维度，各自有据</h2>
-                <p class="muted">
-                  维度得分为 0—100；综合得分为加权和，仅作形成性参考。
-                </p>
-              </div>
-              <span class="tag tag-blue" id="rubricTag">量表 rule-v0</span>
+      <div class="mx-auto flex w-full max-w-[1040px] flex-col gap-8">
+        <section class="it-enter flex flex-col justify-between gap-4 pt-1 sm:flex-row sm:items-end">
+          <div>
+            <div class="text-[12.5px] text-outline">
+              <a href="lesson-review.html" class="transition-colors hover:text-accent">AI 评教案</a>
+              <span class="mx-1.5 text-slate-300">/</span>六维批改报告
             </div>
-            <div id="dimList">
-              <p class="muted">正在计算维度结果…</p>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="advice-title">
-            <div class="panel-head">
-              <div>
-                <span class="eyebrow">02 / 问题定位与修改建议</span>
-                <h2 id="advice-title">每条建议都能落回原文</h2>
-                <p class="muted">
-                  规则引擎逐维匹配关键词并摘录原文；局部改写只作参考，不会自动覆盖原教案。
-                </p>
-              </div>
-              <span class="tag tag-red" id="adviceCountTag">—</span>
-            </div>
-            <div id="adviceList" class="stack-sm">
-              <p class="muted">正在生成建议…</p>
-            </div>
-            <div class="notice" style="margin-top: 16px">
-              <span class="material-symbols-outlined">rate_review</span>
-              <span>
-                对建议有不同意见？可逐条选择“准确 / 不准确”。反馈只用于改进评价质量，不会自动改写当前报告结论。
-              </span>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="reflection-title">
-            <div class="panel-head">
-              <div>
-                <span class="eyebrow">03 / 教学反思</span>
-                <h2 id="reflection-title">写下你准备怎么改</h2>
-                <p class="muted">
-                  反思不少于 10 字、不超过 2000 字；保存后会与本次报告关联。
-                </p>
-              </div>
-              <span class="tag tag-grey" id="reflectionStatus">未保存</span>
-            </div>
-            <div class="field">
-              <label class="field-label" for="reflectionText">自我反思</label>
-              <textarea
-                id="reflectionText"
-                rows="5"
-                maxlength="2000"
-                placeholder="例如：下一次会把小组任务的产出物和时间节点写清楚，并为文言薄弱学生准备分层支架。"
-              ></textarea>
-              <div style="display: flex; justify-content: space-between; gap: 10px">
-                <span class="hint"><span id="reflectionCount">0</span> / 2000 字</span>
-                <button type="button" id="saveReflection" class="btn-primary btn-sm">
-                  保存反思
-                </button>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <aside class="stack">
-          <section class="panel tint-sand" aria-labelledby="missing-title">
-            <span class="eyebrow">证据边界</span>
-            <h2 id="missing-title" style="margin-top: 6px">
-              关键缺项与信息不足
-            </h2>
-            <div id="missingList" class="rows" style="margin-top: 8px">
-              <p class="muted" style="padding: 6px 0">正在检查缺项…</p>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="report-info-title">
-            <span class="eyebrow">评价条件</span>
-            <h2 id="report-info-title" style="margin-top: 6px">报告信息</h2>
-            <div class="rows" style="margin-top: 8px">
-              <div class="row">
-                <div class="row-main">
-                  <p>学段与学科</p>
-                  <h3 id="infoGrade">—</h3>
-                </div>
-              </div>
-              <div class="row">
-                <div class="row-main">
-                  <p>教学课题</p>
-                  <h3 id="infoTopic">—</h3>
-                </div>
-              </div>
-              <div class="row">
-                <div class="row-main">
-                  <p>提交时间</p>
-                  <h3 id="infoTime">—</h3>
-                </div>
-              </div>
-              <div class="row">
-                <div class="row-main">
-                  <p>版本 / 字数</p>
-                  <h3 id="infoVersion">—</h3>
-                </div>
-              </div>
-              <div class="row">
-                <div class="row-main">
-                  <p>量表版本</p>
-                  <h3 id="infoRubric">—</h3>
-                </div>
-              </div>
-              <div class="row">
-                <div class="row-main">
-                  <p>评价方式</p>
-                  <h3 id="infoMethod">规则引擎 · 未调用外部 AI</h3>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="next-title">
-            <span class="eyebrow">下一步</span>
-            <h2 id="next-title" style="margin-top: 6px">把建议变成修改</h2>
-            <div class="rows" style="margin-top: 8px">
-              <a id="reviseBtnSide" class="row" href="lesson-review.html">
-                <div class="row-main">
-                  <h3>修改后再次提交</h3>
-                  <p>生成新版本，旧报告只读保留</p>
-                </div>
-                <div class="row-side">
-                  <span class="material-symbols-outlined">chevron_right</span>
-                </div>
-              </a>
-              <a class="row" href="courses.html">
-                <div class="row-main">
-                  <h3>补学「从教案到课堂」</h3>
-                  <p>课程 · 目标、活动与评价的一致性</p>
-                </div>
-                <div class="row-side">
-                  <span class="material-symbols-outlined">chevron_right</span>
-                </div>
-              </a>
-              <a class="row" href="profile.html">
-                <div class="row-main">
-                  <h3>查看成长档案</h3>
-                  <p>教案评价与课堂观察分开记录</p>
-                </div>
-                <div class="row-side">
-                  <span class="material-symbols-outlined">chevron_right</span>
-                </div>
-              </a>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="review-title">
-            <div class="panel-head">
-              <div>
-                <span class="eyebrow">人工复核</span>
-                <h2 id="review-title">教师意见</h2>
-              </div>
-              <span class="tag tag-grey">未申请</span>
-            </div>
-            <p class="muted">
-              指导教师可对建议标注“认可 / 需调整 / 不适用”并补充意见；
-              人工意见与规则建议分开展示，不会伪装成自动生成。
-            </p>
-            <button
-              type="button"
-              id="requestReview"
-              class="btn-ghost btn-sm"
-              style="margin-top: 10px"
-            >
-              <span class="material-symbols-outlined">person_add</span
-              >申请教师复核
-            </button>
-          </section>
-
-          <div class="notice">
-            <span class="material-symbols-outlined">visibility</span>
-            <span>
-              本次评价只针对教案文本，不使用课堂录像，也不把结果等同于你的教学能力结论。
-            </span>
+            <h1 id="reportTitle" class="mt-1.5 text-[26px] font-bold tracking-[-0.025em] text-primary">教案批改报告</h1>
+            <p id="reportMeta" class="mt-1 text-[13.5px] text-on-surface-variant">—</p>
           </div>
-        </aside>
-      </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="window.print()" class="it-btn-ghost">导出 PDF</button>
+            <a id="reviseBtn" href="lesson-review.html" class="it-btn-primary">按建议修订 v+1</a>
+          </div>
+        </section>
 
-      <p class="ws-note">
-        报告由后端规则引擎生成并记录量表版本；量表更新不会改写历史报告。任何修改请重新提交，旧版本保持只读。
-      </p>
+        <!-- 核心分数卡 -->
+        <section class="it-enter it-enter-d1 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="it-card p-6">
+            <div class="text-[12px] text-outline">综合百分制</div>
+            <div id="totalScore" class="mt-2 tabular text-[30px] font-bold leading-none text-primary">—</div>
+            <div id="scoreNote" class="mt-2 text-[11.5px] text-slate-400">六维加权估算</div>
+          </div>
+          <div class="it-card lg-border-beam border-accent/20 bg-accent-soft/60 p-6">
+            <div class="text-[12px] font-medium text-accent">折合科三 35 分题</div>
+            <div id="ntceScore" class="mt-2 tabular text-[30px] font-bold leading-none text-accent">—</div>
+            <div class="mt-2 text-[11.5px] text-accent/75">教资教学设计参考分</div>
+          </div>
+          <div class="it-card p-6">
+            <div class="text-[12px] text-outline">维度覆盖</div>
+            <div id="dimsCovered" class="mt-2 tabular text-[30px] font-bold leading-none text-tertiary">—</div>
+            <div class="mt-2 text-[11.5px] text-slate-400">共 6 个素养维度</div>
+          </div>
+          <div class="it-card p-6">
+            <div class="text-[12px] text-outline">修改建议</div>
+            <div id="sugCount" class="mt-2 tabular text-[30px] font-bold leading-none text-primary">—</div>
+            <div class="mt-2 text-[11.5px] text-slate-400">附教案原文依据</div>
+          </div>
+        </section>
+
+        <!-- 指导教师复核点评卡（如有） -->
+        <section id="teacherFbCard" hidden class="it-card border-tertiary/20 bg-tertiary-soft/60 p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-bold text-[#065F46]">
+              <span class="material-symbols-outlined notranslate text-[20px]" translate="no">school</span>
+              <span id="teacherFbTitle">指导教师人工复核</span>
+            </div>
+            <span id="teacherFbScore" class="rounded-full bg-tertiary px-3.5 py-0.5 text-[12px] font-semibold text-white">—</span>
+          </div>
+          <p id="teacherFbComment" class="mt-3 text-[14px] leading-[1.75] text-slate-700"></p>
+        </section>
+
+        <!-- 前后对比滑杆（07-rm09-04：当前版本 vs 按建议修订预期） -->
+        <section id="compareSection" hidden class="it-card it-enter it-enter-d2 p-7">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-[16px] font-bold text-primary">教案修订前后对比滑杆</h2>
+              <p class="mt-0.5 text-[12.5px] text-outline">左右拖动居中滑块，直观对比「当前版本得分」与「落实全部建议后的冲刺预期」</p>
+            </div>
+            <span class="rounded-full bg-accent-soft px-3 py-1 text-[11.5px] font-semibold text-accent">↔ 可拖动对比</span>
+          </div>
+          <div id="compareSliderHost"></div>
+        </section>
+
+        <div class="it-enter it-enter-d2 grid grid-cols-1 gap-7 lg:grid-cols-12">
+          <div class="space-y-6 lg:col-span-7">
+            <section class="it-card p-7">
+              <h2 class="text-[16px] font-bold text-primary">分维度诊断与原文依据</h2>
+              <div id="dimList" class="mt-5 space-y-4"></div>
+            </section>
+
+            <section class="it-card p-7">
+              <div class="flex items-center justify-between">
+                <h2 class="text-[16px] font-bold text-primary">修改反思（保存解锁今日打卡）</h2>
+                <span id="refStatus" class="text-[12px] text-outline">未保存</span>
+              </div>
+              <textarea id="reflectionText" rows="3" placeholder="写下你准备如何修改这份信息技术教案（至少 10 字）…" class="it-input mt-4 leading-relaxed"></textarea>
+              <div class="mt-4 flex justify-end">
+                <button id="saveReflectionBtn" type="button" class="it-btn-primary px-5 py-2 text-[13px]">保存反思</button>
+              </div>
+            </section>
+          </div>
+
+          <aside class="space-y-6 lg:col-span-5">
+            <section class="it-card p-7">
+              <h2 class="text-[16px] font-bold text-primary">优先修改建议</h2>
+              <div id="adviceList" class="mt-5 space-y-3.5"></div>
+            </section>
+            <div id="disclaimerBox" class="rounded-2xl bg-slate-100/80 px-5 py-4 text-[12px] leading-relaxed text-slate-500"></div>
+          </aside>
+        </div>
+      </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261201c"></script>
-    <script src="../assets/js/layout.js?v=20261201c"></script>
-    <script src="../assets/js/auth.js?v=20261201c"></script>
-    <script src="../assets/js/api.js?v=20261201c"></script>
-    <script src="../assets/js/pages/lesson-review-report.js?v=20261201c"></script>
-    <script src="../assets/js/motion.js"></script>
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/xiaxia-ui.js?v=20261202v17" data-xx-ui="1"></script>
+    <script src="../assets/js/layout.js?v=20261202v17"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/api.js?v=20261202v17"></script>
+    <script src="../assets/js/pages/lesson-review-report.js?v=20261202v17"></script>
   </body>
 </html>

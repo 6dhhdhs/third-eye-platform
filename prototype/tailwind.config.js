@@ -1,11 +1,14 @@
 /**
- * 第三只眼 · 设计令牌（Design Tokens）
- * 令牌来源：stitch新版/stitch_/academic_observational_studio/DESIGN.md
- * 说明：颜色 / 圆角 / 间距 / 字号 与新版设计稿一一对应，
- *      修改令牌请同步更新该 DESIGN.md。
+ * 信师通（InfoTeach）· 极简现代设计令牌（v2.0）
+ * 融合 AI design skills / Apple HIG / Emil Kowalski 极简留白规范：
+ *   - 柔和云白画布 (#F8F9FB) + 纯白抬升面 (#FFFFFF)
+ *   - 单一克制主强调色：清透钴蓝 (#2563EB)
+ *   - 双层物理阴影 + 非线性留白节奏
  */
 const puhuitiStack = [
   "Alibaba PuHuiTi 3",
+  "-apple-system",
+  "BlinkMacSystemFont",
   "PingFang SC",
   "Hiragino Sans GB",
   "Microsoft YaHei",
@@ -13,12 +16,13 @@ const puhuitiStack = [
   "sans-serif",
 ];
 
-const sansStack = puhuitiStack;
-const serifStack = puhuitiStack;
-
-const fontSize = (size, lineHeight, fontWeight, letterSpacing) => [
-  size,
-  { lineHeight, fontWeight, ...(letterSpacing ? { letterSpacing } : {}) },
+const monoStack = [
+  "ui-monospace",
+  "SFMono-Regular",
+  "Menlo",
+  "Monaco",
+  "Consolas",
+  "monospace",
 ];
 
 module.exports = {
@@ -27,112 +31,51 @@ module.exports = {
     "./index.html",
     "./pages/**/*.html",
     "./assets/js/**/*.js",
-    "./archive/originals/**/*.html",
   ],
   theme: {
     extend: {
       colors: {
-        primary: "#1F3D4F",
-        "primary-container": "#8AA8BD",
-        "on-primary": "#FFFFFF",
-        "on-primary-container": "#0F2A38",
-        "primary-fixed": "#C8E7FE",
-        "primary-fixed-dim": "#ACCAE1",
-        "on-primary-fixed": "#001E2D",
-        "on-primary-fixed-variant": "#2D4A5D",
-        secondary: "#5C6B73",
-        "secondary-container": "#E3E7E4",
-        "on-secondary": "#FFFFFF",
-        "on-secondary-container": "#3C4A51",
-        "secondary-fixed": "#E9EDEA",
-        "secondary-fixed-dim": "#D3DAD6",
-        "on-secondary-fixed": "#16232B",
-        "on-secondary-fixed-variant": "#5C6B73",
-        tertiary: "#2F6B4F",
-        "tertiary-container": "#9CC7B2",
-        "on-tertiary": "#FFFFFF",
-        "on-tertiary-container": "#0B3B29",
-        "tertiary-fixed": "#D8EFE2",
-        "tertiary-fixed-dim": "#A9D3BF",
-        "on-tertiary-fixed": "#002116",
-        "on-tertiary-fixed-variant": "#0D513D",
-        error: "#A33A32",
-        "on-error": "#FFFFFF",
-        "error-container": "#F7DAD6",
-        "on-error-container": "#7A1F18",
-        success: "#2F6B4F",
-        warning: "#A8792B",
-        accent: "#B26B3F",
-        surface: "#F5F6F4",
-        "surface-dim": "#D9DAD8",
-        "surface-bright": "#F5F6F4",
-        "surface-variant": "#E2E3E1",
+        // 核心文字与强调色（单一清透钴蓝 + 深曜石墨）
+        primary: "#111827",
+        accent: "#2563EB",
+        "accent-hover": "#1D4ED8",
+        "accent-soft": "#EFF6FF",
+        // 语义辅助色（克制出现）
+        tertiary: "#059669",
+        "tertiary-soft": "#ECFDF5",
+        warning: "#D97706",
+        "warning-soft": "#FFFBEB",
+        error: "#DC2626",
+        "error-container": "#FEF2F2",
+        // 中性画布与表面（微冷低饱和，告别死板纯灰）
+        surface: "#F8F9FB",
         "surface-container-lowest": "#FFFFFF",
-        "surface-container-low": "#F3F4F2",
-        "surface-container": "#EDEEEC",
-        "surface-container-high": "#E7E8E6",
-        "surface-container-highest": "#E2E3E1",
-        "surface-tint": "#456275",
-        "on-surface": "#16232B",
-        "on-surface-variant": "#5C6B73",
-        "inverse-surface": "#2E3130",
-        "inverse-on-surface": "#F0F1EF",
-        "inverse-primary": "#ACCAE1",
-        background: "#F5F6F4",
-        "on-background": "#16232B",
-        outline: "#72787C",
-        "outline-variant": "#E3E7E4",
-      },
-      borderRadius: {
-        DEFAULT: "0.25rem",
-        lg: "0.5rem",
-        xl: "0.75rem",
-        "2xl": "1rem",
-        "3xl": "1.5rem",
-        full: "9999px",
-      },
-      spacing: {
-        "space-xs": "0.375rem",
-        "space-sm": "0.75rem",
-        "space-md": "1.25rem",
-        "space-lg": "1.75rem",
-        "space-xl": "2.5rem",
-        "gutter-mobile": "1rem",
-        gutter: "1.5rem",
-        "margin-mobile": "1rem",
-        margin: "2.5rem",
+        "surface-container-low": "#F3F5F8",
+        "surface-container": "#EBF0F5",
+        "surface-container-high": "#E2E8F0",
+        "on-surface": "#111827",
+        "on-surface-variant": "#475569",
+        "on-primary": "#FFFFFF",
+        outline: "#64748B",
+        "outline-variant": "#E5E9F0",
+        "secondary-container": "#EFF6FF",
+        "on-primary-container": "#1D4ED8",
       },
       fontFamily: {
-        sans: sansStack,
-        serif: serifStack,
-        "display-lg": serifStack,
-        "display-mobile": serifStack,
-        "headline-lg": serifStack,
-        "headline-md": serifStack,
-        "headline-sm": serifStack,
-        "body-lg": sansStack,
-        "body-md": sansStack,
-        "body-sm": sansStack,
-        "label-lg": sansStack,
-        "label-md": sansStack,
-        "label-sm": sansStack,
-      },
-      fontSize: {
-        "display-lg": fontSize("36px", "48px", "700", "-0.02em"),
-        "display-mobile": fontSize("28px", "36px", "700", "-0.015em"),
-        "headline-lg": fontSize("28px", "38px", "700", "-0.01em"),
-        "headline-md": fontSize("22px", "30px", "700"),
-        "headline-sm": fontSize("16px", "24px", "600"),
-        "body-lg": fontSize("16px", "26px", "400"),
-        "body-md": fontSize("14px", "22px", "400"),
-        "body-sm": fontSize("12px", "18px", "400"),
-        "label-lg": fontSize("14px", "20px", "500"),
-        "label-md": fontSize("12px", "16px", "500"),
-        "label-sm": fontSize("11px", "14px", "600", "0.02em"),
+        sans: puhuitiStack,
+        serif: puhuitiStack,
+        mono: monoStack,
       },
       boxShadow: {
-        card: "0 1px 2px rgba(22, 35, 43, 0.06)",
-        floating: "0 4px 16px rgba(22, 35, 43, 0.08)",
+        // Two-part stacked shadow: 紧贴接触阴影 + 柔和环境漫射阴影
+        card: "0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.07)",
+        floating: "0 2px 6px rgba(15, 23, 42, 0.05), 0 20px 44px -16px rgba(15, 23, 42, 0.12)",
+        subtle: "0 1px 2px rgba(15, 23, 42, 0.03)",
+      },
+      borderRadius: {
+        xl: "0.875rem",
+        "2xl": "1.25rem",
+        "3xl": "1.75rem",
       },
     },
   },

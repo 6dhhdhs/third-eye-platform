@@ -1,79 +1,53 @@
 import { pool } from '../db.js'
 import { AppError, ErrorCodes } from '../utils/AppError.js'
-import {
-  dayRangeUtc,
-  lastNDates,
-  localDateOf,
-  monthDates,
-} from '../utils/datetime.js'
-import { recordStatement } from '../utils/events.js'
+import { dayRangeUtc, lastNDates, localDateOf, monthDates } from '../utils/datetime.js'
 
 const WATCH_SECONDS_FOR_QUALIFY = 300
+const QUIZ_COUNT_FOR_QUALIFY = 5
 
-/** 用户时区，缺省 Asia/Shanghai */
 export async function getUserTimezone(userId) {
-  const [rows] = await pool.execute(
-    'SELECT timezone FROM users WHERE id = ? LIMIT 1',
-    [userId],
-  )
+  const [rows] = await pool.execute('SELECT timezone FROM users WHERE id = ? LIMIT 1', [userId])
   return rows[0]?.timezone || 'Asia/Shanghai'
 }
 
 /**
- * 今日资格判定：三种有效学习行为任一满足。
- * 返回 {eligible, reason, qualifyingEventId}
+ * 信师通今日打卡资格判定（四选一达标即可）：
+ * 1. 考点微课有效观看累计 ≥ 300 秒
+ * 2. 全科真题刷题（科一/科二/科三）当日累计 ≥ 5 题
+ * 3. 完成 AI 教案批改并提交修改反思
+ * 4. 完成一次 AI 模拟试讲提交
  */
 export async function evaluateEligibility(userId, today, timezone) {
   const { start, end } = dayRangeUtc(today, timezone)
 
+  // 1. 微课观看 ≥ 300s
   const [watchRows] = await pool.execute(
     `SELECT COALESCE(SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(detail, '$.watchedSeconds')) AS UNSIGNED)), 0) AS seconds,
             MAX(id) AS last_event_id
        FROM learning_events
-      WHERE user_id = ?
-        AND kind = 'course_watch'
+      WHERE user_id = ? AND kind = 'course_watch'
         AND occurred_at >= ? AND occurred_at < ?`,
     [userId, start, end],
   )
-  const watchedSeconds = Number(watchRows[0]?.seconds ?? 0)
-  if (watchedSeconds >= WATCH_SECONDS_FOR_QUALIFY) {
-    return {
-      eligible: true,
-      reason: 'course_watch',
-      qualifyingEventId: watchRows[0]?.last_event_id
-        ? Number(watchRows[0].last_event_id)
-        : null,
-    }
+  if (Number(watchRows[0]?.seconds ?? 0) >= WATCH_SECONDS_FOR_QUALIFY) {
+    return { eligible: true, reason: 'course_watch', qualifyingEventId: Number(watchRows[0].last_event_id || 0) || null }
   }
 
-  const [obsEventRows] = await pool.execute(
-    `SELECT id FROM learning_events
-      WHERE user_id = ? AND kind = 'observation_submit'
-        AND occurred_at >= ? AND occurred_at < ?
-      ORDER BY occurred_at DESC, id DESC LIMIT 1`,
+  // 2. 刷题 ≥ 5 题
+  const [quizRows] = await pool.execute(
+    `SELECT COALESCE(SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(detail, '$.totalCount')) AS UNSIGNED)), 0) AS cnt,
+            MAX(id) AS last_event_id
+       FROM learning_events
+      WHERE user_id = ? AND kind = 'quiz_submit'
+        AND occurred_at >= ? AND occurred_at < ?`,
     [userId, start, end],
   )
-  if (obsEventRows.length > 0) {
-    return {
-      eligible: true,
-      reason: 'observation_submit',
-      qualifyingEventId: Number(obsEventRows[0].id),
-    }
+  if (Number(quizRows[0]?.cnt ?? 0) >= QUIZ_COUNT_FOR_QUALIFY) {
+    return { eligible: true, reason: 'quiz_submit', qualifyingEventId: Number(quizRows[0].last_event_id || 0) || null }
   }
 
-  const [reviewRows] = await pool.execute(
-    `SELECT id FROM observation_reviews
-      WHERE user_id = ? AND status = 'submitted'
-        AND submitted_at >= ? AND submitted_at < ?
-      ORDER BY submitted_at DESC LIMIT 1`,
-    [userId, start, end],
-  )
-  if (reviewRows.length > 0) {
-    return { eligible: true, reason: 'observation_submit', qualifyingEventId: null }
-  }
-
-  // 教案反思统一按 UTC 写入的 learning_events 判定，避免受非 UTC updated_at 影响
-  const [planEventRows] = await pool.execute(
+  // 3. 教案评价 + 反思
+  const [planRows] = await pool.execute(
     `SELECT id FROM learning_events
       WHERE user_id = ? AND kind = 'plan_review_submit'
         AND JSON_EXTRACT(detail, '$.reflection') = true
@@ -81,12 +55,20 @@ export async function evaluateEligibility(userId, today, timezone) {
       ORDER BY occurred_at DESC, id DESC LIMIT 1`,
     [userId, start, end],
   )
-  if (planEventRows.length > 0) {
-    return {
-      eligible: true,
-      reason: 'plan_review_submit',
-      qualifyingEventId: Number(planEventRows[0].id),
-    }
+  if (planRows.length > 0) {
+    return { eligible: true, reason: 'plan_review_submit', qualifyingEventId: Number(planRows[0].id) }
+  }
+
+  // 4. 模拟试讲提交
+  const [spkRows] = await pool.execute(
+    `SELECT id FROM learning_events
+      WHERE user_id = ? AND kind = 'speaking_submit'
+        AND occurred_at >= ? AND occurred_at < ?
+      ORDER BY occurred_at DESC, id DESC LIMIT 1`,
+    [userId, start, end],
+  )
+  if (spkRows.length > 0) {
+    return { eligible: true, reason: 'speaking_submit', qualifyingEventId: Number(spkRows[0].id) }
   }
 
   return { eligible: false, reason: null, qualifyingEventId: null }
@@ -100,6 +82,11 @@ async function checkedDates(userId) {
   return rows.map((row) => String(row.local_date).slice(0, 10))
 }
 
+function shiftDate(dateString, days) {
+  const [year, month, day] = dateString.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day) + days * 86400000).toISOString().slice(0, 10)
+}
+
 function computeStreak(dates, today) {
   const set = new Set(dates)
   let cursor = set.has(today) ? today : shiftDate(today, -1)
@@ -111,28 +98,15 @@ function computeStreak(dates, today) {
   return streak
 }
 
-function shiftDate(dateString, days) {
-  const [year, month, day] = dateString.split('-').map(Number)
-  return new Date(Date.UTC(year, month - 1, day) + days * 86400000)
-    .toISOString()
-    .slice(0, 10)
-}
-
-/** GET /api/checkins/today */
 export async function getToday(userId, timezone) {
   const today = localDateOf(new Date(), timezone)
-
   const [todayRows] = await pool.execute(
-    `SELECT id, checked_at FROM daily_checkins
-      WHERE user_id = ? AND local_date = ? LIMIT 1`,
+    'SELECT id, checked_at FROM daily_checkins WHERE user_id = ? AND local_date = ? LIMIT 1',
     [userId, today],
   )
   const dates = await checkedDates(userId)
   const eligibility = await evaluateEligibility(userId, today, timezone)
-  const last7 = lastNDates(today, 7).map((date) => ({
-    date,
-    checked: dates.includes(date),
-  }))
+  const last7 = lastNDates(today, 7).map((date) => ({ date, checked: dates.includes(date) }))
 
   return {
     today,
@@ -147,7 +121,6 @@ export async function getToday(userId, timezone) {
   }
 }
 
-/** POST /api/checkins */
 export async function checkIn(userId, timezone) {
   const today = localDateOf(new Date(), timezone)
   const eligibility = await evaluateEligibility(userId, today, timezone)
@@ -155,47 +128,27 @@ export async function checkIn(userId, timezone) {
     throw new AppError(
       403,
       ErrorCodes.NOT_QUALIFIED,
-      '今日还没有有效学习记录，完成课程观看、评课或教案评价后再来打卡。',
+      '今日尚未达标：完成 5 道科一/科二/科三真题、看 5 分钟微课、提交教案反思或模拟试讲（四选一）即可打卡。',
     )
   }
 
   const [result] = await pool.execute(
-    `INSERT IGNORE INTO daily_checkins
-       (user_id, local_date, qualifying_event_id, checked_at)
+    `INSERT IGNORE INTO daily_checkins (user_id, local_date, qualifying_event_id, checked_at)
      VALUES (?, ?, ?, UTC_TIMESTAMP())`,
     [userId, today, eligibility.qualifyingEventId],
   )
-  const alreadyCheckedIn = result.affectedRows === 0
-
-  if (!alreadyCheckedIn) {
-    await recordStatement(pool, {
-      actorId: userId,
-      verb: 'completed',
-      objectType: 'checkin',
-      objectId: today,
-      result: { completion: true },
-      context: { localDate: today },
-    })
-  }
-
   const state = await getToday(userId, timezone)
-  return { ...state, alreadyCheckedIn }
+  return { ...state, alreadyCheckedIn: result.affectedRows === 0 }
 }
 
-/** GET /api/checkins/calendar?month=YYYY-MM */
 export async function calendar(userId, month, timezone) {
   const days = monthDates(month)
-  const start = days[0]
-  const end = days[days.length - 1]
-
   const [rows] = await pool.execute(
-    `SELECT local_date FROM daily_checkins
-      WHERE user_id = ? AND local_date >= ? AND local_date <= ?`,
-    [userId, start, end],
+    'SELECT local_date FROM daily_checkins WHERE user_id = ? AND local_date >= ? AND local_date <= ?',
+    [userId, days[0], days[days.length - 1]],
   )
   const checkedSet = new Set(rows.map((row) => String(row.local_date).slice(0, 10)))
   const today = localDateOf(new Date(), timezone)
-
   return {
     month,
     today,
@@ -209,7 +162,6 @@ export async function calendar(userId, month, timezone) {
   }
 }
 
-/** 个人中心用：累计、当前连续、最长连续 */
 export async function summary(userId, timezone) {
   const dates = await checkedDates(userId)
   const today = localDateOf(new Date(), timezone)

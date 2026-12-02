@@ -1,10 +1,5 @@
-/* =========================================================
- * 登录 / 注册（PRD 7.2 第 1、2 条，F-01）
- * 已接入后端 /api/auth/*：注册写库，登录拿 JWT。
- * ========================================================= */
 (function initAuthPage() {
   "use strict";
-
   var authTabs = document.getElementById("authTabs");
   var tabLogin = document.getElementById("tabLogin");
   var tabRegister = document.getElementById("tabRegister");
@@ -51,14 +46,15 @@
     tabLogin.classList.toggle("is-on", isLogin);
     tabRegister.classList.toggle("is-on", !isLogin);
 
-    title.textContent = isLogin ? "欢迎回来" : "创建账号";
+    title.textContent = isLogin ? "欢迎回来" : "创建备考账号";
     subtitle.textContent = isLogin
-      ? "登录后继续你的课堂观察与 AI 评教案训练。"
-      : "只需几秒完成注册，开启你的教学能力实训档案。";
+      ? "登录账号，继续你的教资备考进度。"
+      : "只需几秒完成注册，开启信师通专属备考档案。";
+
     if (brandSubtitle && changed) {
       brandSubtitle.textContent = isLogin
-        ? "用时间戳证据链和六维评价框架，让每一次课堂观察与教学反思都有据可依、修改有迹可循。"
-        : "加入第三只眼师范生实训平台，沉淀每一节微课学习、课堂打点与教案迭代的成长轨迹。";
+        ? "把高中信息技术教资科一、科二、科三与面试收进一张极简书桌。没有冗余干扰，打开即练、直击拿分点。"
+        : "加入信师通高中信息技术教资备考平台，沉淀全科真题、教案迭代与无生试讲表现。";
       pulseAnimate(brandSubtitle, "fadeIn");
     }
 
@@ -70,6 +66,7 @@
       confirmField.classList.toggle("is-open", !isLogin);
       confirmField.setAttribute("aria-hidden", String(isLogin));
     }
+
     submitBtn.textContent = isLogin ? "登录" : "创建账号并注册";
     passwordInput.autocomplete = isLogin ? "current-password" : "new-password";
     errorText.hidden = true;
@@ -81,8 +78,8 @@
     }
   }
 
-  function showError(message, badInput) {
-    errorText.textContent = message;
+  function showError(msg, badInput) {
+    errorText.textContent = msg;
     errorText.hidden = false;
     pulseAnimate(errorText, "shakeX");
     pulseAnimate(submitBtn, "shakeX");
@@ -95,69 +92,19 @@
     }
   }
 
-  function fieldMessage(error) {
-    if (error.details) {
-      var keys = Object.keys(error.details);
-      for (var i = 0; i < keys.length; i += 1) {
-        if (error.details[keys[i]]) return error.details[keys[i]];
-      }
-    }
-    return error.message || "操作失败，请稍后重试。";
-  }
-
-  function setBusy(busy, label) {
-    if (!busy && submitBtn.classList.contains("te-btn-success-state")) return;
-    submitBtn.disabled = busy;
-    if (busy) {
-      submitBtn.textContent = label;
-    } else {
-      submitBtn.textContent = mode === "login" ? "登录" : "创建账号并注册";
-    }
-  }
-
-  function validate() {
-    var email = emailInput.value.trim();
-    var password = passwordInput.value;
-    var nickname = nicknameInput.value.trim();
-    var confirm = confirmInput.value;
-
-    if (mode === "register" && !nickname) return { msg: "请填写昵称。", el: nicknameInput };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return { msg: "请输入有效的邮箱地址。", el: emailInput };
-    if (password.length < 8) return { msg: "密码至少需要 8 位字符。", el: passwordInput };
-    if (mode === "register" && password !== confirm)
-      return { msg: "两次输入的密码不一致。", el: confirmInput };
-    return null;
-  }
-
   function nextPage(user) {
     var role = user && user.role;
-    var fallback =
-      role === "admin"
-        ? "admin.html"
-        : role === "teacher"
-          ? "teacher.html"
-          : "home.html";
+    if (role === "admin") return "admin.html";
+    if (role === "teacher") return "teacher.html";
     var next = window.TE.param("next");
-    if (!next) return fallback;
-    var parts = next.split("?");
-    var file = parts[0];
-    if (!/^[A-Za-z0-9_-]+\.html$/.test(file)) return fallback;
-    if (role !== "admin" && file === "admin.html") return fallback;
-    if (role !== "admin" && role !== "teacher" && file === "teacher.html") return fallback;
-    if (parts.length === 1 || !parts[1]) return file;
-    var query = parts.slice(1).join("?");
-    return /^[A-Za-z0-9_=&%.+-]+$/.test(query) ? file + "?" + query : file;
+    if (next && /^[A-Za-z0-9_-]+\.html(\?[A-Za-z0-9_=&%.+-]+)?$/.test(next) && !next.startsWith("admin") && !next.startsWith("teacher")) {
+      return next;
+    }
+    return "home.html";
   }
 
-  tabLogin.addEventListener("click", function () {
-    setMode("login", true);
-  });
-
-  tabRegister.addEventListener("click", function () {
-    setMode("register", true);
-  });
-
+  tabLogin.addEventListener("click", function () { setMode("login", true); });
+  tabRegister.addEventListener("click", function () { setMode("register", true); });
   showPassword.addEventListener("change", function () {
     var type = showPassword.checked ? "text" : "password";
     passwordInput.type = type;
@@ -166,131 +113,95 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-
-    if (!window.TE_AUTH) {
-      showError("登录模块未加载，请刷新页面后重试。");
-      return;
-    }
-
-    var bad = validate();
-    if (bad) {
-      showError(bad.msg, bad.el);
-      if (bad.el && bad.el.focus) bad.el.focus();
-      return;
-    }
-
     var email = emailInput.value.trim();
     var password = passwordInput.value;
     var nickname = nicknameInput.value.trim();
     var confirm = confirmInput.value;
 
-    errorText.hidden = true;
-    setBusy(true, mode === "login" ? "登录中…" : "注册中…");
-
-    var task;
-    if (mode === "login") {
-      task = window.TE_AUTH
-        .login(email, password, rememberInput.checked)
-        .then(function (user) {
-          var role = user && user.role;
-          var label =
-            role === "admin"
-              ? "管理员登录成功"
-              : role === "teacher"
-                ? "指导教师登录成功"
-                : "登录成功";
-          var desc =
-            role === "admin"
-              ? "欢迎回来，" + user.nickname + "，正在进入管理后台。"
-              : role === "teacher"
-                ? "欢迎回来，" + user.nickname + "，正在进入教师评阅工作台。"
-                : "欢迎回来，" + user.nickname + "。";
-          submitBtn.classList.add("te-btn-success-state");
-          submitBtn.innerHTML =
-            '<span class="inline-flex items-center gap-2">' +
-            '<span class="te-check-wrap" aria-hidden="true"><svg class="te-check-svg" viewBox="0 0 24 24"><circle class="te-check-circle" cx="12" cy="12" r="11" /><path class="te-check-path" d="M7 12.5l3.2 3.3L17.2 8.8" /></svg></span>' +
-            "<span>" + label + "</span></span>";
-          pulseAnimate(submitBtn, "bounceIn");
-          window.TE.toast(label, desc, "success");
-          setTimeout(function () {
-            window.location.href = nextPage(user);
-          }, 720);
-        });
-    } else {
-      task = window.TE_AUTH
-        .register({
-          nickname: nickname,
-          email: email,
-          password: password,
-          confirmPassword: confirm,
-        })
-        .then(function (user) {
-          window.TE.toast(
-            "注册成功，请登录",
-            "账号已写入数据库：" + user.email,
-            "success",
-          );
-          setMode("login");
-          emailInput.value = email;
-          passwordInput.value = "";
-          confirmInput.value = "";
-          passwordInput.focus();
-        });
+    if (mode === "register" && !nickname) {
+      showError("请填写昵称。", nicknameInput);
+      nicknameInput.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError("请输入有效的邮箱地址。", emailInput);
+      emailInput.focus();
+      return;
+    }
+    if (password.length < 8) {
+      showError("密码至少需要 8 位字符。", passwordInput);
+      passwordInput.focus();
+      return;
+    }
+    if (mode === "register" && password !== confirm) {
+      showError("两次输入的密码不一致。", confirmInput);
+      confirmInput.focus();
+      return;
     }
 
-    task
-      .catch(function (error) {
-        var text = fieldMessage(error);
-        showError(text, passwordInput);
-        window.TE.toast(
-          mode === "login" ? "登录失败" : "注册失败",
-          text,
-          "error",
-        );
-      })
-      .then(function () {
-        setBusy(false);
-      });
+    errorText.hidden = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = mode === "login" ? "登录中…" : "注册中…";
+
+    var task =
+      mode === "login"
+        ? window.TE_AUTH.login(email, password, rememberInput.checked).then(function (user) {
+            var role = user && user.role;
+            var label = role === "admin" ? "管理员登录成功" : role === "teacher" ? "指导教师登录成功" : "登录成功";
+            submitBtn.classList.add("te-btn-success-state");
+            submitBtn.innerHTML =
+              '<span class="inline-flex items-center gap-2">' +
+              '<span class="te-check-wrap" aria-hidden="true"><svg class="te-check-svg" viewBox="0 0 24 24"><circle class="te-check-circle" cx="12" cy="12" r="11" /><path class="te-check-path" d="M7 12.5l3.2 3.3L17.2 8.8" /></svg></span>' +
+              "<span>" + label + "</span></span>";
+            pulseAnimate(submitBtn, "bounceIn");
+            window.TE.toast(label, "欢迎回来，" + user.nickname, "success");
+            var dest = nextPage(user);
+            setTimeout(function () {
+              window.location.href = "welcome.html?next=" + encodeURIComponent(dest);
+            }, 520);
+          })
+        : window.TE_AUTH.register({ nickname: nickname, email: email, password: password, confirmPassword: confirm }).then(function (user) {
+            window.TE.toast("注册成功，请登录", "账号已创建：" + user.email, "success");
+            setMode("login", true);
+            emailInput.value = email;
+            passwordInput.value = "";
+            confirmInput.value = "";
+            passwordInput.focus();
+          });
+
+    task.catch(function (err) {
+      showError(err.message || "操作失败，请稍后重试。", passwordInput);
+    }).then(function () {
+      if (!submitBtn.classList.contains("te-btn-success-state")) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = mode === "login" ? "登录" : "创建账号并注册";
+      }
+    });
   });
 
   document.getElementById("forgot").addEventListener("click", function (e) {
     e.preventDefault();
-    window.TE.toast(
-      "密码重置说明",
-      "请联系平台管理员在管理后台「用户管理」中为你重置密码。",
-      "info",
-    );
+    window.TE.toast("忘记密码", "请联系平台管理员在管理后台「用户与权限」中重置密码。", "info");
   });
 
-  var fillStudentBtn = document.getElementById("fillStudentDemo");
-  if (fillStudentBtn) {
-    fillStudentBtn.addEventListener("click", function () {
-      setMode("login");
-      emailInput.value = "linsiqi@example.com";
-      passwordInput.value = "demo1234";
-      errorText.hidden = true;
-    });
+  function fillDemo(em, pw) {
+    setMode("login", true);
+    emailInput.value = em;
+    passwordInput.value = pw;
+    errorText.hidden = true;
+    pulseAnimate(emailInput, "pulse");
+    pulseAnimate(passwordInput, "pulse");
   }
 
-  var fillTeacherBtn = document.getElementById("fillTeacherDemo");
-  if (fillTeacherBtn) {
-    fillTeacherBtn.addEventListener("click", function () {
-      setMode("login");
-      emailInput.value = "teacher@thirdeye.edu.cn";
-      passwordInput.value = "teacher1234";
-      errorText.hidden = true;
-    });
-  }
+  document.getElementById("fillStudentDemo").addEventListener("click", function () {
+    fillDemo("student@infoteach.edu.cn", "demo1234");
+  });
+  document.getElementById("fillTeacherDemo").addEventListener("click", function () {
+    fillDemo("teacher@infoteach.edu.cn", "teacher1234");
+  });
+  document.getElementById("fillAdminDemo").addEventListener("click", function () {
+    fillDemo("admin@infoteach.edu.cn", "admin1234");
+  });
 
-  var fillAdminBtn = document.getElementById("fillAdminDemo");
-  if (fillAdminBtn) {
-    fillAdminBtn.addEventListener("click", function () {
-      setMode("login");
-      emailInput.value = "admin@thirdeye.edu.cn";
-      passwordInput.value = "admin1234";
-      errorText.hidden = true;
-    });
-  }
-
-  setMode("login");
+  setMode("login", false);
 })();

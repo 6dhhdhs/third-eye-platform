@@ -183,6 +183,10 @@
   var SPRING_BTN_SELECTOR = [
     "button:not([data-no-spring])",
     ".te-spring-btn",
+    ".it-btn-primary",
+    ".it-btn-accent",
+    ".it-btn-ghost",
+    ".it-seg-btn",
     ".btn-primary",
     ".btn-secondary",
     ".btn-ghost",
@@ -233,12 +237,18 @@
   /* 全站点击水波涟漪扩散（全局事件委托，任何按钮/菜单/筛选芯片点哪从哪扩散） */
   var RIPPLE_TARGET_SELECTOR = [
     "button:not(:disabled)",
+    ".it-btn-primary",
+    ".it-btn-accent",
+    ".it-btn-ghost",
+    ".it-seg-btn",
     ".btn-primary",
     ".btn-secondary",
     ".btn-ghost",
     ".te-spring-btn",
     ".filter-chip",
     ".ws-sidebar nav a",
+    ".admin-nav-btn",
+    ".t-nav-btn",
     ".te-seg-tabs > button",
   ].join(",");
 
@@ -838,18 +848,18 @@
           var cont = data && data.continueLearning;
           bodyHost.innerHTML =
             '<div class="grid grid-cols-1 gap-4 md:grid-cols-3">' +
-            '<div class="rounded-2xl border border-outline-variant/70 bg-surface-container-low/70 p-4">' +
+            '<div class="rounded-2xl bg-[#F8F9FB] p-5">' +
             '<div class="text-[12px] text-outline">今日打卡状态</div>' +
-            '<div class="mt-1.5 text-[20px] font-bold text-primary">' + (ck.checkedIn ? "已完成打卡 ✓" : ck.eligible ? "已满足打卡资格" : "今日学习中") + "</div>" +
-            '<p class="mt-1 text-[12px] text-on-surface-variant">当前连续学习 <b class="text-accent">' + (ck.streak || 0) + " 天</b></p></div>" +
-            '<div class="rounded-2xl border border-outline-variant/70 bg-surface-container-low/70 p-4 md:col-span-2">' +
-            '<div class="text-[12px] text-outline">上次学习位置</div>' +
-            '<div class="mt-1.5 text-[16px] font-bold text-primary">' + (cont ? cont.courseTitle + " · " + cont.title : "开始你的第一节理论微课") + "</div>" +
-            '<div class="mt-3 flex flex-wrap gap-2">' +
-            '<a href="' + (cont ? "course-learn.html?course=" + cont.courseId + "&lesson=" + cont.lessonId : "courses.html") + '" class="te-spring-btn inline-flex items-center gap-1 rounded-xl bg-primary px-4 py-2 text-[12px] font-semibold text-white">继续看课 →</a>' +
-            '<a href="observe.html" class="te-spring-btn inline-flex items-center gap-1 rounded-xl border border-outline-variant bg-white px-4 py-2 text-[12px] font-medium text-primary">课堂观察工作台</a>' +
-            '<a href="lesson-review.html" class="te-spring-btn inline-flex items-center gap-1 rounded-xl border border-outline-variant bg-white px-4 py-2 text-[12px] font-medium text-primary">AI 评教案</a>' +
-            '<a href="profile.html" class="te-spring-btn inline-flex items-center gap-1 rounded-xl border border-outline-variant bg-white px-4 py-2 text-[12px] font-medium text-primary">成长趋势档案</a>' +
+            '<div class="mt-1.5 text-[20px] font-bold text-primary">' + (ck.checkedIn ? "已完成打卡 ✓" : ck.eligible ? "已满足打卡资格" : "今日备考中") + "</div>" +
+            '<p class="mt-1 text-[12px] text-on-surface-variant">当前连续打卡 <b class="text-accent">' + (ck.streak || 0) + " 天</b></p></div>" +
+            '<div class="rounded-2xl bg-[#F8F9FB] p-5 md:col-span-2">' +
+            '<div class="text-[12px] text-outline">上次学习微课</div>' +
+            '<div class="mt-1.5 text-[16px] font-bold text-primary">' + (cont ? cont.courseTitle + " · " + cont.title : "开始你的第一节信息技术考点微课") + "</div>" +
+            '<div class="mt-3.5 flex flex-wrap gap-2">' +
+            '<a href="' + (cont ? "course-learn.html?course=" + cont.courseId + "&lesson=" + cont.lessonId : "courses.html") + '" class="it-btn-primary px-4 py-1.5 text-[12px]">继续看课 →</a>' +
+            '<a href="quiz.html" class="it-btn-ghost px-4 py-1.5 text-[12px]">科三真题刷题</a>' +
+            '<a href="lesson-review.html" class="it-btn-ghost px-4 py-1.5 text-[12px]">AI 评教案</a>' +
+            '<a href="speaking.html" class="it-btn-ghost px-4 py-1.5 text-[12px]">模拟试讲</a>' +
             "</div></div></div>";
           scanSpringButtons(bodyHost);
         })
@@ -944,23 +954,23 @@
     dock.className = "te-morph-dock";
     dock.innerHTML =
       '<div id="teMorphShell" class="te-morph-shell" data-expanded="false">' +
-      '<button type="button" id="teMorphTrigger" class="te-morph-trigger" aria-expanded="false" aria-label="展开实训快捷面板">' +
+      '<button type="button" id="teMorphTrigger" class="te-morph-trigger" aria-expanded="false" aria-label="展开备考快捷面板">' +
       '<span class="te-morph-pulse"></span>' +
-      '<span class="text-[12.5px] font-semibold tracking-wide">实训快轨</span>' +
+      '<span class="text-[12.5px] font-semibold tracking-wide">备考快轨</span>' +
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>' +
       "</button>" +
       '<div id="teMorphPanel" class="te-morph-panel" hidden>' +
       '<div class="flex items-center justify-between border-b border-white/12 pb-3">' +
-      '<div><div class="text-[13.5px] font-bold text-white">第三只眼 · 实训快轨</div><div class="text-[11px] text-white/60">一键跳转核心训练或拉起速览抽屉</div></div>' +
+      '<div><div class="text-[13.5px] font-bold text-white">信师通 · 备考快轨</div><div class="text-[11px] text-white/60">一键跳转核心模块或拉起速览抽屉</div></div>' +
       '<button type="button" id="teMorphClose" aria-label="收起胶囊" class="rounded-lg p-1 text-white/70 hover:bg-white/10 hover:text-white"><span class="material-symbols-outlined notranslate text-[18px]" translate="no">close</span></button>' +
       "</div>" +
       '<div class="mt-3 grid grid-cols-2 gap-2 text-[12px]">' +
-      '<a href="courses.html" class="te-morph-tile">理论微课</a>' +
-      '<a href="observe.html" class="te-morph-tile">课堂观察</a>' +
+      '<a href="courses.html" class="te-morph-tile">考点微课</a>' +
+      '<a href="quiz.html" class="te-morph-tile">真题刷题</a>' +
       '<a href="lesson-review.html" class="te-morph-tile">AI 评教案</a>' +
-      '<a href="speaking.html" class="te-morph-tile">AI 说课</a>' +
+      '<a href="speaking.html" class="te-morph-tile">模拟试讲</a>' +
       "</div>" +
-      '<button type="button" id="teMorphOpenSheet" class="te-spring-btn mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#B26B3F] py-2 text-[12.5px] font-semibold text-white hover:bg-[#c3784a]">拉起底部弹性速览抽屉</button>' +
+      '<button type="button" id="teMorphOpenSheet" class="te-spring-btn mt-3 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#2563EB] py-2 text-[12.5px] font-semibold text-white hover:bg-[#1D4ED8]">拉起底部弹性速览抽屉</button>' +
       "</div></div>";
     document.body.appendChild(dock);
 
@@ -1043,6 +1053,10 @@
     var main = document.getElementById("main-content");
     if (main) {
       playAnimate(main, "fadeIn");
+      var heroTitle = main.querySelector("h1");
+      if (heroTitle) {
+        playAnimate(heroTitle, "fadeInUp");
+      }
     }
 
     document.addEventListener("click", function (e) {
@@ -1069,6 +1083,23 @@
     });
   }
 
+  function watchDynamicControls() {
+    if (REDUCED || !("MutationObserver" in window)) return;
+    var host = document.getElementById("main-content") || document.body;
+    if (!host || host.dataset.teDynWatch === "1") return;
+    host.dataset.teDynWatch = "1";
+    var timer = null;
+    var obs = new MutationObserver(function () {
+      if (timer) return;
+      timer = window.setTimeout(function () {
+        timer = null;
+        scanSpringButtons(host);
+        scanTiltCards(host);
+      }, 60);
+    });
+    obs.observe(host, { childList: true, subtree: true });
+  }
+
   /* ---------------- 自动启动与全局 API 暴露 ---------------- */
   function bootAll() {
     initPageTransitions();
@@ -1077,6 +1108,7 @@
     scanSpringButtons(document);
     scanStaggerLists(document);
     scanSharedCards(document);
+    watchDynamicControls();
     initBottomSheet();
     initMorphPill();
   }

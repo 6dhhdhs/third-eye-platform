@@ -1,293 +1,251 @@
-/* =========================================================
- * AI 说课实训 · 服务器入库版
- * 数据：GET  /api/speaking-submissions
- *       POST /api/speaking-submissions
- * ========================================================= */
-(function initSpeaking() {
+(function initSpeakingPage() {
   "use strict";
 
-  var SAMPLE_SPEAKING = [
-    "各位评委老师好，今天我说课的课题是统编版高中语文必修上册第七单元《赤壁赋》。",
-    "一、教材与学情分析：本单元聚焦自然情怀与哲理抒写。高一学生已具备基础文言阅读经验，但在把握主客问答的情感转折与宇宙观认知上仍有困难。",
-    "二、教学目标与重难点：落实课标核心素养要求，确立梳理景—情—理脉络为教学重点，通过文本细读支架突破“变与不变”哲理思辨这一难点。",
-    "三、教学过程与方法：采用情境导入、问题链驱动与小组探究合作相结合的教法学法，共设四个递进环节，兼顾师生互动与表达训练。",
-    "四、学习评价与反思：设计课堂量规即时反馈与课后 200 字短评作业检测目标达成，配以结构化板书呈现思维路径，并预设教学反思。",
-    "五、说课节奏与时间安排：全课预计 45 分钟，本次说课 8 分钟完成过渡与总结。",
-  ].join("\n");
+  var mode = "trial";
+  var timerSec = 600;
+  var timerId = null;
 
-  var form = document.getElementById("speakingForm");
-  var topic = document.getElementById("topic");
-  var subject = document.getElementById("subject");
-  var mentor = document.getElementById("mentor");
-  var transcriptInput = document.getElementById("transcriptText");
-  var fillBtn = document.getElementById("fillSpeakingSample");
-  var fileInput = document.getElementById("videoFile");
-  var dropZone = document.getElementById("dropZone");
-  var fileInfo = document.getElementById("fileInfo");
-  var fileName = document.getElementById("fileName");
-  var fileSize = document.getElementById("fileSize");
-  var removeBtn = document.getElementById("removeFile");
-  var privacy = document.getElementById("privacy");
-  var historyHost = document.getElementById("speakingHistory");
-  var countNode = document.getElementById("speakingCount");
+  var TRIAL_TOPICS = [
+    { subject: "高中信息技术", topic: "高中信息技术《Python for 循环结构》10 分钟无生试讲" },
+    { subject: "高中信息技术", topic: "高中信息技术《二分查找算法原理与实现》10 分钟无生试讲" },
+    { subject: "高中信息技术", topic: "高中信息技术《IPv4 地址分类与子网掩码》10 分钟无生试讲" },
+    { subject: "高中信息技术", topic: "高中信息技术《数据编码、加密与信息安全》10 分钟无生试讲" },
+    { subject: "高中信息技术", topic: "高中信息技术《栈与队列的数据结构特性》10 分钟无生试讲" },
+    { subject: "高中信息技术", topic: "高中信息技术《关系数据库表与主键设计》10 分钟无生试讲" },
+  ];
 
-  var selectedFile = null;
-  var videoDurationSeconds = 0;
-  var busy = false;
+  var STRUCT_TOPICS = [
+    { subject: "高中信息技术", topic: "【结构化】高中机房上机课时突然全班断网，学生开始吵闹，作为信息技术老师你怎么办？" },
+    { subject: "高中信息技术", topic: "【结构化】你在高一讲 Python 编程时，发现后排有 3 名学生偷偷切屏打网页小游戏，怎么处理？" },
+    { subject: "高中信息技术", topic: "【结构化】高一新生信息素养差异很大，有人会写代码有人打字都慢，你如何组织分层课堂？" },
+  ];
 
-  function esc(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  var SAMPLE_SCRIPT =
+    "各位评委老师好！今天我试讲的课题是高中信息技术《Python for 循环结构》。\n" +
+    "【导入与目标】同学们，如果要输出 100 遍加油，写 100 行 print 太繁琐了，今天一起学习用 for 循环和 range() 函数解决重复计算问题，提升计算思维。\n" +
+    "【学科讲解】请看黑板板书和流程图：for 变量 in 序列: 冒号不能省，下一行缩进 4 个空格。range(1, 6, 2) 左闭右开，依次取 1、3、5。\n" +
+    "【上机任务与互动】请大家打开电脑完成分层上机任务：基础任务求 1–100 累加和，进阶任务求偶数和。老师巡视看到有同学缩进报错，大家一起看英文提示自主调试。\n" +
+    "【评价与总结】请两组同学投屏互评代码，我们对照黑板回顾语法要点，课后思考打印九九乘法表。我的试讲结束，谢谢评委老师！";
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  function formatSize(bytes) {
-    return (bytes / 1024 / 1024).toFixed(1) + " MB";
-  }
+  var dialCtrl = null;
+  var swapCtrl = null;
 
-  function clock(seconds) {
-    var total = Math.max(0, Math.round(Number(seconds) || 0));
-    if (!total) return "未录视频";
-    return (
-      String(Math.floor(total / 60)).padStart(2, "0") +
-      ":" +
-      String(total % 60).padStart(2, "0")
-    );
-  }
-
-  function probeDuration(file) {
-    videoDurationSeconds = 0;
-    try {
-      var probe = document.createElement("video");
-      probe.preload = "metadata";
-      var objectUrl = URL.createObjectURL(file);
-      probe.onloadedmetadata = function () {
-        if (isFinite(probe.duration) && probe.duration > 0) {
-          videoDurationSeconds = Math.round(probe.duration);
-          if (fileSize) {
-            fileSize.textContent =
-              formatSize(file.size) +
-              " · 时长 " +
-              clock(videoDurationSeconds) +
-              "（已读取元信息）";
-          }
-        }
-        URL.revokeObjectURL(objectUrl);
-      };
-      probe.onerror = function () {
-        URL.revokeObjectURL(objectUrl);
-      };
-      probe.src = objectUrl;
-    } catch (e) {
-      /* 忽略探测失败 */
-    }
-  }
-
-  function showFile(file) {
-    if (!file) return;
-    selectedFile = file;
-    fileName.textContent = file.name;
-    fileSize.textContent = formatSize(file.size) + " · 正在读取视频时长…";
-    fileInfo.classList.remove("hidden");
-    fileInfo.classList.add("flex");
-    dropZone.classList.add("border-tertiary", "bg-tertiary/5");
-    probeDuration(file);
-  }
-
-  function clearFile() {
-    selectedFile = null;
-    videoDurationSeconds = 0;
-    fileInput.value = "";
-    fileInfo.classList.add("hidden");
-    fileInfo.classList.remove("flex");
-    dropZone.classList.remove("border-tertiary", "bg-tertiary/5");
-  }
-
-  if (fillBtn && transcriptInput) {
-    fillBtn.addEventListener("click", function () {
-      transcriptInput.value = SAMPLE_SPEAKING;
-      if (privacy) privacy.checked = true;
-      window.TE.toast("已填入示例说课稿", "可直接点击「开始评价」入库并生成五维报告。", "info");
+  if (window.XX_UI && window.XX_UI.mountFocusDial) {
+    dialCtrl = window.XX_UI.mountFocusDial(document.getElementById("focusDialHost"), {
+      totalSeconds: 600,
     });
   }
 
-  fileInput.addEventListener("change", function () {
-    if (fileInput.files && fileInput.files[0]) {
-      var file = fileInput.files[0];
-      if (file.size > 500 * 1024 * 1024) {
-        window.TE.toast(
-          "文件超过 500MB",
-          "请压缩或截取 5–20 分钟的核心说课片段后重试。",
-          "error",
-        );
-        clearFile();
-        return;
+  function applyPickedTopic(picked, silent) {
+    if (!picked) return;
+    var topicEl = document.getElementById("topic");
+    topicEl.value = picked.topic;
+    document.getElementById("subject").value = picked.subject;
+    if (!silent) {
+      if (window.TE_FLUID && window.TE_FLUID.playAnimate) {
+        window.TE_FLUID.playAnimate(topicEl, "pulse");
       }
-      showFile(file);
+      window.TE.toast("已抽取面试真题", picked.topic, "info");
     }
-  });
-
-  ["dragenter", "dragover"].forEach(function (evt) {
-    dropZone.addEventListener(evt, function (e) {
-      e.preventDefault();
-      dropZone.classList.add("border-primary", "bg-surface-container");
-    });
-  });
-
-  ["dragleave", "drop"].forEach(function (evt) {
-    dropZone.addEventListener(evt, function (e) {
-      e.preventDefault();
-      dropZone.classList.remove("border-primary", "bg-surface-container");
-    });
-  });
-
-  dropZone.addEventListener("drop", function (e) {
-    var file = e.dataTransfer.files && e.dataTransfer.files[0];
-    if (file) showFile(file);
-  });
-
-  removeBtn.addEventListener("click", function (e) {
-    e.preventDefault();
-    clearFile();
-  });
-
-  function renderHistory(items) {
-    if (!historyHost) return;
-    if (countNode) countNode.textContent = "共 " + items.length + " 次提交";
-    if (items.length === 0) {
-      historyHost.innerHTML =
-        '<div class="col-span-full rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest p-6 text-center font-body-sm text-on-surface-variant">' +
-        "还没有说课提交记录。填写上方说课主题与提纲（或点击「填入示例说课稿」）即可生成第一份五维诊断报告。" +
-        "</div>";
-      return;
-    }
-
-    historyHost.innerHTML = items
-      .map(function (item) {
-        var dateText = String(item.createdAt || "").slice(0, 10) || "—";
-        var scoreText =
-          item.totalScore == null ? "待评分" : "综合 " + item.totalScore + " 分";
-        return (
-          '<a href="speaking-report.html?id=' +
-          item.id +
-          '" class="group flex min-w-0 gap-space-md rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-space-md shadow-card transition-shadow hover:shadow-floating">' +
-          '<img src="../assets/img/poster-speaking.svg" alt="说课视频封面" class="h-24 w-36 shrink-0 rounded-xl object-cover" />' +
-          '<div class="flex min-w-0 flex-col gap-1">' +
-          '<div class="flex flex-wrap items-center gap-2">' +
-          '<span class="chip-success">诊断完成</span>' +
-          '<span class="chip">' +
-          esc(dateText) +
-          "</span></div>" +
-          '<h3 class="truncate font-headline-sm text-headline-sm font-bold text-on-surface group-hover:text-primary">' +
-          esc(item.topic) +
-          "</h3>" +
-          '<p class="tabular font-label-sm text-label-sm text-on-surface-variant">' +
-          esc(clock(item.durationSeconds)) +
-          " · " +
-          esc(scoreText) +
-          (item.level ? " · " + esc(item.level) : "") +
-          "</p>" +
-          '<p class="mt-auto font-label-md text-label-md font-semibold text-primary">查看诊断报告 →</p>' +
-          "</div></a>"
-        );
-      })
-      .join("");
   }
+
+  function mountTopicDeck() {
+    var host = document.getElementById("topicSwapHost");
+    if (!host || !window.XX_UI || !window.XX_UI.mountCardSwap) return;
+    var pool = mode === "trial" ? TRIAL_TOPICS : STRUCT_TOPICS;
+    swapCtrl = window.XX_UI.mountCardSwap(host, pool, {
+      renderCard: function (item, idx, total) {
+        return (
+          '<div class="flex items-center justify-between text-[11px]">' +
+          '<span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-accent">' + esc(item.subject) + "</span>" +
+          '<span class="tabular text-outline">题卡 ' + (idx + 1) + " / " + total + "</span></div>" +
+          '<div class="mt-2.5 text-[13.5px] font-bold leading-snug text-primary">' + esc(item.topic) + "</div>" +
+          '<div class="mt-2.5 text-[11px] text-slate-400">点击卡片切换下一道真题 ↻</div>'
+        );
+      },
+      onChange: function (item) {
+        applyPickedTopic(item, false);
+      },
+    });
+    host.onclick = function () {
+      if (swapCtrl) swapCtrl.next();
+    };
+  }
+
+  function renderTimer() {
+    var total = mode === "trial" ? 600 : 300;
+    var m = Math.floor(timerSec / 60);
+    var s = timerSec % 60;
+    document.getElementById("timerDisplay").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    if (dialCtrl) dialCtrl.update(timerSec, total, !!timerId);
+  }
+
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    document.getElementById("timerToggleBtn").textContent = "开始";
+    renderTimer();
+  }
+
+  function setMode(next) {
+    var changed = mode !== next;
+    mode = next;
+    stopTimer();
+    timerSec = mode === "trial" ? 600 : 300;
+    renderTimer();
+    document.getElementById("modeTrialBtn").className = mode === "trial" ? "it-seg-btn is-active" : "it-seg-btn";
+    document.getElementById("modeStructBtn").className = mode === "structured" ? "it-seg-btn is-active" : "it-seg-btn";
+    document.getElementById("durationInput").value = mode === "trial" ? "520" : "180";
+    mountTopicDeck();
+    if (changed) {
+      var pool = mode === "trial" ? TRIAL_TOPICS : STRUCT_TOPICS;
+      applyPickedTopic(pool[0], true);
+      if (window.TE_FLUID && window.TE_FLUID.playAnimate) {
+        var h1 = document.querySelector("main h1");
+        if (h1) {
+          h1.textContent = mode === "trial" ? "AI 模拟试讲" : "教资结构化问答";
+          window.TE_FLUID.playAnimate(h1, mode === "trial" ? "fadeInLeft" : "fadeInRight");
+        }
+      }
+    }
+  }
+
+  document.getElementById("modeTrialBtn").addEventListener("click", function () { setMode("trial"); });
+  document.getElementById("modeStructBtn").addEventListener("click", function () { setMode("structured"); });
+
+  document.getElementById("drawTopicBtn").addEventListener("click", function () {
+    if (swapCtrl) {
+      swapCtrl.random();
+    } else {
+      var pool = mode === "trial" ? TRIAL_TOPICS : STRUCT_TOPICS;
+      applyPickedTopic(pool[Math.floor(Math.random() * pool.length)], false);
+    }
+  });
+
+  function toggleTimer() {
+    if (timerId) {
+      stopTimer();
+    } else {
+      document.getElementById("timerToggleBtn").textContent = "暂停";
+      renderTimer();
+      timerId = setInterval(function () {
+        if (timerSec > 0) {
+          timerSec -= 1;
+          renderTimer();
+          var total = mode === "trial" ? 600 : 300;
+          document.getElementById("durationInput").value = String(total - timerSec);
+        } else {
+          stopTimer();
+          window.TE.toast("时间到！", "已达到考场时间上限，请立即收尾结束试讲。", "error");
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    stopTimer();
+    timerSec = mode === "trial" ? 600 : 300;
+    renderTimer();
+  }
+
+  document.getElementById("timerToggleBtn").addEventListener("click", toggleTimer);
+  document.getElementById("timerResetBtn").addEventListener("click", resetTimer);
+
+  var focusModeBtn = document.getElementById("focusModeBtn");
+  if (focusModeBtn && dialCtrl) {
+    focusModeBtn.addEventListener("click", function () {
+      dialCtrl.openFocusMode(document.getElementById("topic").value, toggleTimer, resetTimer);
+      renderTimer();
+    });
+  }
+
+  document.getElementById("fillSampleBtn").addEventListener("click", function () {
+    document.getElementById("transcriptText").value = SAMPLE_SCRIPT;
+  });
+
+  document.getElementById("videoFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    document.getElementById("videoMetaText").textContent = "已选：" + f.name + "（" + (f.size / 1048576).toFixed(1) + " MB）";
+    var v = document.createElement("video");
+    v.preload = "metadata";
+    v.onloadedmetadata = function () {
+      if (v.duration && Number.isFinite(v.duration)) {
+        document.getElementById("durationInput").value = String(Math.round(v.duration));
+      }
+      URL.revokeObjectURL(v.src);
+    };
+    v.src = URL.createObjectURL(f);
+  });
 
   function loadHistory() {
-    if (!window.TE_API) return;
-    window.TE_API.get("/api/speaking-submissions")
-      .then(function (data) {
-        renderHistory((data && data.items) || []);
-      })
-      .catch(function (error) {
-        if (historyHost) {
-          historyHost.innerHTML =
-            '<p class="font-body-sm text-error">说课记录加载失败：' +
-            esc(error.message) +
-            "</p>";
-        }
-      });
+    window.TE_API.get("/api/speaking-submissions").then(function (data) {
+      var items = data.items || [];
+      var host = document.getElementById("speakingHistory");
+      if (!items.length) {
+        host.innerHTML = '<p class="py-4 text-center text-[12.5px] text-outline">暂无试讲记录，抽一道真题开始演练吧。</p>';
+        return;
+      }
+      host.innerHTML = items.map(function (s) {
+        var mins = s.durationSeconds ? (s.durationSeconds / 60).toFixed(1) + " 分" : "仅讲稿";
+        return (
+          '<a href="speaking-report.html?id=' + s.id + '" class="block rounded-2xl bg-[#F8F9FB] p-3.5 transition hover:bg-accent-soft/60">' +
+          '<div class="flex items-center justify-between gap-2"><span class="truncate font-semibold text-primary">' + esc(s.topic) + '</span>' +
+          '<span class="tabular shrink-0 font-bold text-accent">' + (s.totalScore == null ? "—" : s.totalScore + " 分") + '</span></div>' +
+          '<div class="mt-1 text-[11.5px] text-outline">' + (s.mode === "structured" ? "结构化" : "无生试讲") + " · " + mins + " · " + esc(s.level || "") + "</div></a>"
+        );
+      }).join("");
+    }).catch(function () {});
   }
 
-  form.addEventListener("submit", function (e) {
+  document.getElementById("speakingForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (busy) return;
+    var topic = document.getElementById("topic").value.trim();
+    var subject = document.getElementById("subject").value;
+    var transcriptText = document.getElementById("transcriptText").value.trim();
+    var durationSeconds = Number(document.getElementById("durationInput").value) || 0;
+    var file = document.getElementById("videoFile").files && document.getElementById("videoFile").files[0];
 
-    var topicText = topic.value.trim();
-    var transcript = transcriptInput ? transcriptInput.value.trim() : "";
+    if (!topic) return window.TE.toast("请填写面试课题", "", "error");
+    if (!transcriptText && !file) return window.TE.toast("请填写试讲稿或上传试讲视频", "", "error");
 
-    if (!topicText) {
-      window.TE.toast("请填写说课主题", "主题将用于生成诊断报告上下文。", "error");
-      topic.focus();
-      return;
-    }
-    if (!selectedFile && transcript.length < 20) {
-      window.TE.toast(
-        "请补充说课内容",
-        "请选择说课视频，或至少输入 20 字的说课提纲（可点右上角「填入示例说课稿」）。",
-        "error",
-      );
-      if (transcriptInput) transcriptInput.focus();
-      return;
-    }
-    if (!privacy.checked) {
-      window.TE.toast(
-        "请先确认隐私说明",
-        "视频与说课记录仅用于生成个人诊断报告，不会公开展示。",
-        "error",
-      );
-      privacy.focus();
-      return;
-    }
+    var btn = document.getElementById("submitSpeakingBtn");
+    btn.disabled = true;
+    btn.textContent = "正在生成五维面试诊断…";
 
-    busy = true;
-    var submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
-
-    var reqPromise;
-    if (selectedFile) {
+    var req;
+    if (file) {
       var fd = new FormData();
-      fd.append("video", selectedFile);
-      fd.append("topic", topicText);
-      fd.append("subject", subject ? subject.value : "高中语文");
-      fd.append("mentor", mentor ? mentor.value.trim() : "");
-      fd.append("transcriptText", transcript);
-      fd.append("videoName", selectedFile.name);
-      fd.append("videoSizeBytes", String(selectedFile.size || 0));
-      fd.append("durationSeconds", String(videoDurationSeconds || 0));
-      reqPromise = window.TE_API.upload("/api/speaking-submissions", fd);
+      fd.append("mode", mode);
+      fd.append("topic", topic);
+      fd.append("subject", subject);
+      fd.append("transcriptText", transcriptText);
+      fd.append("durationSeconds", String(durationSeconds));
+      fd.append("video", file);
+      req = window.TE_API.upload("/api/speaking-submissions", fd);
     } else {
-      reqPromise = window.TE_API.post("/api/speaking-submissions", {
-        topic: topicText,
-        subject: subject ? subject.value : "高中语文",
-        mentor: mentor ? mentor.value.trim() : "",
-        transcriptText: transcript,
-        videoName: "",
-        videoSizeBytes: 0,
-        durationSeconds: 0,
+      req = window.TE_API.post("/api/speaking-submissions", {
+        mode: mode,
+        topic: topic,
+        subject: subject,
+        transcriptText: transcriptText,
+        durationSeconds: durationSeconds,
       });
     }
 
-    reqPromise
-      .then(function (data) {
-        window.TE.toast(
-          selectedFile ? "说课视频已上传并完成五维评价" : "说课已入库并完成五维评价",
-          "正在打开诊断报告页。",
-          "success",
-        );
-        setTimeout(function () {
-          window.location.href = "speaking-report.html?id=" + data.submission.id;
-        }, 500);
-      })
-      .catch(function (error) {
-        busy = false;
-        if (submitBtn) submitBtn.disabled = false;
-        window.TE_API.toastError(error, "说课提交失败");
-      });
+    req.then(function (data) {
+      window.location.href = "speaking-report.html?id=" + data.submission.id;
+    }).catch(function (err) {
+      window.TE.toast("提交失败", err.message, "error");
+      btn.disabled = false;
+      btn.textContent = "提交并生成五维面试报告";
+    });
   });
 
+  mountTopicDeck();
+  renderTimer();
   loadHistory();
 })();

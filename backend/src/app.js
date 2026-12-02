@@ -9,35 +9,24 @@ import homeRouter from './routes/home.routes.js'
 import courseRouter from './routes/course.routes.js'
 import lessonRouter from './routes/lesson.routes.js'
 import checkinRouter from './routes/checkin.routes.js'
-import observationRouter from './routes/observation.routes.js'
-import annotationRouter from './routes/annotation.routes.js'
+import quizRouter from './routes/quiz.routes.js'
 import lessonPlanRouter from './routes/lesson-plan.routes.js'
 import lessonPlanSubmissionRouter from './routes/lesson-plan-submission.routes.js'
 import userRouter from './routes/user.routes.js'
 import profileRouter from './routes/profile.routes.js'
-import recommendationRouter from './routes/recommendation.routes.js'
 import speakingRouter from './routes/speaking.routes.js'
-import videoRouter from './routes/video.routes.js'
 import notificationRouter from './routes/notification.routes.js'
 import teacherRouter from './routes/teacher.routes.js'
 import adminRouter from './routes/admin.routes.js'
-import {
-  errorHandler,
-  notFoundHandler,
-} from './middleware/error-handler.js'
+import { errorHandler, notFoundHandler } from './middleware/error-handler.js'
 import { requestLogger } from './middleware/request-logger.js'
 import { ErrorCodes } from './utils/AppError.js'
 
 function corsOrigin(origin, callback) {
-  // 同源请求、curl、服务端调用没有 Origin 头，直接放行
   if (!origin) return callback(null, true)
-  if (
-    config.corsOrigins.includes('*') ||
-    config.corsOrigins.includes(origin)
-  ) {
+  if (config.corsOrigins.includes('*') || config.corsOrigins.includes(origin)) {
     return callback(null, true)
   }
-  // 不抛错，只是不下发 CORS 头，由浏览器拦截
   return callback(null, false)
 }
 
@@ -64,13 +53,13 @@ export function createApp() {
       ok: true,
       data: {
         status: 'ok',
-        service: 'third-eye-backend',
+        service: 'infoteach-backend',
         time: new Date().toISOString(),
       },
     })
   })
 
-  app.get('/api/health/db', async (req, res, next) => {
+  app.get('/api/health/db', async (req, res) => {
     try {
       await pingDatabase()
       res.json({ ok: true, data: { status: 'ok', database: config.db.database } })
@@ -91,22 +80,16 @@ export function createApp() {
   app.use('/api/courses', courseRouter)
   app.use('/api/lessons', lessonRouter)
   app.use('/api/checkins', checkinRouter)
-  app.use('/api/observation-tasks', observationRouter)
-  app.use('/api/annotations', annotationRouter)
+  app.use('/api/quiz', quizRouter)
   app.use('/api/lesson-plans', lessonPlanRouter)
   app.use('/api/lesson-plan-submissions', lessonPlanSubmissionRouter)
   app.use('/api/users', userRouter)
   app.use('/api/profile', profileRouter)
-  app.use('/api/recommendations', recommendationRouter)
   app.use('/api/speaking-submissions', speakingRouter)
-  app.use('/api/videos', videoRouter)
   app.use('/api/notifications', notificationRouter)
   app.use('/api/teacher', teacherRouter)
   app.use('/api/admin', adminRouter)
 
-  // 仅公开头像目录（uploads/avatars）与教学视频素材目录（uploads/videos），
-  // 私密教案目录（uploads/plans）严禁静态暴露。
-  // 去掉 helmet 默认的 same-origin 资源策略，否则前端在别的端口/域名下加载媒体会被拦截。
   app.use(
     '/uploads/avatars',
     express.static(path.join(config.uploadsDir, 'avatars'), {

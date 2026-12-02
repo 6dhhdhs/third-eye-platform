@@ -1,93 +1,60 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="google" content="notranslate" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <title>课程学习 · 第三只眼</title>
+    <title>考点微课 · 信师通</title>
     <link rel="icon" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v17" />
   </head>
   <body data-root=".." data-page="courses" class="workspace">
     <main id="main-content" class="ws-main">
-      <div class="mx-auto flex w-full max-w-[1200px] flex-col gap-7">
-        <section class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div class="min-w-0 flex-1">
-            <h1 class="text-[26px] font-bold tracking-tight text-primary">课程学习</h1>
-            <p class="mt-1 font-body-md text-body-md text-on-surface-variant">
-              先选一门体系课程，或直接点播下方真实教学视频课例，累计观看满 5 分钟即可打卡。
+      <div class="mx-auto flex w-full max-w-[1040px] flex-col gap-8">
+        <!-- 极简去框页头 -->
+        <section class="it-enter flex flex-col justify-between gap-5 pt-1 md:flex-row md:items-end">
+          <div>
+            <h1 class="text-[28px] font-bold tracking-[-0.025em] text-primary">考点微课</h1>
+            <p class="mt-1.5 text-[14px] text-on-surface-variant">
+              覆盖高中信息技术教资笔试科一、科二、科三高频考点与 10 分钟试讲示范课，自动断点续播，满 5 分钟即可打卡。
             </p>
           </div>
-          <div class="w-full shrink-0 md:w-72">
-            <div class="flex items-center rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2 shadow-card">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mr-2 shrink-0 text-outline">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                id="courseSearch"
-                type="search"
-                class="w-full border-0 bg-transparent p-0 font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none"
-                placeholder="搜索课程或教学视频…"
-                aria-label="搜索课程或教学视频"
-              />
+          <div class="w-full md:w-64">
+            <div class="relative flex items-center">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="pointer-events-none absolute left-3.5 text-outline"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="courseSearch" type="search" class="h-10 w-full rounded-full border border-slate-900/[0.07] bg-white pl-9 pr-4 text-[13px] text-primary placeholder:text-outline/70 transition focus:border-accent/40 focus:outline-none focus:ring-4 focus:ring-accent/10" placeholder="搜索 Python / 网络 / 试讲…" />
             </div>
           </div>
         </section>
 
-        <!-- 紧凑筛选条 -->
-        <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-outline-variant/70 bg-surface-container-lowest px-5 py-4 shadow-card">
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="按学科筛选">
-              <span class="font-label-sm text-outline">学科</span>
-              <button class="filter-chip is-on rounded-lg bg-surface-container px-3 py-1 font-label-md text-primary transition-all" data-filter-group="subject" data-value="all" aria-pressed="true" type="button">全部</button>
-              <button class="filter-chip rounded-lg px-3 py-1 font-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="subject" data-value="语文" aria-pressed="false" type="button">语文</button>
-              <button class="filter-chip rounded-lg px-3 py-1 font-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="subject" data-value="信息技术" aria-pressed="false" type="button">信息技术</button>
-              <button class="filter-chip rounded-lg px-3 py-1 font-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="subject" data-value="通识" aria-pressed="false" type="button">通识</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="按类型筛选">
-              <span class="font-label-sm text-outline">类型</span>
-              <button class="filter-chip is-on rounded-lg bg-surface-container px-3 py-1 font-label-md text-primary transition-all" data-filter-group="type" data-value="all" aria-pressed="true" type="button">全部</button>
-              <button class="filter-chip rounded-lg px-3 py-1 font-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="type" data-value="必修" aria-pressed="false" type="button">必修</button>
-              <button class="filter-chip rounded-lg px-3 py-1 font-label-md text-on-surface-variant transition-all hover:bg-surface-container-low" data-filter-group="type" data-value="专项" aria-pressed="false" type="button">专项</button>
-            </div>
+        <!-- 无边框胶囊筛选条 -->
+        <section class="it-enter it-enter-d1 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="按备考科目筛选">
+            <button class="rounded-full bg-primary px-4 py-1.5 text-[13px] font-semibold text-white shadow-sm transition" data-subject="all" type="button">全部微课</button>
+            <button class="rounded-full bg-white px-4 py-1.5 text-[13px] font-medium text-slate-600 ring-1 ring-slate-900/[0.06] transition hover:bg-slate-50 hover:text-primary" data-subject="科一·综合素质" type="button">科一·综合素质</button>
+            <button class="rounded-full bg-white px-4 py-1.5 text-[13px] font-medium text-slate-600 ring-1 ring-slate-900/[0.06] transition hover:bg-slate-50 hover:text-primary" data-subject="科二·教育知识与能力" type="button">科二·教育知识与能力</button>
+            <button class="rounded-full bg-white px-4 py-1.5 text-[13px] font-medium text-slate-600 ring-1 ring-slate-900/[0.06] transition hover:bg-slate-50 hover:text-primary" data-subject="科三·学科知识" type="button">科三·学科知识</button>
+            <button class="rounded-full bg-white px-4 py-1.5 text-[13px] font-medium text-slate-600 ring-1 ring-slate-900/[0.06] transition hover:bg-slate-50 hover:text-primary" data-subject="科三·教学设计与案例" type="button">科三·教学设计与案例</button>
+            <button class="rounded-full bg-white px-4 py-1.5 text-[13px] font-medium text-slate-600 ring-1 ring-slate-900/[0.06] transition hover:bg-slate-50 hover:text-primary" data-subject="面试·无生试讲与结构化" type="button">面试·试讲与结构化</button>
           </div>
-          <div class="flex items-center gap-3">
-            <span id="courseCount" class="font-label-sm text-outline" aria-live="polite">—</span>
-            <button id="clearFilters" type="button" class="font-label-sm text-primary hover:underline">重置</button>
-          </div>
+          <span id="courseCount" class="text-[12.5px] text-outline">—</span>
         </section>
 
-        <section>
-          <div id="courseGrid" data-stagger-list class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true"></div>
-          <div id="courseEmpty" class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest py-14 text-center" hidden>
-            <span class="material-symbols-outlined notranslate text-[32px] text-outline" translate="no">search_off</span>
-            <p class="font-body-md text-on-surface-variant">没有符合条件的课程</p>
-            <button id="clearFilters2" type="button" class="rounded-xl bg-surface-container px-4 py-2 font-label-md text-primary">重置筛选</button>
+        <!-- 宽裕微课网格 -->
+        <section class="it-enter it-enter-d2">
+          <div id="courseGrid" data-stagger-list class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"></div>
+          <div id="courseEmpty" hidden class="it-card py-16 text-center text-[14px] text-outline">
+            没有符合条件的考点微课
           </div>
-        </section>
-
-        <!-- 真实教学视频课例（点击直接跳转播放） -->
-        <section id="videoLibrarySection" class="space-y-4 border-t border-outline-variant/60 pt-6">
-          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <h2 class="text-[19px] font-bold tracking-tight text-primary">真实教学视频课例</h2>
-              <p class="mt-0.5 text-[13px] text-on-surface-variant">
-                精选课堂实录、教学法微课与学科示范课，悬停可体验 3D 光影，点击「速览」或卡片可直接无缝展开学习。
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2" id="videoCategoryChips" aria-label="按视频类型筛选"></div>
-          </div>
-          <div id="courseVideoGrid" data-stagger-list class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
         </section>
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261201c"></script>
-    <script src="../assets/js/layout.js?v=20261201c"></script>
-    <script src="../assets/js/auth.js?v=20261201c"></script>
-    <script src="../assets/js/api.js?v=20261201c"></script>
-    <script src="../assets/js/pages/courses.js?v=20261201c"></script>
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/layout.js?v=20261202v17"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/api.js?v=20261202v17"></script>
+    <script src="../assets/js/pages/courses.js?v=20261202v17"></script>
   </body>
 </html>

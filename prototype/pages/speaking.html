@@ -1,363 +1,130 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="google" content="notranslate" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta
-      name="description"
-      content="AI 说课实训：上传本人说课视频，获得五维形成性诊断与可定位的改进建议。"
-    />
-    <title>AI 说课实训 · 第三只眼</title>
-    <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
-    <link rel="stylesheet" href="../assets/css/app.css?v=20261201c" />
+    <title>AI 模拟试讲 · 信师通</title>
+    <link rel="icon" href="../assets/img/favicon.svg" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=20261202v17" />
   </head>
-  <body
-    class="workspace bg-surface font-body-md text-body-md text-on-surface antialiased"
-    data-root=".."
-    data-page="speaking"
-  >
-    <main id="main-content" class="ws-main min-h-screen w-full bg-surface">
-      <div
-        class="mx-auto flex w-full max-w-[1240px] flex-col gap-space-lg px-margin-mobile py-space-xl md:px-margin"
-      >
-        <header class="flex flex-col gap-space-md">
-          <nav
-            aria-label="面包屑"
-            class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant"
-          >
-            <a class="hover:text-on-surface" href="home.html">首页</a>
-            <span class="material-symbols-outlined text-[14px]"
-              >chevron_right</span
-            >
-            <span class="font-semibold text-on-surface">AI 说课实训</span>
-          </nav>
-          <div
-            class="flex flex-col justify-between gap-space-md md:flex-row md:items-end"
-          >
-            <div class="flex max-w-2xl flex-col gap-2">
-              <h1
-                class="font-headline-lg text-headline-lg font-bold tracking-tight text-on-surface"
-              >
-                AI 说课实训
-              </h1>
-              <p class="font-body-md text-body-md text-on-surface-variant">
-                练得快、能坚持：上传一段本人说课视频，系统给出教材分析、目标重难点、过程方法、学习评价、语言呈现五维形成性诊断。
-              </p>
-            </div>
-            <span class="chip w-fit"
-              ><span class="material-symbols-outlined text-[14px]">lock</span
-              >视频仅本人与指导教师可见</span
-            >
+  <body data-root=".." data-page="speaking" class="workspace">
+    <main id="main-content" class="ws-main">
+      <div class="mx-auto flex w-full max-w-[1040px] flex-col gap-8">
+        <section class="it-enter flex flex-col justify-between gap-5 pt-1 sm:flex-row sm:items-end">
+          <div>
+            <h1 class="text-[28px] font-bold tracking-[-0.025em] text-primary">AI 模拟试讲</h1>
+            <p class="mt-1.5 text-[14px] text-on-surface-variant">
+              面试真题随机抽题、10 分钟考场倒计时、讲稿与录像提交，按教资面试五维量表秒出诊断。
+            </p>
           </div>
-        </header>
+          <div class="it-seg shrink-0 self-start sm:self-auto">
+            <button id="modeTrialBtn" type="button" class="it-seg-btn is-active">10 分钟无生试讲</button>
+            <button id="modeStructBtn" type="button" class="it-seg-btn">结构化问答</button>
+          </div>
+        </section>
 
-        <div class="grid gap-space-lg lg:grid-cols-[1fr_380px]">
-          <!-- 新建训练 -->
-          <section
-            id="new"
-            class="scroll-mt-24 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-space-lg shadow-card"
-            aria-labelledby="new-title"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2
-                id="new-title"
-                class="font-headline-md text-headline-md font-bold text-on-surface"
-              >
-                新建说课训练
-              </h2>
-              <span class="chip">支持 MP4 / MOV · ≤ 500MB · 5–20 分钟</span>
-            </div>
-
-            <form
-              id="speakingForm"
-              class="mt-5 flex flex-col gap-space-md"
-              novalidate
-            >
-              <div class="flex flex-col gap-2">
-                <label
-                  for="topic"
-                  class="font-label-lg text-label-lg font-semibold text-on-surface"
-                  >说课主题 <span class="text-error">*</span></label
-                >
-                <input
-                  id="topic"
-                  name="topic"
-                  type="text"
-                  required
-                  class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
-                  placeholder="例如：高中语文《赤壁赋》教学设计与说课"
-                  value="高中语文《赤壁赋》教学设计与说课"
-                />
-                <p class="font-label-sm text-label-sm text-on-surface-variant">
-                  主题将用于生成诊断报告的上下文，请写清学段、学科与课题。
-                </p>
+        <div class="it-enter it-enter-d1 grid grid-cols-1 gap-7 lg:grid-cols-12">
+          <!-- 左：堆叠抽题卡组 + 旋转专注拨盘 + 提交表单 -->
+          <section class="space-y-6 lg:col-span-8">
+            <!-- 堆叠换卡抽真题（23-card-swap） + 旋转专注拨盘（04-rm23-01 / 04-rm23-04） -->
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-12">
+              <div class="it-card flex flex-col justify-between p-5 md:col-span-7">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-accent">Card Swap · 面试真题牌堆</span>
+                    <p id="drawHint" class="mt-0.5 text-[12px] text-outline">点击按钮或牌堆滑切下一道高频真题</p>
+                  </div>
+                  <button id="drawTopicBtn" type="button" data-magnetic class="it-btn-accent shrink-0 px-4 py-1.5 text-[12.5px]">
+                    <span class="material-symbols-outlined notranslate text-[16px]" translate="no">casino</span>随机抽题
+                  </button>
+                </div>
+                <div id="topicSwapHost" class="mt-2"></div>
               </div>
 
-              <div class="grid gap-space-md sm:grid-cols-2">
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="subject"
-                    class="font-label-lg text-label-lg font-semibold text-on-surface"
-                    >学段学科</label
-                  >
-                  <select
-                    id="subject"
-                    class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary focus:outline-none"
-                  >
-                    <option>高中语文</option>
-                    <option>初中语文</option>
-                    <option>高中数学</option>
-                    <option>信息技术</option>
+              <div class="it-card flex flex-col items-center justify-between p-5 md:col-span-5">
+                <div id="focusDialHost"></div>
+                <span id="timerDisplay" class="sr-only">10:00</span>
+                <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <button id="timerToggleBtn" type="button" data-magnetic class="it-btn-primary px-4 py-1.5 text-[12.5px]">开始</button>
+                  <button id="timerResetBtn" type="button" class="it-btn-ghost px-3 py-1.5 text-[12px]">重置</button>
+                  <button id="focusModeBtn" type="button" class="it-btn-ghost px-3 py-1.5 text-[12px] text-accent">悬浮专注</button>
+                </div>
+              </div>
+            </div>
+
+            <form id="speakingForm" class="it-card space-y-5 p-7" novalidate>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="sm:col-span-2">
+                  <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700" for="topic">面试课题 / 题目 *</label>
+                  <input id="topic" type="text" required value="高中信息技术《Python for 循环结构》10 分钟无生试讲" class="it-input h-10" />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700" for="subject">学段学科</label>
+                  <select id="subject" class="it-input h-10">
+                    <option value="高中信息技术">高中信息技术</option>
+                    <option value="初中信息技术">初中信息技术</option>
                   </select>
                 </div>
-                <div class="flex flex-col gap-2">
-                  <label
-                    for="mentor"
-                    class="font-label-lg text-label-lg font-semibold text-on-surface"
-                    >指导教师</label
-                  >
-                  <input
-                    id="mentor"
-                    type="text"
-                    class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary focus:outline-none"
-                    value="周文远 教授"
-                  />
+              </div>
+
+              <div>
+                <div class="mb-1.5 flex items-center justify-between gap-2">
+                  <label class="text-[12.5px] font-medium text-slate-700" for="transcriptText">试讲逐字稿 / 回答提纲 *</label>
+                  <button type="button" id="fillSampleBtn" class="it-btn-ghost px-3 py-1 text-[11.5px]">填入高分试讲示范稿</button>
+                </div>
+                <textarea id="transcriptText" rows="7" placeholder="写下你的导入语、核心知识点讲解、模拟机房上机任务互动与板书总结（用于五维诊断）…" class="it-input leading-[1.75]"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700" for="videoFile">试讲录像（选填，MP4 / WebM）</label>
+                  <input id="videoFile" type="file" accept="video/mp4,video/webm" class="it-input py-2 text-[12.5px]" />
+                  <p id="videoMetaText" class="mt-1.5 text-[11.5px] text-outline">上传后持久化保存，指导教师可在线回放点评</p>
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-[12.5px] font-medium text-slate-700" for="durationInput">本次试讲用时（秒，420–600 秒为最佳）</label>
+                  <input id="durationInput" type="number" min="0" max="3600" value="520" class="it-input h-10 tabular" />
+                  <p class="mt-1.5 text-[11.5px] text-warning">超过 600 秒（10 分钟）将触发考场超时预警</p>
                 </div>
               </div>
 
-              <!-- 说课提纲 / 讲稿 -->
-              <div class="flex flex-col gap-2">
-                <div class="flex items-center justify-between gap-2">
-                  <label
-                    for="transcriptText"
-                    class="font-label-lg text-label-lg font-semibold text-on-surface"
-                    >说课提纲 / 讲稿文本 <span class="font-normal text-on-surface-variant">（用于五维内容分析）</span></label
-                  >
-                  <button
-                    type="button"
-                    id="fillSpeakingSample"
-                    class="rounded-lg border border-outline-variant bg-surface-container-low px-2.5 py-1 font-label-sm text-label-sm text-primary hover:bg-surface-container"
-                  >
-                    填入示例说课稿
-                  </button>
-                </div>
-                <textarea
-                  id="transcriptText"
-                  name="transcriptText"
-                  rows="5"
-                  maxlength="20000"
-                  class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest p-3.5 font-body-sm text-body-sm leading-relaxed text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none"
-                  placeholder="粘贴或简写你的说课结构（教材与学情分析、教学目标与重难点、教法学法与环节、评价作业与板书反思），后端将结合视频时长进行五维评价并落库。"
-                ></textarea>
-              </div>
-
-              <!-- 上传区 -->
-              <div class="flex flex-col gap-2">
-                <span
-                  class="font-label-lg text-label-lg font-semibold text-on-surface"
-                  >说课视频 <span class="font-normal text-on-surface-variant">（选填，本机提取时长元信息）</span></span
-                >
-                <label
-                  id="dropZone"
-                  for="videoFile"
-                  class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-outline-variant bg-surface-container-low px-6 py-10 text-center transition-colors hover:border-primary hover:bg-surface-container"
-                >
-                  <span
-                    class="material-symbols-outlined text-[40px] text-primary"
-                    >cloud_upload</span
-                  >
-                  <span
-                    class="font-headline-sm text-headline-sm font-semibold text-on-surface"
-                    >点击选择或拖入说课视频</span
-                  >
-                  <span
-                    class="font-body-sm text-body-sm text-on-surface-variant"
-                    >请确保画面稳定、声音清晰；上传前可在本机预览</span
-                  >
-                  <input
-                    id="videoFile"
-                    type="file"
-                    accept="video/mp4,video/quicktime"
-                    class="sr-only"
-                  />
-                </label>
-                <div
-                  id="fileInfo"
-                  class="hidden items-center justify-between rounded-xl border border-outline-variant/50 bg-surface-container-low p-3"
-                >
-                  <div class="flex items-center gap-2">
-                    <span
-                      class="material-symbols-outlined text-[20px] text-tertiary"
-                      >movie</span
-                    >
-                    <div class="flex flex-col">
-                      <span
-                        id="fileName"
-                        class="font-label-md text-label-md font-semibold text-on-surface"
-                        >—</span
-                      >
-                      <span
-                        id="fileSize"
-                        class="font-label-sm text-label-sm text-on-surface-variant"
-                        >—</span
-                      >
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    id="removeFile"
-                    class="rounded-lg p-1.5 text-on-surface-variant hover:bg-surface-container-high"
-                    aria-label="移除已选视频"
-                  >
-                    <span class="material-symbols-outlined text-[20px]"
-                      >close</span
-                    >
-                  </button>
-                </div>
-              </div>
-
-              <label
-                class="flex items-start gap-2 rounded-xl bg-surface-container-low p-3"
-              >
-                <input
-                  id="privacy"
-                  type="checkbox"
-                  class="mt-0.5 h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary"
-                />
-                <span class="font-body-sm text-body-sm text-on-surface-variant"
-                  >我已阅读并同意
-                  <a href="../index.html#privacy" class="text-primary underline"
-                    >隐私与数据使用说明</a
-                  >，知悉视频仅用于生成个人诊断报告，不会公开展示。</span
-                >
-              </label>
-
-              <div
-                class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <p class="font-label-sm text-label-sm text-on-surface-variant">
-                  提交后将进入「待分析 → 分析中 → 完成」状态（PRD 5.7.3）。
-                </p>
-                <button type="submit" class="btn-primary sm:w-auto">
-                  <span class="material-symbols-outlined text-[18px]"
-                    >auto_awesome</span
-                  >开始评价
+              <div class="flex justify-end border-t border-slate-100 pt-5">
+                <button type="submit" id="submitSpeakingBtn" class="it-btn-primary px-7 py-2.5 text-[14px]">
+                  <span class="material-symbols-outlined notranslate text-[18px]" translate="no">auto_awesome</span>提交并生成五维面试报告
                 </button>
               </div>
             </form>
           </section>
 
-          <!-- 右栏 -->
-          <aside class="flex flex-col gap-space-md">
-            <section
-              class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-space-md shadow-card"
-            >
-              <h2
-                class="font-headline-sm text-headline-sm font-bold text-on-surface"
-              >
-                五维评价量表
-              </h2>
-              <ul class="mt-3 flex flex-col gap-2.5">
-                <li
-                  class="flex items-center justify-between font-body-sm text-body-sm"
-                >
-                  <span class="text-on-surface">教材与学情分析</span
-                  ><span class="tabular text-on-surface-variant">25%</span>
-                </li>
-                <li
-                  class="flex items-center justify-between font-body-sm text-body-sm"
-                >
-                  <span class="text-on-surface">教学目标与重难点</span
-                  ><span class="tabular text-on-surface-variant">25%</span>
-                </li>
-                <li
-                  class="flex items-center justify-between font-body-sm text-body-sm"
-                >
-                  <span class="text-on-surface">教学过程与方法</span
-                  ><span class="tabular text-on-surface-variant">20%</span>
-                </li>
-                <li
-                  class="flex items-center justify-between font-body-sm text-body-sm"
-                >
-                  <span class="text-on-surface">学习评价与反思</span
-                  ><span class="tabular text-on-surface-variant">15%</span>
-                </li>
-                <li
-                  class="flex items-center justify-between font-body-sm text-body-sm"
-                >
-                  <span class="text-on-surface">语言表达与呈现</span
-                  ><span class="tabular text-on-surface-variant">15%</span>
-                </li>
+          <!-- 右：五维面试量表 + 历史作品 -->
+          <aside class="space-y-6 lg:col-span-4">
+            <section class="it-card p-6">
+              <h2 class="text-[15.5px] font-bold text-primary">教资面试五维评分标准</h2>
+              <ul class="mt-4 divide-y divide-slate-100 text-[13.5px]">
+                <li class="flex justify-between py-2.5"><span class="text-slate-700">导入与目标呈现</span><span class="tabular font-semibold text-primary">20%</span></li>
+                <li class="flex justify-between py-2.5"><span class="text-slate-700">学科知识准确性</span><span class="tabular font-semibold text-primary">25%</span></li>
+                <li class="flex justify-between py-2.5"><span class="text-slate-700">任务驱动与互动设计</span><span class="tabular font-semibold text-primary">25%</span></li>
+                <li class="flex justify-between py-2.5"><span class="text-slate-700">板书与时间控制（7–10 分）</span><span class="tabular font-semibold text-accent">15%</span></li>
+                <li class="flex justify-between py-2.5"><span class="text-slate-700">教态表达与总结</span><span class="tabular font-semibold text-primary">15%</span></li>
               </ul>
-              <p
-                class="mt-3 border-t border-outline-variant/40 pt-3 font-label-sm text-label-sm text-on-surface-variant"
-              >
-                量表为建议稿，须经学科教学专家审定后使用。
-              </p>
             </section>
 
-            <section
-              class="rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-space-md shadow-card"
-            >
-              <h2
-                class="font-headline-sm text-headline-sm font-bold text-on-surface"
-              >
-                处理状态说明
-              </h2>
-              <ol
-                class="mt-3 flex flex-col gap-2 font-body-sm text-body-sm text-on-surface-variant"
-              >
-                <li class="flex gap-2">
-                  <span class="chip shrink-0">待分析</span>已提交，等待排队
-                </li>
-                <li class="flex gap-2">
-                  <span class="chip shrink-0">分析中</span
-                  >转写与评分进行中，可离开页面
-                </li>
-                <li class="flex gap-2">
-                  <span class="chip shrink-0">失败</span>保留提交记录，可重试
-                </li>
-                <li class="flex gap-2">
-                  <span class="chip-success shrink-0">完成</span
-                  >生成五维报告与证据片段
-                </li>
-              </ol>
+            <section class="it-card p-6">
+              <h2 class="mb-4 text-[15.5px] font-bold text-primary">我的试讲记录</h2>
+              <div id="speakingHistory" class="space-y-3 text-[13px]"></div>
             </section>
           </aside>
         </div>
-
-        <!-- 历史作品 -->
-        <section
-          aria-labelledby="history-title"
-          class="flex flex-col gap-space-sm"
-        >
-          <div class="flex items-center justify-between">
-            <h2
-              id="history-title"
-              class="font-headline-sm text-headline-sm font-bold text-on-surface"
-            >
-              我的说课作品
-            </h2>
-            <span
-              id="speakingCount"
-              class="font-label-sm text-label-sm text-on-surface-variant"
-              >正在加载…</span
-            >
-          </div>
-          <div id="speakingHistory" class="grid gap-space-md md:grid-cols-2">
-            <p class="font-body-sm text-body-sm text-on-surface-variant">正在加载你的说课记录…</p>
-          </div>
-        </section>
       </div>
     </main>
 
-    <script src="../assets/js/ui.js?v=20261201c"></script>
-    <script src="../assets/js/layout.js?v=20261201c"></script>
-    <script src="../assets/js/auth.js?v=20261201c"></script>
-    <script src="../assets/js/api.js?v=20261201c"></script>
-    <script src="../assets/js/pages/speaking.js?v=20261201c"></script>
-    <script src="../assets/js/motion.js"></script>
+    <script src="../assets/js/ui.js?v=20261202v17"></script>
+    <script src="../assets/js/xiaxia-ui.js?v=20261202v17" data-xx-ui="1"></script>
+    <script src="../assets/js/layout.js?v=20261202v17"></script>
+    <script src="../assets/js/auth.js?v=20261202v17"></script>
+    <script src="../assets/js/api.js?v=20261202v17"></script>
+    <script src="../assets/js/pages/speaking.js?v=20261202v17"></script>
   </body>
 </html>
